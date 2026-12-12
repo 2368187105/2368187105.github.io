@@ -44,7 +44,7 @@
   </header>
   <div class="stats">
     <div class="stat"><b id="readCount">0 / 8</b><small>已读核心论文</small></div>
-    <div class="stat"><b>6</b><small>公开数据集入口</small></div>
+    <div class="stat"><b>8</b><small>公开数据集入口</small></div>
     <div class="stat"><b>7</b><small>阶段学习路线</small></div>
     <div class="stat"><b>60 GHz</b><small>重点研究频段示例</small></div>
   </div>
@@ -105,7 +105,7 @@
       <article class="card paper" data-id="holoradar" data-key="holoradar multipath nlos 3d reconstruction neurips 2025"><div class="paperhead"><span class="tag">多径拓展</span><button class="readbtn" type="button">标记已读</button></div><h3>HoloRadar · Non-Line-of-Sight 3D Reconstruction</h3><p>NeurIPS 2025。利用多次反射 RF 信号重建视线外几何，适合理解室内多径感知，不应与常规 SLAM 混为一谈。</p><div class="links"><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/projects/holoradar/">项目与论文 ↗</a></div></article>
       <article class="card paper" data-id="doprio" data-key="doprio doppler 4d radar inertial odometry 2026 uncertainty"><div class="paperhead"><span class="tag green">近期重点</span><button class="readbtn" type="button">标记已读</button></div><h3>DopRIO</h3><p>Robotics and Autonomous Systems · 2026。Doppler 点优化、逐点不确定性与紧耦合 IESKF 雷达惯性里程计。</p><div class="links"><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.robot.2026.105598">论文 DOI ↗</a><a target="_blank" rel="noopener" href="https://github.com/chengrui7/DopRIO">代码 ↗</a></div></article>
     </div>
-    <p class="hint" style="margin-top:12px">阅读提示：先确认论文使用的是机械旋转扫描雷达、旋转式 MIMO 成像系统，还是固定前视 MIMO / 4D 成像雷达；再核对频段、视场、数据格式与运动模型，判断算法能否迁移。PanoRadar 是 RF 视觉识别工作，CartoRadar 才是 RF-based 3D SLAM；HoloRadar 主要研究多径辅助的非视距重建。</p>
+    <p class="hint" style="margin-top:12px">阅读提示：先确认论文使用的是机械旋转扫描雷达、旋转式 MIMO 成像系统，还是固定前视 MIMO / 4D 成像雷达；再核对频段、视场、数据格式与运动模型，判断算法能否迁移。PanoRadar 是 RF 视觉识别工作，CartoRadar 才是 RF-based 3D SLAM；HoloRadar 主要研究多径辅助的非视距重建。DopRIO、RIO 等 4D 雷达惯性方法可重点学习其多普勒与不确定性建模，但硬件配置与 AWR6843AOP 并不相同。</p>
   </section>
 
   <section id="datasets" class="section">
@@ -117,8 +117,10 @@
       <tr><td><b>RADIATE</b></td><td>雷达、相机、LiDAR 与定位传感器；覆盖恶劣天气。</td><td>雷达感知、跟踪与场景理解。</td><td><a target="_blank" rel="noopener" href="https://pro.hw.ac.uk/radiate/">官网 ↗</a></td></tr>
       <tr><td><b>PanoRadar Dataset</b></td><td>室内毫米波 RF 原始 I/Q 与处理后热力图，配套 LiDAR、IMU 同步数据。</td><td>RF 成像、深度估计、语义感知和多模态环境理解。</td><td><a target="_blank" rel="noopener" href="https://huggingface.co/datasets/pennwaveslab/PanoRadar-Dataset">数据集 ↗</a><a target="_blank" rel="noopener" href="https://github.com/penn-waves-lab/PanoRadar">代码 ↗</a></td></tr>
       <tr><td><b>CartoRadar Dataset</b></td><td>室内 RF 与 LiDAR 同步序列、轨迹和地图评价资源。</td><td>RF-based 3D SLAM、地图重建与定位性能评价。</td><td><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/projects/cartoradar/">项目页 ↗</a><a target="_blank" rel="noopener" href="https://github.com/penn-waves-lab/CartoRadar">代码与数据说明 ↗</a></td></tr>
+      <tr><td><b>ColoRadar / ColoRadar+</b></td><td>3D FMCW 雷达、LiDAR 与 IMU；包含室内建筑、矿井和室外序列，另有扩展版。</td><td>3D 雷达里程计、雷达惯性融合、点云与稠密雷达图像研究。</td><td><a target="_blank" rel="noopener" href="https://arpg.colorado.edu/coloradar/">ColoRadar ↗</a><a target="_blank" rel="noopener" href="https://arpg.colorado.edu/coloradarplus/">ColoRadar+ ↗</a></td></tr>
+      <tr><td><b>NTU4DRadLM</b></td><td>4D 雷达、热成像、IMU、LiDAR、视觉相机与 RTK-GPS；专门面向定位建图。</td><td>4D Radar SLAM、回环检测、多传感器融合与轨迹评价。</td><td><a target="_blank" rel="noopener" href="https://github.com/junzhang2016/NTU4DRadLM">数据集与代码 ↗</a><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2309.00962">论文 ↗</a></td></tr>
     </tbody></table></div>
-    <div class="callout"><b>如何选择数据集？</b><p>Oxford、MulRan 和 Boreas 适合学习成熟的扫描雷达里程计与回环方法；PanoRadar 和 CMU 室内工作更贴近室内 RF 感知。公开数据集不能完全替代目标硬件上的真实实验。</p></div>
+    <div class="callout"><b>如何选择数据集？</b><p>Oxford、MulRan 和 Boreas 适合学习扫描雷达里程计与长期定位；ColoRadar 提供 3D FMCW 雷达、LiDAR 和 IMU 数据；NTU4DRadLM 明确面向 4D Radar SLAM。PanoRadar 主要面向室内 RF 成像与视觉识别，CartoRadar 提供 RF-based 3D SLAM 研究资源。不同数据集的雷达硬件、频段和点云密度差异很大，不能把跨平台结果直接等同于 AWR6843AOP 上的性能。</p></div>
   </section>
 
   <section id="hardware" class="section">
@@ -127,7 +129,9 @@
       <article class="card"><h3>TI AWR6843AOP / AOPEVM</h3><p>60–64 GHz、3 TX / 4 RX。评估板可经 USB 输出点云，也可通过 60-pin 高速接口访问原始 ADC 数据。</p><div class="links"><a target="_blank" rel="noopener" href="https://www.ti.com/tool/AWR6843AOPEVM">AOPEVM 官方资料 ↗</a><a target="_blank" rel="noopener" href="https://www.ti.com/product/AWR6843AOP">芯片数据手册 ↗</a><a target="_blank" rel="noopener" href="https://www.ti.com/tool/RADAR-TOOLBOX">Radar Toolbox ↗</a></div></article>
       <article class="card"><h3>TI 3D People Tracking</h3><p>了解点云生成、静态杂波处理、CFAR、测角、速度估计与跟踪层。</p><div class="links"><a target="_blank" rel="noopener" href="https://dev.ti.com/tirex/explore/node?node=A__AfsbjtXO17uE-ABWWRcC1w__radar_toolbox__1AslXXD__LATEST">TI 实现指南 ↗</a></div></article>
       <article class="card"><h3>RadarSLAM</h3><p>经典扫描雷达 SLAM 开源系统，适合研究极坐标雷达图像处理、特征与回环检测。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/ziyanghong/Radar-SLAM">GitHub ↗</a></div></article>
-      <article class="card"><h3>DopRIO</h3><p>近期 Radar-IMU 估计器实现，关注 Doppler 约束、点不确定性与滤波框架。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/chengrui7/DopRIO">GitHub ↗</a></div></article>
+      <article class="card"><h3>DopRIO</h3><p>4D 毫米波雷达-IMU 紧耦合里程计，利用 Doppler 点优化、点级不确定性和 IESKF 状态估计。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/chengrui7/DopRIO">GitHub ↗</a><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.robot.2026.105598">论文 ↗</a></div></article>
+      <article class="card"><h3>RIO · Radar-Inertial Odometry</h3><p>4D 雷达惯性里程计开源实现，包含点不确定性建模与雷达惯性估计相关代码。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/HKUST-Aerial-Robotics/RIO">GitHub ↗</a></div></article>
+      <article class="card"><h3>NTU4DRadLM / 4DRadarSLAM</h3><p>面向 4D 雷达定位建图的数据集与开源基线，可用于学习点云匹配和 SLAM 评价。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/junzhang2016/NTU4DRadLM">数据集 ↗</a><a target="_blank" rel="noopener" href="https://github.com/junzhang2016/4DRadarSLAM">4DRadarSLAM ↗</a></div></article>
       <article class="card"><h3>PanoRadar</h3><p>室内 RF 感知、项目实现和同步数据资源。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/penn-waves-lab/PanoRadar">GitHub ↗</a><a target="_blank" rel="noopener" href="https://huggingface.co/datasets/pennwaveslab/PanoRadar-Dataset">Dataset ↗</a></div></article>
       <article class="card"><h3>DCA1000EVM</h3><p>通过 LVDS 将雷达 ADC 原始数据实时传输到 PC，适合重做 FFT、检测、测角或研究原始回波；并非每个 SLAM 实验都必须从原始 ADC 开始。</p><div class="links"><a target="_blank" rel="noopener" href="https://www.ti.com/tool/DCA1000EVM">TI 官方资料 ↗</a></div></article>
     </div>
