@@ -47,7 +47,7 @@ select id,name,public,file_size_limit,allowed_mime_types from storage.buckets;
 
 ## 账号和同步流程
 
-1. 保留独立 `/SJTU-MmWave-RadarLab/`。初次访问无需登录；明确显示本地模式。使用单独 storageKey 的 Supabase 浏览器客户端，避免改动数学站现有认证回调。
+1. 保留独立 `/SJTU-mmWave-RadarLab/`。初次访问无需登录；明确显示本地模式。使用单独 storageKey 的 Supabase 浏览器客户端，避免改动数学站现有认证回调。
 2. 正式接入前核对现有 Auth 配置；可选邮件 OTP 或现有账号密码登录。密码恢复继续走已验证的数学站流程，不能由 RadarLab 另写不兼容回调。
 3. 登录不自动上传所有本地资料。显示待上传论文、笔记、实验和附件数量，用户选择后迁移；本地副本和 JSON 备份保留。
 4. 行级同步使用版本号进行 compare-and-swap；冲突保留本地和云端两个版本供用户处理，不能简单“最后写入覆盖”。删除用 tombstone 并同步，避免旧设备把已删记录恢复。

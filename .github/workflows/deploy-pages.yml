@@ -42,7 +42,7 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Refresh SJTU-MmWave RadarLab literature feed
+      - name: Refresh SJTU-mmWave-RadarLab literature feed
         run: python scripts/fetch-radar-papers.py
 
       - name: Test arXiv fallback
@@ -52,9 +52,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- public/SJTU-MmWave-RadarLab/data/latest-papers.json
+          git add -- public/SJTU-mmWave-RadarLab/data/latest-papers.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update SJTU-MmWave RadarLab arXiv index [skip ci]"
+            git commit -m "Update SJTU-mmWave-RadarLab arXiv index [skip ci]"
             git pull --rebase -X theirs origin main
             git push origin HEAD:main
           fi
@@ -64,12 +64,12 @@ jobs:
 
       - name: Prepare local math rendering assets
         run: |
-          mkdir -p public/SJTU-MmWave-RadarLab/assets/vendor
-          cp node_modules/katex/dist/katex.mjs public/SJTU-MmWave-RadarLab/assets/vendor/
-          cp node_modules/katex/dist/katex.min.css public/SJTU-MmWave-RadarLab/assets/vendor/
-          cp -R node_modules/katex/dist/fonts public/SJTU-MmWave-RadarLab/assets/vendor/
+          mkdir -p public/SJTU-mmWave-RadarLab/assets/vendor
+          cp node_modules/katex/dist/katex.mjs public/SJTU-mmWave-RadarLab/assets/vendor/
+          cp node_modules/katex/dist/katex.min.css public/SJTU-mmWave-RadarLab/assets/vendor/
+          cp -R node_modules/katex/dist/fonts public/SJTU-mmWave-RadarLab/assets/vendor/
 
-      - name: Verify SJTU-MmWave RadarLab modules
+      - name: Verify SJTU-mmWave-RadarLab modules
         run: node --test scripts/verify-radarlab.mjs
 
       - name: Build Next.js

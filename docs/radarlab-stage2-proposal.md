@@ -6,9 +6,9 @@
 
 - `src/lib/supabase/client.ts` 使用 `@supabase/ssr` 的 `createBrowserClient`，共享浏览器单例，注册主站密码恢复跳转。
 - `src/app/login/page.tsx` 已支持邮箱密码登录／注册，登录后读取 `returnTo` 并调用 `safeReturnPath`。
-- `src/lib/login-return.ts` 的路径白名单目前**没有 `/SJTU-MmWave-RadarLab/`**，直接使用该地址作为 returnTo 会回到首页。后续需在独立实现提交中明确增加该路径并测试恶意站外跳转仍被拒绝，不能假定已经兼容。
+- `src/lib/login-return.ts` 的路径白名单目前**没有 `/SJTU-mmWave-RadarLab/`**，直接使用该地址作为 returnTo 会回到首页。后续需在独立实现提交中明确增加该路径并测试恶意站外跳转仍被拒绝，不能假定已经兼容。
 - 已安装 `@supabase/ssr` 的源码确认：`createBrowserClient` 的会话由 cookie adapter 管理，默认 cookie path 为 `/`、SameSite=Lax；不是简单读取 localStorage 的 `sb-…` 字符串。需匹配原项目 URL、cookie 名、编码和分块方式。RadarLab 与主站同源，具备复用条件。
-- 主站公开 URL/publishable key 由构建环境注入。静态 `public/SJTU-MmWave-RadarLab/` 本身没有该桥接模块，不能直接引用未编译的 TypeScript，也不能手工解析 cookie／拷贝 token 到 URL。
+- 主站公开 URL/publishable key 由构建环境注入。静态 `public/SJTU-mmWave-RadarLab/` 本身没有该桥接模块，不能直接引用未编译的 TypeScript，也不能手工解析 cookie／拷贝 token 到 URL。
 - 仓库迁移包含学习排名、错题、周计划、测评，均不应复用作科研表。本次没有生产数据库只读连接，仓库迁移不代表线上实际 schema；实施前仍需只读盘点表、RLS 与 bucket，查询见 `radarlab-cloud-sync.md`。
 
 ## 2. 建议认证接入
