@@ -1,0 +1,45 @@
+{
+  "paper": {
+    "title": "",
+    "doi": "",
+    "target_table": ""
+  },
+  "code": {
+    "url": "",
+    "commit": "",
+    "license": ""
+  },
+  "dataset": {
+    "name": "",
+    "version": "",
+    "sequences": [],
+    "sha256": "",
+    "license": ""
+  },
+  "calibration": {
+    "frames": "",
+    "extrinsics": "",
+    "time_offset_s": null
+  },
+  "environment": {
+    "os": "",
+    "dependencies": "",
+    "hardware": ""
+  },
+  "run": {
+    "seed": null,
+    "config": "",
+    "command": "",
+    "train_sequences": [],
+    "test_sequences": []
+  },
+  "evaluation": {
+    "reference": "",
+    "association": "",
+    "alignment": "",
+    "rpe_interval": "",
+    "metrics": {},
+    "failures": []
+  },
+  "conclusion": ""
+}

@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const base=process.env.RADARLAB_URL||'http://127.0.0.1:8765/radarlab/';
+const base=process.env.RADARLAB_URL||'http://127.0.0.1:8765/SJTU-MmWave-RadarLab/';
 const topics=['fmcw','doppler','aoa','cfar','capon-music','radar-maps','multipath','vital-signs','registration','slam-backend','ego-velocity','heatmap-mapping','multimodal','reproduction','radar-features','superresolution','autonomous-slam','active-vital'];
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const failures=[];

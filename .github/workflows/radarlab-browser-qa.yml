@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'public/radarlab/**'
+      - 'public/SJTU-MmWave-RadarLab/**'
       - 'scripts/check-radarlab-browser.mjs'
       - '.github/workflows/radarlab-browser-qa.yml'
   workflow_dispatch:
@@ -22,14 +22,14 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/radarlab-qa" --no-save playwright katex
           "$RUNNER_TEMP/radarlab-qa/node_modules/.bin/playwright" install --with-deps chromium
-          mkdir -p public/radarlab/assets/vendor
-          cp "$RUNNER_TEMP/radarlab-qa/node_modules/katex/dist/katex.mjs" public/radarlab/assets/vendor/
-          cp "$RUNNER_TEMP/radarlab-qa/node_modules/katex/dist/katex.min.css" public/radarlab/assets/vendor/
-          cp -R "$RUNNER_TEMP/radarlab-qa/node_modules/katex/dist/fonts" public/radarlab/assets/vendor/
+          mkdir -p public/SJTU-MmWave-RadarLab/assets/vendor
+          cp "$RUNNER_TEMP/radarlab-qa/node_modules/katex/dist/katex.mjs" public/SJTU-MmWave-RadarLab/assets/vendor/
+          cp "$RUNNER_TEMP/radarlab-qa/node_modules/katex/dist/katex.min.css" public/SJTU-MmWave-RadarLab/assets/vendor/
+          cp -R "$RUNNER_TEMP/radarlab-qa/node_modules/katex/dist/fonts" public/SJTU-MmWave-RadarLab/assets/vendor/
       - name: Test desktop and mobile layouts
         run: |
           python3 -m http.server 8765 --directory public >/tmp/radarlab-server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/radarlab/ >/dev/null && break; sleep 1; done
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/SJTU-MmWave-RadarLab/ >/dev/null && break; sleep 1; done
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/radarlab-qa/node_modules/playwright" node scripts/check-radarlab-browser.mjs

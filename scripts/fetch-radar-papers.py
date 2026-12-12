@@ -2,7 +2,7 @@
 """Fetch recent radar SLAM / odometry preprints from the public arXiv API.
 
 This script runs during GitHub Pages builds. It writes a static JSON file into
-public/radarlab/data so the site can display recent records without a backend.
+public/SJTU-MmWave-RadarLab/data so the site can display recent records without a backend.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "public" / "radarlab" / "data" / "latest-papers.json"
+OUTPUT = ROOT / "public" / "SJTU-MmWave-RadarLab" / "data" / "latest-papers.json"
 ATOM = "{http://www.w3.org/2005/Atom}"
 ARXIV = "{http://arxiv.org/schemas/atom}"
 
@@ -96,7 +96,7 @@ def fetch_entries() -> list[dict]:
     })
     request = urllib.request.Request(
         "https://export.arxiv.org/api/query?" + params,
-        headers={"User-Agent": "SJTU-RadarLabResearchHub/1.0 (academic literature index)"},
+        headers={"User-Agent": "SJTU-MmWave RadarLabResearchHub/1.0 (academic literature index)"},
     )
     with urllib.request.urlopen(request, timeout=35) as response:
         xml_data = response.read()
@@ -179,7 +179,7 @@ def main(output=None, fetcher=None) -> int:
             encoding="utf-8",
         )
         OUTPUT.with_suffix(".tmp").replace(OUTPUT)
-        print(f"SJTU-RadarLab: wrote {len(papers)} arXiv records to {OUTPUT}")
+        print(f"SJTU-MmWave RadarLab: wrote {len(papers)} arXiv records to {OUTPUT}")
         return 0
     except Exception as exc:  # Keep the site buildable during upstream outages.
         previous["fetch_status"] = "stale_fallback" if previous.get("papers") else "unavailable"
@@ -190,7 +190,7 @@ def main(output=None, fetcher=None) -> int:
             encoding="utf-8",
         )
         OUTPUT.with_suffix(".tmp").replace(OUTPUT)
-        print(f"SJTU-RadarLab: arXiv refresh failed; preserving previous feed: {exc}", file=sys.stderr)
+        print(f"SJTU-MmWave RadarLab: arXiv refresh failed; preserving previous feed: {exc}", file=sys.stderr)
         return 0
 
 

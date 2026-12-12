@@ -1,6 +1,6 @@
 # RadarLab 维护与本次实施
 
-独立入口为 `public/radarlab/index.html`，Next.js 静态导出会原样复制到 `out/radarlab/`。无新增运行时依赖，不修改数学站 `src/`、Next 配置或现有数据库迁移。
+独立入口为 `public/SJTU-MmWave-RadarLab/index.html`，Next.js 静态导出会原样复制到 `out/SJTU-MmWave-RadarLab/`。无新增运行时依赖，不修改数学站 `src/`、Next 配置或现有数据库迁移。
 
 ## 检查后的实施顺序
 
