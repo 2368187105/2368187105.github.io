@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c32">
+<meta name="description" content="RadarLab：毫米波雷达 SLAM 学习与科研平台，汇集论文、算法、公开数据集、硬件资料和实时学术检索入口。">
+<title>RadarLab · 毫米波雷达 SLAM 学习中心</title>
+<style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#17243b;--muted:#697991;--line:#e3e9f2;--nav:#101c32;--nav2:#1e3559;--blue:#3264d8;--blue2:#eaf0ff;--teal:#0d8791;--green:#177b55;--amber:#95610c;--shadow:0 8px 26px rgba(28,48,82,.065)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.shell{max-width:1480px;min-height:100vh;margin:auto;display:grid;grid-template-columns:244px minmax(0,1fr)}aside{background:var(--nav);color:#dce7f7;padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;align-items:center;gap:11px;margin:3px 8px 5px;font-size:20px;font-weight:850;letter-spacing:.2px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#75aaff,#53d2c6);display:grid;place-items:center;color:#10213b;font-size:20px;font-weight:950}.sub{margin:0 8px 27px;color:#91a6c7;font-size:10px;letter-spacing:1.2px}.navlabel{margin:22px 10px 8px;color:#7188ac;font-size:10px;letter-spacing:1.5px}.nav button{display:block;width:100%;padding:10px 11px;margin:2px 0;border:0;border-radius:9px;background:transparent;color:#cbd8ec;text-align:left;font:inherit;cursor:pointer}.nav button:hover,.nav button.active{background:var(--nav2);color:#fff}.nav button span{display:inline-block;width:27px}.asidefoot{margin:30px 8px 0;padding-top:16px;border-top:1px solid #2a3d5c;color:#8da2c1;font-size:11px}main{padding:28px clamp(16px,3.2vw,42px) 44px;min-width:0}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}.eyebrow{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1.7px}.top h1{margin:5px 0 8px;font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.6px}.lead{max-width:780px;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:hover{box-shadow:var(--shadow);text-decoration:none;transform:translateY(-1px)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 24px}.stat,.card,.panel{border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:var(--shadow)}.stat{padding:14px 16px}.stat b{display:block;font-size:24px;letter-spacing:-.6px}.stat small{color:var(--muted);font-size:11px}.section{display:none}.section.active{display:block}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:22px 0 12px}.sectionhead h2{margin:0;font-size:19px}.hint{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{padding:16px;min-width:0}.card h3{margin:0 0 6px;font-size:14px;line-height:1.5}.card p{margin:0 0 10px;color:var(--muted);font-size:12px}.tag{display:inline-flex;align-items:center;padding:3px 8px;margin:0 5px 7px 0;border-radius:30px;background:var(--blue2);color:#3559a4;font-size:10px;font-weight:750}.tag.green{background:#e7f6ee;color:var(--green)}.tag.amber{background:#fff4df;color:var(--amber)}.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.links a{font-size:11px;font-weight:750}.callout{margin:15px 0;padding:14px 16px;border:1px solid #cbdcff;border-radius:12px;background:#f0f5ff}.callout b{display:block;margin-bottom:3px}.callout p{margin:0;color:#52627c;font-size:12px}.path{display:grid;gap:10px}.step{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.step input{width:17px;height:17px;margin-top:4px;accent-color:var(--blue)}.step b{display:block}.step small{display:block;margin-top:3px;color:var(--muted);font-size:11px}.searchrow{display:flex;gap:9px;margin:12px 0}.searchrow input{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{width:100%;min-width:660px;border-collapse:collapse;font-size:12px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f7f9fc;color:#52627c;font-size:11px}tr:last-child td{border-bottom:0}.termgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.term{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}.term b{display:block;margin-bottom:4px}.term span{color:var(--muted);font-size:11px}.paperhead{display:flex;justify-content:space-between;gap:10px;align-items:center}.readbtn{border:1px solid var(--line);border-radius:7px;background:#fff;padding:5px 8px;color:var(--muted);font-size:10px;cursor:pointer}.readbtn.done{background:#e7f6ee;border-color:#c5ead6;color:var(--green)}.paper.hidden{display:none}.news{padding:3px 16px}.newsitem{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.newsitem:last-child{border:0}.year{color:var(--blue);font-size:11px;font-weight:850}.newsitem h3{margin:0 0 4px;font-size:13px}.newsitem p{margin:0;color:var(--muted);font-size:11px}.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}.mobiletitle{display:none}
+@media(max-width:850px){.shell{grid-template-columns:1fr}aside{position:relative;height:auto;padding:13px 14px}.sub,.navlabel,.asidefoot{display:none}.brand{margin:0 4px}.nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.nav button{width:auto;white-space:nowrap;padding:8px 10px}.nav button span{width:21px}main{padding-top:20px}.top{flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.termgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.termgrid{grid-template-columns:1fr}.actions{width:100%}.actions .btn{flex:1}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><div class="mark">R</div>RadarLab</div>
+  <div class="sub">MILLIMETER-WAVE RADAR · SLAM RESEARCH HUB</div>
+  <nav class="nav" aria-label="主导航">
+    <div class="navlabel">WORKSPACE</div>
+    <button class="active" data-tab="overview"><span>⌂</span>总览</button>
+    <button data-tab="roadmap"><span>◫</span>学习路线</button>
+    <button data-tab="papers"><span>▤</span>论文库</button>
+    <button data-tab="datasets"><span>▦</span>数据集</button>
+    <button data-tab="hardware"><span>⌁</span>硬件与代码</button>
+    <button data-tab="experiments"><span>◉</span>实验计划</button>
+    <button data-tab="glossary"><span>Ａ</span>术语速查</button>
+  </nav>
+  <div class="asidefoot">PERSONAL RESEARCH HUB<br>聚焦室内毫米波雷达定位与建图</div>
+</aside>
+<main>
+  <header class="top">
+    <div>
+      <div class="eyebrow">RADAR RESEARCH WORKSPACE</div>
+      <h1>毫米波雷达 SLAM 学习中心</h1>
+      <div class="lead">从 FMCW 雷达信号处理出发，逐步理解雷达里程计、室内定位建图、多普勒约束与多传感器融合。内容围绕前视 MIMO 毫米波雷达的实际研究需求组织。</div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" target="_blank" rel="noopener" href="https://scholar.google.com/scholar?q=millimeter+wave+radar+SLAM+odometry">检索最新论文 ↗</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://github.com/search?q=millimeter+wave+radar+slam&type=repositories">查找开源代码 ↗</a>
+    </div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b id="readCount">0 / 8</b><small>已读核心论文</small></div>
+    <div class="stat"><b>5</b><small>公开数据集入口</small></div>
+    <div class="stat"><b>7</b><small>阶段学习路线</small></div>
+    <div class="stat"><b>60 GHz</b><small>重点研究频段示例</small></div>
+  </div>
+
+  <section id="overview" class="section active">
+    <div class="sectionhead"><h2>研究地图</h2><span class="hint">从可复现的基础问题开始</span></div>
+    <div class="grid">
+      <article class="card"><span class="tag green">基础层</span><h3>雷达数据与信号处理</h3><p>ADC、Range FFT、Doppler FFT、AoA、CFAR、点云、距离-角度热力图。先弄清楚每一类输出究竟保留了哪些环境信息。</p></article>
+      <article class="card"><span class="tag">前端层</span><h3>静态环境与帧间运动估计</h3><p>静态杂波处理、动态目标分离、点云筛选、相邻帧匹配、运动补偿，估计 Δx、Δy 和 Δyaw。</p></article>
+      <article class="card"><span class="tag">后端层</span><h3>建图、回环与位姿优化</h3><p>局部地图拼接、地点识别、回环约束、位姿图优化和轨迹评价，逐步控制累计漂移。</p></article>
+      <article class="card"><span class="tag amber">融合层</span><h3>Radar-IMU 与主动感知</h3><p>时间同步、外参标定、多普勒速度约束、动态环境感知，以及机器人观测位置选择。</p></article>
+    </div>
+    <div class="callout"><b>先区分三类雷达，避免方法误用</b><p>机械旋转扫描雷达（如 Navtech）、前视 MIMO 雷达（如 AWR6843AOP）和 4D 成像雷达的视场、数据结构、角分辨率与运动畸变模型并不相同。经典 RadarSLAM 的方法值得学习，但不能默认能直接套用到另一种雷达数据上。</p></div>
+    <div class="sectionhead"><h2>代表性研究进展</h2><span class="hint">精选入口；点击查看原文或项目</span></div>
+    <div class="panel news">
+      <div class="newsitem"><div class="year">2026</div><div><h3>DopRIO · Doppler-strengthened 4D Radar-Inertial Odometry</h3><p>关注 Doppler 点优化、逐点不确定性建模和紧耦合 Radar-IMU 状态估计。</p><div class="links"><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.robot.2026.105598">论文 DOI ↗</a><a target="_blank" rel="noopener" href="https://github.com/chengrui7/DopRIO">GitHub ↗</a></div></div></div>
+      <div class="newsitem"><div class="year">2025</div><div><h3>Doppler-SLAM</h3><p>研究多普勒辅助的雷达惯性/激光惯性 SLAM，以及动态环境下的 Doppler-based scan matching。</p><div class="links"><a target="_blank" rel="noopener" href="https://ieeexplore.ieee.org/abstract/document/11108284">IEEE Xplore ↗</a></div></div></div>
+      <div class="newsitem"><div class="year">2025</div><div><h3>CartoRadar / HoloRadar</h3><p>CartoRadar 探索 RF-based 3D SLAM；HoloRadar 更偏向利用多径进行非视距三维重建，两者研究问题不同。</p><div class="links"><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/research/">WAVES Lab ↗</a><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/projects/holoradar/">HoloRadar ↗</a></div></div></div>
+      <div class="newsitem"><div class="year">2024</div><div><h3>Indoor Localization and Mapping with 4D mmWave Imaging Radar</h3><p>室内毫米波定位与建图方向，重点关注成像雷达观测、几何约束和多传感器融合。</p><div class="links"><a target="_blank" rel="noopener" href="https://publications.ri.cmu.edu/indoor-localization-and-mapping-with-4d-mmwave-imaging-radar">CMU 论文页 ↗</a></div></div></div>
+    </div>
+    <div class="sectionhead"><h2>实时学术检索</h2><span class="hint">打开外部数据库查看最新收录</span></div>
+    <div class="grid">
+      <article class="card"><h3>Google Scholar</h3><p>检索毫米波雷达 SLAM、雷达里程计和 Radar-IMU 相关论文。</p><div class="links"><a target="_blank" rel="noopener" href="https://scholar.google.com/scholar?q=millimeter+wave+radar+SLAM+odometry">打开 Scholar ↗</a></div></article>
+      <article class="card"><h3>arXiv</h3><p>查看最新预印本，按提交时间排序。</p><div class="links"><a target="_blank" rel="noopener" href="https://arxiv.org/search/?query=radar+SLAM+odometry&searchtype=all&abstracts=show&order=-submitted_date">打开 arXiv ↗</a></div></article>
+      <article class="card"><h3>IEEE Xplore</h3><p>追踪 RA-L、T-RO、ICRA、IROS 等相关正式出版成果。</p><div class="links"><a target="_blank" rel="noopener" href="https://ieeexplore.ieee.org/search/searchresult.jsp?queryText=radar%20SLAM">打开 IEEE ↗</a></div></article>
+      <article class="card"><h3>GitHub</h3><p>检索新代码仓库、数据处理工具和复现项目。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/search?q=radar+odometry&type=repositories">打开 GitHub ↗</a></div></article>
+    </div>
+  </section>
+
+  <section id="roadmap" class="section">
+    <div class="sectionhead"><h2>系统学习路线</h2><span class="hint">完成状态保存在当前浏览器</span></div>
+    <div class="callout"><b>建议学习顺序</b><p>先验证雷达能否稳定观测静态环境，再实现基础里程计；不要一开始同时引入视觉、IMU、深度学习和完整 SLAM 后端。</p></div>
+    <div class="path" id="roadmapList">
+      <label class="step"><input type="checkbox" data-step="1"><div><b>阶段 1 · 雷达信号与数据结构</b><small>FMCW、ADC、Range FFT、Doppler FFT、AoA、CFAR；理解原始 ADC、点云和热力图的区别。</small></div></label>
+      <label class="step"><input type="checkbox" data-step="2"><div><b>阶段 2 · 静态环境感知</b><small>检查静态杂波消除与背景回波保留情况，区分静态家具、动态人体和多径虚警。</small></div></label>
+      <label class="step"><input type="checkbox" data-step="3"><div><b>阶段 3 · 雷达里程计前端</b><small>相邻帧匹配、ICP / 相关匹配、RANSAC、鲁棒估计；输出相对平移和旋转。</small></div></label>
+      <label class="step"><input type="checkbox" data-step="4"><div><b>阶段 4 · 局部地图与轨迹评价</b><small>将连续帧变换到统一坐标系；用直线、L 形、往返和闭环运动测量累计漂移。</small></div></label>
+      <label class="step"><input type="checkbox" data-step="5"><div><b>阶段 5 · 回环检测与图优化</b><small>地点识别、回环约束、Pose Graph；比较优化前后的轨迹和地图一致性。</small></div></label>
+      <label class="step"><input type="checkbox" data-step="6"><div><b>阶段 6 · Radar-IMU 融合</b><small>时间同步、外参标定、多普勒速度约束、滤波器或因子图融合。</small></div></label>
+      <label class="step"><input type="checkbox" data-step="7"><div><b>阶段 7 · 室内机器人主动感知</b><small>动态人体建模、观测位姿选择、遮挡规避，以及心率/呼吸率等微动感知应用。</small></div></label>
+    </div>
+  </section>
+
+  <section id="papers" class="section">
+    <div class="sectionhead"><h2>核心论文与项目</h2><span class="hint">可搜索、可标记已读</span></div>
+    <div class="searchrow"><input id="paperSearch" type="search" placeholder="搜索标题、算法、硬件或关键词…"></div>
+    <div class="grid" id="paperGrid">
+      <article class="card paper" data-id="radarslam" data-key="radarslam hong feature tracking loop closure navtech 2022"><div class="paperhead"><span class="tag green">必读基础</span><button class="readbtn" type="button">标记已读</button></div><h3>RadarSLAM: A Robust SLAM System for All Weather Conditions</h3><p>Hong et al. · IJRR 2022。经典扫描雷达 SLAM 系统，涉及雷达图像特征、运动估计、回环检测和后端优化。</p><div class="links"><a target="_blank" rel="noopener" href="https://doi.org/10.1177/02783649221080483">论文 DOI ↗</a><a target="_blank" rel="noopener" href="https://github.com/ziyanghong/Radar-SLAM">代码 ↗</a></div></article>
+      <article class="card paper" data-id="oxford" data-key="oxford radar robotcar dataset navtech polar 2020"><div class="paperhead"><span class="tag">数据集基础</span><button class="readbtn" type="button">标记已读</button></div><h3>Oxford Radar RobotCar Dataset</h3><p>Barnes et al. · ICRA 2020。理解极坐标雷达扫描、时间戳、数据解析与里程计真值。</p><div class="links"><a target="_blank" rel="noopener" href="https://arxiv.org/abs/1909.01300">论文 ↗</a><a target="_blank" rel="noopener" href="https://oxford-robotics-institute.github.io/radar-robotcar-dataset/documentation">数据文档 ↗</a><a target="_blank" rel="noopener" href="https://github.com/oxford-robotics-institute/radar-robotcar-dataset-sdk">SDK ↗</a></div></article>
+      <article class="card paper" data-id="cmu" data-key="indoor localization mapping 4d mmwave radar cmu 2024 doppler imu"><div class="paperhead"><span class="tag green">室内重点</span><button class="readbtn" type="button">标记已读</button></div><h3>Indoor Localization and Mapping with 4D mmWave Imaging Radar</h3><p>CMU · 2024。与你的室内研究场景高度相关，关注成像雷达观测、定位建图和传感器融合。</p><div class="links"><a target="_blank" rel="noopener" href="https://publications.ri.cmu.edu/indoor-localization-and-mapping-with-4d-mmwave-imaging-radar">论文项目页 ↗</a></div></article>
+      <article class="card paper" data-id="panoradar" data-key="panoradar indoor rf imaging awr1843 mobicom 2024"><div class="paperhead"><span class="tag">室内 RF 感知</span><button class="readbtn" type="button">标记已读</button></div><h3>PanoRadar</h3><p>MobiCom 2024。旋转式毫米波雷达室内 RF 成像，提供同步多模态数据资源。</p><div class="links"><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/research/">项目组 ↗</a><a target="_blank" rel="noopener" href="https://github.com/penn-waves-lab/PanoRadar">代码 ↗</a><a target="_blank" rel="noopener" href="https://huggingface.co/datasets/pennwaveslab/PanoRadar-Dataset">数据集 ↗</a></div></article>
+      <article class="card paper" data-id="dopplerslam" data-key="doppler slam radar inertial lidar inertial 2025"><div class="paperhead"><span class="tag">多普勒融合</span><button class="readbtn" type="button">标记已读</button></div><h3>Doppler-SLAM</h3><p>RA-L 2025。关注多普勒辅助状态估计、动态环境 scan matching 和雷达惯性/激光惯性 SLAM。</p><div class="links"><a target="_blank" rel="noopener" href="https://ieeexplore.ieee.org/abstract/document/11108284">IEEE Xplore ↗</a></div></article>
+      <article class="card paper" data-id="cartoradar" data-key="cartoradar rf 3d slam mobicom 2025"><div class="paperhead"><span class="tag">前沿方向</span><button class="readbtn" type="button">标记已读</button></div><h3>CartoRadar</h3><p>MobiCom 2025。探索 RF-based 3D SLAM，适合关注学习式雷达环境重建和稀疏观测处理。</p><div class="links"><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/research/">WAVES Lab ↗</a></div></article>
+      <article class="card paper" data-id="holoradar" data-key="holoradar nlos multipath reconstruction neurips 2025"><div class="paperhead"><span class="tag">拓展阅读</span><button class="readbtn" type="button">标记已读</button></div><h3>HoloRadar</h3><p>NeurIPS 2025。利用多径反射进行非视距三维重建；不是传统 SLAM，但与室内多径感知密切相关。</p><div class="links"><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/projects/holoradar/">项目与论文 ↗</a></div></article>
+      <article class="card paper" data-id="doprio" data-key="doprio doppler 4d radar inertial odometry 2026 uncertainty"><div class="paperhead"><span class="tag green">近期重点</span><button class="readbtn" type="button">标记已读</button></div><h3>DopRIO</h3><p>Robotics and Autonomous Systems · 2026。Doppler 点优化、逐点不确定性与紧耦合 IESKF 雷达惯性里程计。</p><div class="links"><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.robot.2026.105598">论文 DOI ↗</a><a target="_blank" rel="noopener" href="https://github.com/chengrui7/DopRIO">代码 ↗</a></div></article>
+    </div>
+    <p class="hint" style="margin-top:12px">阅读提示：阅读每篇论文时，先确认雷达型号、频段、视场、扫描方式和数据格式，再判断算法能否迁移到前视 MIMO 雷达。</p>
+  </section>
+
+  <section id="datasets" class="section">
+    <div class="sectionhead"><h2>公开数据集</h2><span class="hint">用于学习方法、复现与评价</span></div>
+    <div class="tablewrap"><table><thead><tr><th>数据集</th><th>传感器与特点</th><th>适合研究</th><th>资源入口</th></tr></thead><tbody>
+      <tr><td><b>Oxford Radar RobotCar</b></td><td>Navtech 360°机械扫描雷达；极坐标数据；提供优化轨迹参考。</td><td>Radar odometry、scan matching、轨迹评价。</td><td><a target="_blank" rel="noopener" href="https://oxford-robotics-institute.github.io/radar-robotcar-dataset/">官网 ↗</a></td></tr>
+      <tr><td><b>MulRan</b></td><td>多城市、多时段的雷达与 LiDAR 数据，提供定位基准。</td><td>地点识别、回环检测、长期定位。</td><td><a target="_blank" rel="noopener" href="https://sites.google.com/view/mulran-pr/">官网 ↗</a></td></tr>
+      <tr><td><b>Boreas</b></td><td>360°雷达、LiDAR、相机和 GNSS/INS；跨天气与季节。</td><td>长期定位、跨季节里程计和多传感器融合。</td><td><a target="_blank" rel="noopener" href="https://www.boreas.utias.utoronto.ca/">官网 ↗</a><a target="_blank" rel="noopener" href="https://github.com/utiasASRL/pyboreas">工具 ↗</a></td></tr>
+      <tr><td><b>RADIATE</b></td><td>雷达、相机、LiDAR 与定位传感器；覆盖恶劣天气。</td><td>雷达感知、跟踪与场景理解。</td><td><a target="_blank" rel="noopener" href="https://pro.hw.ac.uk/radiate/">官网 ↗</a></td></tr>
+      <tr><td><b>PanoRadar Dataset</b></td><td>室内毫米波 RF 成像与同步多模态数据。</td><td>室内 RF 成像、多模态定位和环境感知。</td><td><a target="_blank" rel="noopener" href="https://huggingface.co/datasets/pennwaveslab/PanoRadar-Dataset">数据集 ↗</a></td></tr>
+    </tbody></table></div>
+    <div class="callout"><b>如何选择数据集？</b><p>Oxford、MulRan 和 Boreas 适合学习成熟的扫描雷达里程计与回环方法；PanoRadar 和 CMU 室内工作更贴近室内 RF 感知。公开数据集不能完全替代目标硬件上的真实实验。</p></div>
+  </section>
+
+  <section id="hardware" class="section">
+    <div class="sectionhead"><h2>硬件、SDK 与开源实现</h2><span class="hint">先理解采集链路，再决定是否重做底层处理</span></div>
+    <div class="grid">
+      <article class="card"><h3>TI AWR6843AOP</h3><p>产品资料、数据手册、芯片与评估板信息。</p><div class="links"><a target="_blank" rel="noopener" href="https://www.ti.com/product/AWR6843AOP">TI 产品页 ↗</a><a target="_blank" rel="noopener" href="https://www.ti.com/tool/RADAR-TOOLBOX">Radar Toolbox ↗</a></div></article>
+      <article class="card"><h3>TI 3D People Tracking</h3><p>了解点云生成、静态杂波处理、CFAR、测角、速度估计与跟踪层。</p><div class="links"><a target="_blank" rel="noopener" href="https://dev.ti.com/tirex/explore/node?node=A__AfsbjtXO17uE-ABWWRcC1w__radar_toolbox__1AslXXD__LATEST">TI 实现指南 ↗</a></div></article>
+      <article class="card"><h3>RadarSLAM</h3><p>经典扫描雷达 SLAM 开源系统，适合研究极坐标雷达图像处理、特征与回环检测。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/ziyanghong/Radar-SLAM">GitHub ↗</a></div></article>
+      <article class="card"><h3>DopRIO</h3><p>近期 Radar-IMU 估计器实现，关注 Doppler 约束、点不确定性与滤波框架。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/chengrui7/DopRIO">GitHub ↗</a></div></article>
+      <article class="card"><h3>PanoRadar</h3><p>室内 RF 感知、项目实现和同步数据资源。</p><div class="links"><a target="_blank" rel="noopener" href="https://github.com/penn-waves-lab/PanoRadar">GitHub ↗</a><a target="_blank" rel="noopener" href="https://huggingface.co/datasets/pennwaveslab/PanoRadar-Dataset">Dataset ↗</a></div></article>
+      <article class="card"><h3>DCA1000EVM</h3><p>用于采集 FMCW 雷达 ADC 原始数据。并非每个 SLAM 实验都必须从原始 ADC 开始。</p><div class="links"><a target="_blank" rel="noopener" href="https://www.ti.com/tool/DCA1000EVM">TI 官方资料 ↗</a></div></article>
+    </div>
+    <div class="callout"><b>数据链路提醒</b><p>UART 点云适合先做点云级运动估计验证；DCA1000 原始 ADC 适合需要重新实现 FFT、检测、测角或研究原始回波时使用。若 People Tracking 输出已经滤除了静态杂波，需先确认静态墙面和家具回波是否保留。</p></div>
+  </section>
+
+  <section id="experiments" class="section">
+    <div class="sectionhead"><h2>实验路线与记录清单</h2><span class="hint">建议先完成基础 2D 雷达里程计</span></div>
+    <div class="path">
+      <div class="step"><div class="tag">01</div><div><b>固定雷达，采集静态室内场景</b><small>连续采集空房间和家具场景，检查静态反射是否稳定保留；对比原始输出与处理后点云。</small></div></div>
+      <div class="step"><div class="tag">02</div><div><b>直线移动实验</b><small>沿直线移动已知距离，记录真实位移；逐帧估计相对位姿，计算平移误差和漂移。</small></div></div>
+      <div class="step"><div class="tag">03</div><div><b>L 形运动实验</b><small>加入转弯，检查平移与旋转是否能够联合估计，并分析视场变化对匹配的影响。</small></div></div>
+      <div class="step"><div class="tag">04</div><div><b>闭环路线实验</b><small>回到起点，量化累计漂移；在基础里程计可靠后，再引入地点识别和回环优化。</small></div></div>
+    </div>
+    <div class="callout"><b>每次实验建议保存</b><p>雷达配置、固件版本、安装高度与朝向、时间戳、原始数据、点云、真实移动距离与转角、匹配结果、轨迹、误差统计和失败案例。</p></div>
+  </section>
+
+  <section id="glossary" class="section">
+    <div class="sectionhead"><h2>核心术语速查</h2><span class="hint">先理解物理意义，再进入公式</span></div>
+    <div class="termgrid">
+      <div class="term"><b>Radar Odometry</b><span>雷达里程计：通过连续雷达观测估计传感器相邻时刻的相对运动。</span></div>
+      <div class="term"><b>Scan Matching</b><span>扫描匹配：寻找两帧雷达观测之间最合理的相对位姿。</span></div>
+      <div class="term"><b>ICP</b><span>迭代最近点：利用点之间的对应关系，逐步优化两组点云的对齐。</span></div>
+      <div class="term"><b>Doppler</b><span>多普勒：回波频移反映目标相对雷达的径向速度。</span></div>
+      <div class="term"><b>Deskew</b><span>运动畸变补偿：修正一帧扫描期间传感器运动导致的几何扭曲。</span></div>
+      <div class="term"><b>Loop Closure</b><span>回环检测：识别机器人是否重新到达曾经访问过的位置。</span></div>
+      <div class="term"><b>Pose Graph</b><span>位姿图：以位姿为节点、相对运动约束为边进行全局优化。</span></div>
+      <div class="term"><b>Radar-IMU</b><span>雷达惯性融合：结合环境观测与 IMU 高频运动测量。</span></div>
+      <div class="term"><b>Multipath</b><span>多径：电磁波经过多次反射到达接收机，可能形成虚假或错位反射。</span></div>
+    </div>
+  </section>
+
+  <footer class="foot">RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>学习进度与已读标记保存在当前浏览器本地，不会上传到服务器。</footer>
+</main>
+</div>
+<script>
+(function(){
+ const nav=[...document.querySelectorAll(".nav button")],sections=[...document.querySelectorAll(".section")];
+ nav.forEach(btn=>btn.addEventListener("click",()=>{
+  nav.forEach(x=>x.classList.toggle("active",x===btn));
+  sections.forEach(s=>s.classList.toggle("active",s.id===btn.dataset.tab));
+  window.scrollTo({top:0,behavior:"smooth"});
+ }));
+ const storageKey="radarlab-v1";
+ const load=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){return {}}};
+ const save=x=>{try{localStorage.setItem(storageKey,JSON.stringify(x))}catch(e){}};
+ let state=load();
+ function refresh(){
+  const ids=[...document.querySelectorAll(".paper[data-id]")];
+  let count=0;
+  ids.forEach(card=>{
+   const done=!!(state.read&&state.read[card.dataset.id]);
+   const b=card.querySelector(".readbtn");
+   b.classList.toggle("done",done);b.textContent=done?"已读 ✓":"标记已读";
+   if(done)count++;
+  });
+  document.getElementById("readCount").textContent=count+" / "+ids.length;
+  document.querySelectorAll("[data-step]").forEach(box=>box.checked=!!(state.steps&&state.steps[box.dataset.step]));
+ }
+ document.querySelectorAll(".paper .readbtn").forEach(btn=>btn.addEventListener("click",()=>{
+  const id=btn.closest(".paper").dataset.id;state.read=state.read||{};state.read[id]=!state.read[id];save(state);refresh();
+ }));
+ document.querySelectorAll("[data-step]").forEach(box=>box.addEventListener("change",()=>{
+  state.steps=state.steps||{};state.steps[box.dataset.step]=box.checked;save(state);
+ }));
+ const search=document.getElementById("paperSearch");
+ search.addEventListener("input",()=>{
+  const q=search.value.toLowerCase().trim();
+  document.querySelectorAll(".paper").forEach(card=>{
+   const text=(card.innerText+" "+card.dataset.key).toLowerCase();
+   card.classList.toggle("hidden",!text.includes(q));
+  });
+ });
+ refresh();
+})();
+</script>
+</body>
+</html>
