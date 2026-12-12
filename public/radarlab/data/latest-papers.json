@@ -1,6 +1,6 @@
 {
   "source": "arXiv API",
-  "updated_at": "2026-12-12T16:09:01+00:00",
+  "updated_at": "2026-12-12T16:17:53+00:00",
   "fetch_status": "success",
   "note": "自动检索结果为预印本线索；请打开原文核对相关性、版本与同行评审状态。",
   "papers": [
@@ -1596,5 +1596,5 @@
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-12T16:09:01+00:00"
+  "last_attempt_at": "2026-12-12T16:17:53+00:00"
 }
