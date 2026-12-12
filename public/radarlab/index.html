@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#101c32">
 <meta name="description" content="SJTU-RadarLab：毫米波雷达 SLAM、机器学习与深度学习科研学习平台，涵盖西瓜书学习路线、AI+Radar论文、交互式神经网络和雷达实验。">
 <title>SJTU-RadarLab · 毫米波雷达 SLAM + AI 学习中心</title>
-<link rel="stylesheet" href="./assets/radarlab.css?v=20261212-2">
-<link rel="stylesheet" href="./assets/workspace.css?v=20261212-2">
-<link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261212-2">
+<link rel="stylesheet" href="./assets/radarlab.css?v=20261212-3">
+<link rel="stylesheet" href="./assets/workspace.css?v=20261212-3">
+<link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261212-3">
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
@@ -24,6 +24,9 @@
     <button data-tab="review"><span>✓</span>刷题与错题本</button>
     <button data-tab="ai"><span>✦</span>AI + 雷达</button>
     <button data-tab="papers"><span>▤</span>论文库</button>
+    <button data-tab="research"><span>◎</span>科研创新导航</button>
+    <button data-tab="researchTools"><span>∑</span>科研工具</button>
+    <button data-tab="outputs"><span>▧</span>科研产出</button>
     <button data-tab="datasets"><span>▦</span>数据集</button>
     <button data-tab="hardware"><span>⌁</span>硬件与代码</button>
     <button data-tab="experiments"><span>◉</span>实验计划</button>
@@ -36,26 +39,26 @@
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top">
     <div>
-      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.12 v2</div>
+      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.12 v3</div>
       <h1>SJTU-RadarLab</h1>
-      <div class="lead">从 FMCW 雷达信号处理出发，逐步理解雷达里程计、室内定位建图、多普勒约束与多传感器融合。内容围绕前视 MIMO 毫米波雷达的实际研究需求组织。</div>
+      <div class="lead">一个开放的毫米波雷达 SLAM 学习与科研工作台：从 FMCW 信号处理、机器学习到定位建图，提供论文索引、学习路线、实验工具与研究笔记。持续更新。</div>
     </div>
     <div class="actions">
       <a class="btn primary" target="_blank" rel="noopener" href="https://scholar.google.com/scholar?q=millimeter+wave+radar+SLAM+odometry">检索最新论文 ↗</a>
       <a class="btn" target="_blank" rel="noopener" href="https://github.com/search?q=millimeter+wave+radar+slam&type=repositories">查找开源代码 ↗</a>
     </div>
   </header>
-  <div class="stats">
+  <section id="overview" class="section active">
+    <div class="callout"><b>如何使用 SJTU-RadarLab</b><p>初学者从系统课程与术语开始；科研人员可直接查看创新导航、论文库与本地实验工具。公开知识无需登录。个人进度只保存在当前设备，访客看不到其他人的记录。</p><div class="links"><a class="btn" href="#roadmap">学习路线</a><a class="btn" href="#papers">论文索引</a><a class="btn" href="#research">科研创新导航</a><a class="btn" href="#researchTools">科研工具</a></div></div>
+    <details class="card" id="personalWorkspace"><summary>我的学习工作台 · 展开个人进度</summary><div class="stats">
     <div class="stat"><b id="readCount">0 / 8</b><small>已读论文（合并重复条目）</small></div>
     <div class="stat"><b>8</b><small>公开数据集入口</small></div>
     <div class="stat"><b>7</b><small>阶段学习路线</small></div>
     <div class="stat"><b>60 GHz</b><small>重点研究频段示例</small></div>
-  </div>
-
-  <section id="overview" class="section active">
-    <div class="sectionhead"><h2>个人学习工作台</h2><span class="hint">进度来自当前浏览器，不含示例数据</span></div>
+  </div>    <div class="sectionhead"><h2>个人学习工作台</h2><span class="hint">进度来自当前浏览器，不含示例数据</span></div>
     <div class="stats hub-stats"><div class="stat"><b id="hubRadarProgress">—</b><small>雷达课程</small></div><div class="stat"><b id="hubAIProgress">—</b><small>西瓜书</small></div><div class="stat"><b id="hubTermProgress">—</b><small>已掌握术语</small></div><div class="stat"><b id="hubReviewCount">—</b><small>待复习题目</small></div></div>
     <div class="card"><h3>继续学习</h3><p id="hubNext">正在读取课程…</p><button class="btn primary" id="hubContinue">继续雷达课程</button><a class="btn" href="#ai">机器学习</a> <a class="btn" href="#review">知识自测</a><p id="hubStatus" role="status"></p></div>
+</details>
     <div class="sectionhead"><h2>全站知识搜索</h2></div>
     <div class="searchrow"><input id="hubSearch" type="search" placeholder="例如 CFAR、AoA、神经网络、ICP" aria-label="全站知识搜索"></div><div id="hubResults" class="links" aria-live="polite"></div>
     <div class="sectionhead"><h2>研究地图</h2><span class="hint">从可复现的基础问题开始</span></div>
@@ -74,7 +77,7 @@
       <div class="newsitem"><div class="year">2025</div><div><h3>HoloRadar · Non-Line-of-Sight 3D Reconstruction</h3><p>利用多次反射的 RF 多径信息进行非视距三维重建，适合理解室内多径信息利用，但不是传统 SLAM 系统。</p><div class="links"><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/projects/holoradar/">项目与论文 ↗</a><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/research/">WAVES Lab ↗</a></div></div></div>
       <div class="newsitem"><div class="year">2024</div><div><h3>Indoor Localization and Mapping with 4D mmWave Imaging Radar</h3><p>室内毫米波定位与建图方向，重点关注成像雷达观测、几何约束和多传感器融合。</p><div class="links"><a target="_blank" rel="noopener" href="https://publications.ri.cmu.edu/indoor-localization-and-mapping-with-4d-mmwave-imaging-radar">CMU 论文页 ↗</a></div></div></div>
     </div>
-    <div class="sectionhead"><h2>最新毫米波雷达 SLAM 论文 · arXiv</h2><span class="hint" id="feedUpdated">自动更新中</span></div>
+    <div class="sectionhead"><h2>最新毫米波雷达 SLAM 论文 · arXiv</h2><span class="hint" id="feedUpdated">自动更新中</span></div><div class="searchrow"><input id="feedSearch" type="search" placeholder="关键词：Doppler、indoor、loop closure"><select id="feedPriority" aria-label="论文优先级"><option value="">全部优先级</option><option>P0</option><option>P1</option><option>P2</option></select><select id="feedTopic" aria-label="论文方向"><option value="">全部方向</option></select><select id="feedCode" aria-label="代码线索"><option value="">代码状态不限</option><option value="mentioned">摘要含代码线索</option></select></div><p class="hint" id="feedResults" aria-live="polite"></p>
     <div id="latestFeed" class="latestfeed" aria-live="polite"><div class="card"><p>正在读取近期论文索引…</p></div></div>
     <p class="hint" style="margin-top:8px">优先显示毫米波、FMCW、4D Radar 的 SLAM、里程计与融合论文；其次为其他雷达 SLAM 和机器人定位建图。每级内按首次提交时间排序。每日计划检索，非实时流式更新；以原文核对相关性及发表状态。</p>
     <div class="sectionhead"><h2>实时学术检索</h2><span class="hint">打开外部数据库查看最新收录</span></div>
@@ -217,7 +220,38 @@
     <div class="sectionhead"><h2>个人论文</h2></div><div id="customGrid" class="grid"></div>
   </section>
 
-  <section id="datasets" class="section">
+  <section id="research" class="section">
+<div class="sectionhead"><h2>科研创新导航</h2><span class="hint">科学问题 → 方法 → 局限 → 待验证假设</span></div><div class="callout"><b>面向室内60 GHz前视MIMO雷达</b><p>以下是研究问题地图与实验假设，不是已经证明的学术空白。提出创新前，须检索最新论文、核对实验设定，并验证传统基线。</p></div>
+<div class="searchrow"><select id="researchTopicFilter" aria-label="研究问题筛选"><option value="">全部研究问题</option><option value="0">前端配准</option><option value="1">回环与地点识别</option><option value="2">后端与地图</option><option value="3">多径与动态环境</option><option value="4">Radar-IMU 融合</option><option value="5">低成本与部署</option><option value="6">AI增强</option></select></div><div class="grid"><article class="card research-topic" data-research-topic="0"><span class="tag">研究问题 1</span><h3>前端配准</h3><p><b>核心问题：</b>怎样从稀疏且不稳定的观测估计运动？</p><p><b>常见方法：</b>ICP/NDT、热力图相关、学习描述子</p><p><b>局限：</b>重复墙面、低重叠、多解及不同雷达视场</p><p><b>待验证：</b>研究假设：利用多普勒残差和跨帧稳定性给匹配赋权</p><p><b>公平对照：</b>ICP/相关匹配/加权匹配；同一数据与初值，比较轨迹误差和失败率</p><button type="button" class="btn" data-paper-query="RadarSLAM">检索代表论文：RadarSLAM</button></article><article class="card research-topic" data-research-topic="1"><span class="tag">研究问题 2</span><h3>回环与地点识别</h3><p><b>核心问题：</b>怎样识别已经访问过的地点？</p><p><b>常见方法：</b>扫描描述子、学习嵌入、时序匹配</p><p><b>局限：</b>长走廊重复结构、方向变化和虚假回环</p><p><b>待验证：</b>研究假设：联合时序和几何验证抑制错误回环</p><p><b>公平对照：</b>固定里程计，比较无回环与有回环；报告精确率、召回率及轨迹误差</p><button type="button" class="btn" data-paper-query="RadarSLAM">检索代表论文：RadarSLAM</button></article><article class="card research-topic" data-research-topic="2"><span class="tag">研究问题 3</span><h3>后端与地图</h3><p><b>核心问题：</b>怎样降低漂移并保留可信结构？</p><p><b>常见方法：</b>位姿图、占据栅格、概率隐式地图</p><p><b>局限：</b>错误约束传入后端、观测不确定性未建模</p><p><b>待验证：</b>研究假设：比较不确定性加权与普通优化</p><p><b>公平对照：</b>相同前端、固定回环，比较普通与加权后端</p><button type="button" class="btn" data-paper-query="CartoRadar">检索代表论文：CartoRadar</button></article><article class="card research-topic" data-research-topic="3"><span class="tag">研究问题 4</span><h3>多径与动态环境</h3><p><b>核心问题：</b>怎样保留墙面而抑制虚假反射和人体？</p><p><b>常见方法：</b>多普勒一致性、鲁棒估计、动态点筛选、学习权重</p><p><b>局限：</b>静态多径可能持续出现；横向人体速度可能接近零</p><p><b>待验证：</b>研究假设：结合几何、速度、时序而非仅阈值</p><p><b>公平对照：</b>空房与有人走动场景；固定雷达/移动雷达分别比较</p><button type="button" class="btn" data-paper-query="milliMap">检索代表论文：milliMap</button></article><article class="card research-topic" data-research-topic="4"><span class="tag">研究问题 5</span><h3>Radar-IMU 融合</h3><p><b>核心问题：</b>如何在观测退化时保持运动估计？</p><p><b>常见方法：</b>松耦合、ESKF、因子图、学习融合</p><p><b>局限：</b>外参、时间偏移、零偏和退化会耦合</p><p><b>待验证：</b>研究假设：按观测置信度自适应分配权重</p><p><b>公平对照：</b>先单雷达与单惯性基线，再比较固定权重及自适应融合</p><button type="button" class="btn" data-paper-query="milliEgo">检索代表论文：milliEgo</button></article><article class="card research-topic" data-research-topic="5"><span class="tag">研究问题 6</span><h3>低成本与部署</h3><p><b>核心问题：</b>怎样在小型设备上保持性能？</p><p><b>常见方法：</b>前视MIMO、稀疏计算、轻量模型</p><p><b>局限：</b>有限视场、角分辨率、带宽、算力与热约束</p><p><b>待验证：</b>研究假设：低维特征与轻量网络是否优于更重模型</p><p><b>公平对照：</b>固定数据和硬件，报告延迟、内存、精度和失败率</p><button type="button" class="btn" data-paper-query="RadarHD">检索代表论文：RadarHD</button></article><article class="card research-topic" data-research-topic="6"><span class="tag">研究问题 7</span><h3>AI增强</h3><p><b>核心问题：</b>AI应该放在哪个环节才产生增益？</p><p><b>常见方法：</b>点权重、热力图特征、时序模型、回环描述子</p><p><b>局限：</b>训练标签与真实部署分布不同；可能仅记住场景</p><p><b>待验证：</b>研究假设：物理约束结合小模型提高跨场景鲁棒性</p><p><b>公平对照：</b>传统强基线、AI单独、混合、消融；按房间/路线拆分</p><button type="button" class="btn" data-paper-query="milliEgo">检索代表论文：milliEgo</button></article></div>
+<div class="sectionhead"><h2>基线复现与评价协议</h2></div><div class="callout"><b>不把不同数据集上的数字混在一起排名</b><p>先固定数据集版本、序列、坐标系、时间同步、真值精度、对齐方式、输入信息、评价间隔和硬件。论文报告值与本站真实复现值必须分别记录；未运行的项目不得标注为已复现。</p></div>
+<div class="tablewrap"><table><thead><tr><th>候选基线</th><th>输入与迁移条件</th><th>复现难度（建议）</th><th>状态</th></tr></thead><tbody>
+<tr><td>二维 ICP / ZNCC</td><td>前视点云 / RA或XY图；独立位姿真值</td><td>入门</td><td>本站有教学ICP，完整实测待做</td></tr>
+<tr><td>milliEgo</td><td>雷达与IMU；需核对同步和原始输入格式</td><td>中高</td><td><a href="https://github.com/ChristopherLu/milliEgo" target="_blank" rel="noopener">代码入口</a>，未验证运行</td></tr>
+<tr><td>milliMap</td><td>低成本毫米波室内建图；核对数据与训练流程</td><td>中高</td><td><a href="https://github.com/ChristopherLu/milliMap" target="_blank" rel="noopener">代码入口</a>，未验证运行</td></tr>
+<tr><td>RadarSLAM</td><td>机械扫描雷达；不能直接代替AWR6843AOP输入</td><td>高</td><td><a href="https://github.com/ziyanghong/Radar-SLAM" target="_blank" rel="noopener">代码入口</a>，未验证运行</td></tr>
+<tr><td>CartoRadar</td><td>旋转RF成像与不确定性地图；专用采集流程</td><td>高</td><td><a href="https://github.com/penn-waves-lab/CartoRadar" target="_blank" rel="noopener">代码入口</a>，未验证运行</td></tr>
+<tr><td>DopRIO</td><td>4D雷达与IMU；核对点字段和融合状态</td><td>高</td><td><a href="https://github.com/chengrui7/DopRIO" target="_blank" rel="noopener">代码入口</a>，未验证运行</td></tr>
+</tbody></table></div><p class="hint">难度为学习规划判断，不代表实测耗时。ATE/RPE统一数值需实际运行或逐篇核验同一协议，暂不填入推测数值。</p>
+<div class="links"><a class="btn primary" href="#researchTools">打开参数计算与轨迹评价</a><a class="btn" href="#experiments">记录基线实验</a></div></section>
+<section id="researchTools" class="section"><div class="sectionhead"><h2>科研计算与数据工具</h2><span class="hint">浏览器本地运算 · 不上传实验文件</span></div>
+<article class="card"><h3>FMCW 参数计算器</h3><p>假设线性扫频、均匀TDM、单基地雷达；按实际ADC采样窗口计算有效带宽。默认参数为教学示例，不是实际设备配置。保守距离上限采用 fs/2 的拍频限制，真实上限由IF滤波、采样模式等决定。</p><form id="radarParamForm"><div class="grid"><label>中心频率 GHz<input name="ghz" type="number" min="0.1" step="0.1" value="60" required></label><label>完整扫频带宽 GHz<input name="bw" type="number" min="0.1" step="0.1" value="4" required></label><label>扫频时长 μs<input name="microseconds" type="number" min="1" step="1" value="60" required></label><label>ADC采样率 MS/s<input name="fs" type="number" min="0.1" step="0.1" value="5" required></label><label>每chirp采样数<input name="samples" type="number" min="1" step="1" value="256" required></label><label>每TX每帧chirp数<input name="chirps" type="number" min="1" step="1" value="64" required></label><label>同一TX重复周期 μs<input name="interval" type="number" min="1" step="1" value="240" required></label><label>TX 数量（TDM）<input name="tx" type="number" min="1" step="1" value="3" required></label><label>RX 数量<input name="rx" type="number" min="1" step="1" value="4" required></label><label>帧率 Hz<input name="fps" type="number" min="1" step="1" value="10" required></label><label>每通道每采样字节<input name="complexBytes" type="number" min="1" step="1" value="4" required></label></div><button class="btn primary" type="submit">计算参数</button></form><p id="radarParamOut" class="lesson-output" aria-live="polite"></p><p class="hint">仅给出TX/RX通道组合数量；角分辨率需具体虚拟阵列几何，点云密度还取决于目标和CFAR等，不能从天线数直接算出。</p></article>
+<article class="card"><h3>二维轨迹评价</h3><p>上传已配对且严格按时间排序的CSV/JSON，字段 t,x_gt,y_gt,x_est,y_est，坐标单位米，最多5000行。可选择SE(2)刚体对齐（不缩放）。相对位移RMSE是全局坐标位移差，不等同于完整SE(3) RPE；没有姿态列时不报告旋转误差。</p><label>选择数据文件<input id="trajectoryFile" type="file" accept=".csv,.json"></label><label><input id="trajectoryAlign" type="checkbox" checked> SE(2)刚体对齐</label><label>相对位移间隔（样本数）<input id="trajectoryLag" type="number" min="1" value="1"></label><div class="links"><button id="trajectoryEval" class="btn primary">重新评价</button><button id="trajectoryDemo" class="btn">加载合成示例</button><button id="trajectoryExport" class="btn">导出误差CSV</button><button id="trajectorySVG" class="btn">导出轨迹SVG</button></div><p id="trajectoryResult" aria-live="polite"></p><p class="hint">绿线：真值；蓝线：估计（按所选对齐）。等比例坐标。</p><div id="trajectoryPlot" class="lesson-output"></div></article>
+<div class="sectionhead"><h2>工程排查手册</h2></div><div class="grid"><article class="card"><h3>DCA1000采集丢包</h3><p>确认网卡静态IP、采集软件与固件匹配；核对UDP包序号、总字节数与预期尺寸；记录缺包位置并避免把补零数据当作实测。</p></article><article class="card"><h3>点云稀疏或墙面消失</h3><p>先固定雷达采集静态场景；核对静态杂波移除、CFAR与检测范围；比较热力图和点云，而非盲目调低阈值。</p></article><article class="card"><h3>ICP配准发散</h3><p>确认坐标轴、单位、外参；检查重叠和初值；限制匹配距离并对照已知位姿，检查多个解。</p></article><article class="card"><h3>多普勒速度偏差</h3><p>检查正负号、TDM有效采样周期、视线方向覆盖及动态目标；用独立位移/时间参考验证。</p></article><article class="card"><h3>Radar-IMU同步与外参</h3><p>先统一时钟和时间戳；检查丢帧和延迟；采集含平移及多轴旋转的数据，检查标定残差和可观测性。</p></article><article class="card"><h3>椅背心率不稳定</h3><p>比较多个range bin的幅度、原始相位、解缠与频谱；固定姿态和压力，使用独立心率参考并记录运动干扰。</p></article></div></section>
+<section id="outputs" class="section"><div class="sectionhead"><h2>科研产出与论文写作</h2><span class="hint">公开模板 · 可下载复用</span></div><div class="grid"><article class="card"><h3>学习成果</h3><p>可导出本站公开术语库、学习路线和实验协议。不会导出个人收藏、笔记或实验数据。</p><div class="links"><button class="btn" id="glossaryExport">术语库 Markdown</button><button class="btn" id="routeExport">学习路线 Markdown</button></div></article><article class="card"><h3>写作框架</h3><p>引言：实际问题→已有方法的可证据化局限→贡献。相关工作：按科学问题分类而非逐篇罗列。方法：数据与模型、假设、公式、算法。实验：数据划分、真值、基线、消融、泛化、效率与局限。</p></article><article class="card"><h3>审稿自查</h3><p>为什么使用毫米波？比较是否公平？真值独立且准确吗？动态、多径、跨房间是否验证？AI是否带来独立贡献？运行开销与失败情况如何？不要把可能的审稿问题描述成期刊官方录用标准。</p></article><article class="card"><h3>投稿入口</h3><p>以官方征稿、格式和当期截止日期为准。</p><div class="links"><a href="https://www.ieee-ras.org/conferences-workshops" target="_blank" rel="noopener">IEEE RAS 会议</a><a href="https://www.ieee-ras.org/publications/ra-l" target="_blank" rel="noopener">RA-L</a><a href="https://www.ieee-ras.org/publications/t-ro" target="_blank" rel="noopener">T-RO</a></div></article></div>
+<article class="card"><h3>可复现实验记录模板</h3><pre id="researchTemplate"># 实验协议
+- 研究问题 / 待验证假设：
+- 数据集与版本 / 序列 / 采集日期：
+- 雷达配置、固件、安装与标定：
+- 真值来源、精度、时间同步、坐标系：
+- 代码 commit、环境、随机种子：
+- 基线与控制变量：
+- 训练/验证/测试划分（按场景或路线）：
+- 评价指标、轨迹对齐和评价间隔：
+- 结果：均值、波动、耗时、内存：
+- 消融与跨场景评价：
+- 失败案例与局限：
+- 结论及下一次实验：</pre><button id="templateExport" class="btn primary">下载实验协议 Markdown</button></article></section>
+<section id="datasets" class="section">
     <div class="sectionhead"><h2>公开数据集</h2><span class="hint">用于学习方法、复现与评价</span></div>
     <div class="tablewrap"><table><thead><tr><th>数据集</th><th>传感器与特点</th><th>适合研究</th><th>资源入口</th></tr></thead><tbody>
       <tr><td><b>Oxford Radar RobotCar</b></td><td>Navtech 360°机械扫描雷达；极坐标数据；提供优化轨迹参考。</td><td>Radar odometry、scan matching、轨迹评价。</td><td><a target="_blank" rel="noopener" href="https://oxford-robotics-institute.github.io/radar-robotcar-dataset/">官网 ↗</a></td></tr>
@@ -424,7 +458,8 @@
   <footer class="foot">SJTU-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script type="module" src="./assets/main.mjs?v=20261212-2"></script>
-<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261212-2";setupLearningHub();</script>
+<script type="module" src="./assets/main.mjs?v=20261212-3"></script>
+<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261212-3";setupLearningHub();</script>
+<script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261212-3";setupResearchWorkbench();</script>
 </body>
 </html>
