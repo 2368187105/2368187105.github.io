@@ -146,12 +146,14 @@
         {
           "name": "监督学习数据",
           "eq": "D = {(x₁,y₁), (x₂,y₂), …, (xₙ,yₙ)}",
-          "explain": "xᵢ 是第 i 个样本的特征，yᵢ 是对应标签。雷达任务中，xᵢ 可以是一帧点云的特征，yᵢ 可以是“静态结构点/动态点”。"
+          "explain": "xᵢ 是第 i 个样本的特征，yᵢ 是对应标签。雷达任务中，xᵢ 可以是一帧点云的特征，yᵢ 可以是“静态结构点/动态点”。",
+          "latex": "D=\\{(x_1,y_1),(x_2,y_2),\\ldots,(x_n,y_n)\\}"
         },
         {
           "name": "学习目标（经验风险）",
           "eq": "θ* = arg minθ (1/n) Σᵢ L(f(xᵢ; θ), yᵢ)",
-          "explain": "模型 f 用参数 θ 做预测；损失 L 衡量预测与标签的差异。训练就是寻找让平均损失较小的参数。"
+          "explain": "模型 f 用参数 θ 做预测；损失 L 衡量预测与标签的差异。训练就是寻找让平均损失较小的参数。",
+          "latex": "\\theta^*=\\arg\\min_{\\theta}\\frac{1}{n}\\sum_{i=1}^{n}L(f(x_i;\\theta),y_i)"
         }
       ],
       "radar": [
@@ -182,17 +184,20 @@
         {
           "name": "准确率",
           "eq": "Accuracy = (TP + TN) / (TP + TN + FP + FN)",
-          "explain": "所有预测正确样本占比。类别不平衡时，准确率可能掩盖少数类识别很差的问题。"
+          "explain": "所有预测正确样本占比。类别不平衡时，准确率可能掩盖少数类识别很差的问题。",
+          "latex": "\\mathrm{Accuracy}=\\frac{TP+TN}{TP+TN+FP+FN}"
         },
         {
           "name": "精确率与召回率",
           "eq": "Precision = TP/(TP+FP)；Recall = TP/(TP+FN)",
-          "explain": "Precision 关注“判为正的里面有多少是真的”；Recall 关注“所有真正例找回了多少”。"
+          "explain": "Precision 关注“判为正的里面有多少是真的”；Recall 关注“所有真正例找回了多少”。",
+          "latex": "\\begin{aligned}P&=\\frac{TP}{TP+FP}\\\\R&=\\frac{TP}{TP+FN}\\end{aligned}"
         },
         {
           "name": "F1 与回归误差",
           "eq": "F1 = 2PR/(P+R)；RMSE = √[(1/n)Σ(ŷᵢ-yᵢ)²]",
-          "explain": "F1 综合 Precision 和 Recall；RMSE 对较大的估计误差惩罚更重。"
+          "explain": "F1 综合 Precision 和 Recall；RMSE 对较大的估计误差惩罚更重。",
+          "latex": "\\begin{aligned}F_1&=\\frac{2PR}{P+R}\\\\\\mathrm{RMSE}&=\\sqrt{\\frac{1}{n}\\sum_{i=1}^n(\\hat y_i-y_i)^2}\\end{aligned}"
         }
       ],
       "radar": [
@@ -223,17 +228,20 @@
         {
           "name": "线性回归",
           "eq": "ŷ = wᵀx + b；L(w,b) = Σᵢ(ŷᵢ-yᵢ)²",
-          "explain": "w 是每个特征的权重，b 是偏置。权重绝对值较大通常表示模型更依赖对应特征，但特征量纲必须先处理。"
+          "explain": "w 是每个特征的权重，b 是偏置。权重绝对值较大通常表示模型更依赖对应特征，但特征量纲必须先处理。",
+          "latex": "\\begin{aligned}\\hat y&=\\mathbf w^\\top\\mathbf x+b\\\\L(\\mathbf w,b)&=\\sum_i(\\hat y_i-y_i)^2\\end{aligned}"
         },
         {
           "name": "逻辑回归",
           "eq": "p(y=1|x) = σ(wᵀx+b)；σ(z)=1/(1+e⁻ᶻ)",
-          "explain": "先做线性加权，再通过 Sigmoid 转成概率。它是分类模型，不是普通意义上预测连续值的线性回归。"
+          "explain": "先做线性加权，再通过 Sigmoid 转成概率。它是分类模型，不是普通意义上预测连续值的线性回归。",
+          "latex": "\\begin{aligned}p(y=1\\mid\\mathbf x)&=\\sigma(\\mathbf w^\\top\\mathbf x+b)\\\\\\sigma(z)&=\\frac{1}{1+e^{-z}}\\end{aligned}"
         },
         {
           "name": "二分类交叉熵",
           "eq": "L = -[y log p + (1-y) log(1-p)]",
-          "explain": "预测概率越接近真实标签，损失越小；模型对错误预测且非常自信时，惩罚会更大。"
+          "explain": "预测概率越接近真实标签，损失越小；模型对错误预测且非常自信时，惩罚会更大。",
+          "latex": "L=-[y\\log p+(1-y)\\log(1-p)]"
         }
       ],
       "radar": [
@@ -264,12 +272,14 @@
         {
           "name": "信息熵",
           "eq": "H(D) = -Σₖ pₖ log₂ pₖ",
-          "explain": "pₖ 是类别 k 在数据集 D 中的比例。所有样本同一类时熵为 0；类别越混杂，熵越大。"
+          "explain": "pₖ 是类别 k 在数据集 D 中的比例。所有样本同一类时熵为 0；类别越混杂，熵越大。",
+          "latex": "H(D)=-\\sum_k p_k\\log_2 p_k"
         },
         {
           "name": "信息增益",
           "eq": "Gain(D,a) = H(D) - Σᵥ (|Dᵥ|/|D|) H(Dᵥ)",
-          "explain": "比较划分前后不确定性下降多少。选择信息增益较大的属性作为划分依据之一。"
+          "explain": "比较划分前后不确定性下降多少。选择信息增益较大的属性作为划分依据之一。",
+          "latex": "\\mathrm{Gain}(D,a)=H(D)-\\sum_v\\frac{|D_v|}{|D|}H(D_v)"
         }
       ],
       "radar": [
@@ -301,17 +311,20 @@
         {
           "name": "单个神经元的前向计算",
           "eq": "z = Σᵢ wᵢxᵢ + b；a = φ(z)",
-          "explain": "x 是输入，w 是权重，b 是偏置，φ 是激活函数，a 是神经元输出。"
+          "explain": "x 是输入，w 是权重，b 是偏置，φ 是激活函数，a 是神经元输出。",
+          "latex": "\\begin{aligned}z&=\\sum_i w_ix_i+b\\\\a&=\\phi(z)\\end{aligned}"
         },
         {
           "name": "梯度下降",
           "eq": "θ ← θ - η ∇θ L(θ)",
-          "explain": "η 是学习率，∇θL 是损失对参数的梯度。学习率太大可能震荡，太小则训练很慢。"
+          "explain": "η 是学习率，∇θL 是损失对参数的梯度。学习率太大可能震荡，太小则训练很慢。",
+          "latex": "\\theta\\leftarrow\\theta-\\eta\\nabla_\\theta L(\\theta)"
         },
         {
           "name": "反向传播的核心",
           "eq": "∂L/∂w = (∂L/∂a)(∂a/∂z)(∂z/∂w)",
-          "explain": "这就是链式法则：先看损失对输出的影响，再看输出对加权和的影响，最后看加权和对权重的影响。多层网络就是把这个过程逐层串起来。"
+          "explain": "这就是链式法则：先看损失对输出的影响，再看输出对加权和的影响，最后看加权和对权重的影响。多层网络就是把这个过程逐层串起来。",
+          "latex": "\\frac{\\partial L}{\\partial w}=\\frac{\\partial L}{\\partial a}\\frac{\\partial a}{\\partial z}\\frac{\\partial z}{\\partial w}"
         }
       ],
       "radar": [
@@ -342,17 +355,20 @@
         {
           "name": "软间隔 SVM",
           "eq": "min (1/2)||w||² + C Σᵢ ξᵢ",
-          "explain": "第一项倾向于获得较大分类间隔；第二项惩罚违反间隔的样本。C 越大，模型越重视训练样本分类正确。"
+          "explain": "第一项倾向于获得较大分类间隔；第二项惩罚违反间隔的样本。C 越大，模型越重视训练样本分类正确。",
+          "latex": "\\min_{\\mathbf w,b,\\boldsymbol\\xi}\\frac12\\|\\mathbf w\\|^2+C\\sum_i\\xi_i"
         },
         {
           "name": "间隔约束",
           "eq": "yᵢ(wᵀxᵢ+b) ≥ 1 - ξᵢ，ξᵢ ≥ 0",
-          "explain": "yᵢ 为 +1 或 -1。若样本落在正确一侧且满足间隔，松弛变量 ξᵢ 可以为 0。"
+          "explain": "yᵢ 为 +1 或 -1。若样本落在正确一侧且满足间隔，松弛变量 ξᵢ 可以为 0。",
+          "latex": "\\begin{aligned}y_i(\\mathbf w^\\top\\mathbf x_i+b)&\\ge1-\\xi_i\\\\\\xi_i&\\ge0\\end{aligned}"
         },
         {
           "name": "核函数",
           "eq": "K(x,z) = φ(x)ᵀφ(z)",
-          "explain": "核函数直接计算映射后特征的内积。RBF 核常用于非线性分类。"
+          "explain": "核函数直接计算映射后特征的内积。RBF 核常用于非线性分类。",
+          "latex": "K(\\mathbf x,\\mathbf z)=\\phi(\\mathbf x)^\\top\\phi(\\mathbf z)"
         }
       ],
       "radar": [
@@ -383,12 +399,14 @@
         {
           "name": "贝叶斯公式",
           "eq": "P(y|x) = P(x|y)P(y) / P(x)",
-          "explain": "后验 = 似然 × 先验 / 证据。分类时比较各类别的后验概率即可。"
+          "explain": "后验 = 似然 × 先验 / 证据。分类时比较各类别的后验概率即可。",
+          "latex": "P(y\\mid\\mathbf x)=\\frac{P(\\mathbf x\\mid y)P(y)}{P(\\mathbf x)}"
         },
         {
           "name": "朴素条件独立",
           "eq": "P(x₁,…,x_d|y) ≈ Πⱼ P(xⱼ|y)",
-          "explain": "这是“朴素”假设：给定类别后，各特征条件独立。现实雷达特征可能相关，因此它是近似模型。"
+          "explain": "这是“朴素”假设：给定类别后，各特征条件独立。现实雷达特征可能相关，因此它是近似模型。",
+          "latex": "P(x_1,\\ldots,x_d\\mid y)\\approx\\prod_{j=1}^dP(x_j\\mid y)"
         }
       ],
       "radar": [
@@ -419,7 +437,8 @@
         {
           "name": "投票/加权集成",
           "eq": "H(x) = sign(Σₜ αₜ hₜ(x))",
-          "explain": "hₜ 是第 t 个基学习器，αₜ 是其权重。分类结果由多个模型共同决定。"
+          "explain": "hₜ 是第 t 个基学习器，αₜ 是其权重。分类结果由多个模型共同决定。",
+          "latex": "H(x)=\\operatorname{sign}\\left(\\sum_t\\alpha_t h_t(x)\\right)"
         },
         {
           "name": "Bagging 的直觉",
@@ -455,7 +474,8 @@
         {
           "name": "K-means 目标函数",
           "eq": "min Σᵢ ||xᵢ - μ(cᵢ)||²",
-          "explain": "每个样本分配到某个簇，再让样本到所属簇中心的平方距离总和尽可能小。"
+          "explain": "每个样本分配到某个簇，再让样本到所属簇中心的平方距离总和尽可能小。",
+          "latex": "\\min_{\\boldsymbol\\mu,\\mathbf c}\\sum_i\\|\\mathbf x_i-\\boldsymbol\\mu_{c_i}\\|^2"
         },
         {
           "name": "DBSCAN 的核心思想",
@@ -491,12 +511,14 @@
         {
           "name": "PCA 投影",
           "eq": "z = Uₖᵀ(x - μ)",
-          "explain": "μ 是训练数据均值，Uₖ 是选取的前 k 个主成分方向。投影后 z 是低维表示。"
+          "explain": "μ 是训练数据均值，Uₖ 是选取的前 k 个主成分方向。投影后 z 是低维表示。",
+          "latex": "\\mathbf z=U_k^\\top(\\mathbf x-\\boldsymbol\\mu)"
         },
         {
           "name": "协方差矩阵",
           "eq": "Σ = (1/n) Σᵢ (xᵢ-μ)(xᵢ-μ)ᵀ",
-          "explain": "PCA 对协方差矩阵做特征值分解，选择方差较大的方向。"
+          "explain": "PCA 对协方差矩阵做特征值分解，选择方差较大的方向。",
+          "latex": "\\Sigma=\\frac1n\\sum_i(\\mathbf x_i-\\boldsymbol\\mu)(\\mathbf x_i-\\boldsymbol\\mu)^\\top"
         }
       ],
       "radar": [
@@ -526,12 +548,14 @@
         {
           "name": "L1 正则化",
           "eq": "min_w L(w) + λ||w||₁",
-          "explain": "λ 控制稀疏惩罚强度；较大的 λ 会倾向于把部分权重压到 0。"
+          "explain": "λ 控制稀疏惩罚强度；较大的 λ 会倾向于把部分权重压到 0。",
+          "latex": "\\min_{\\mathbf w}L(\\mathbf w)+\\lambda\\|\\mathbf w\\|_1"
         },
         {
           "name": "L2 正则化",
           "eq": "min_w L(w) + λ||w||₂²",
-          "explain": "惩罚过大的权重，通常让模型更平滑，但不一定删除特征。"
+          "explain": "惩罚过大的权重，通常让模型更平滑，但不一定删除特征。",
+          "latex": "\\min_{\\mathbf w}L(\\mathbf w)+\\lambda\\|\\mathbf w\\|_2^2"
         }
       ],
       "radar": [
@@ -566,7 +590,8 @@
         {
           "name": "PAC 目标的语言表达",
           "eq": "Pr(error(h) ≤ ε) ≥ 1 - δ",
-          "explain": "希望模型真实错误率不超过 ε，并且这一结论以至少 1-δ 的概率成立。"
+          "explain": "希望模型真实错误率不超过 ε，并且这一结论以至少 1-δ 的概率成立。",
+          "latex": "\\Pr(\\mathrm{error}(h)\\le\\varepsilon)\\ge1-\\delta"
         }
       ],
       "radar": [
@@ -596,12 +621,14 @@
         {
           "name": "带伪标签的训练目标",
           "eq": "L = L_labeled + λ L_unlabeled",
-          "explain": "第一项来自真实标签；第二项来自未标注数据上的一致性或伪标签约束。λ 控制未标注数据的影响。"
+          "explain": "第一项来自真实标签；第二项来自未标注数据上的一致性或伪标签约束。λ 控制未标注数据的影响。",
+          "latex": "L=L_{\\mathrm{labeled}}+\\lambda L_{\\mathrm{unlabeled}}"
         },
         {
           "name": "高置信度伪标签",
           "eq": "maxₖ P(y=k|x) > τ",
-          "explain": "只有模型对某个类别足够有信心时才加入伪标签；阈值 τ 需要验证，不能随意设定。"
+          "explain": "只有模型对某个类别足够有信心时才加入伪标签；阈值 τ 需要验证，不能随意设定。",
+          "latex": "\\max_k P(y=k\\mid x)>\\tau"
         }
       ],
       "radar": [
@@ -631,12 +658,14 @@
         {
           "name": "贝叶斯网络分解",
           "eq": "P(x₁,…,xₙ) = Πᵢ P(xᵢ | Parents(xᵢ))",
-          "explain": "每个变量只依赖图中指定的父节点，从而把复杂联合分布拆成局部条件概率。"
+          "explain": "每个变量只依赖图中指定的父节点，从而把复杂联合分布拆成局部条件概率。",
+          "latex": "P(x_1,\\ldots,x_n)=\\prod_{i=1}^n P(x_i\\mid\\mathrm{Parents}(x_i))"
         },
         {
           "name": "HMM 的基本结构",
           "eq": "P(z₁:T, x₁:T) = P(z₁) Πₜ P(zₜ|zₜ₋₁) Πₜ P(xₜ|zₜ)",
-          "explain": "z 是隐藏状态，x 是观测。雷达跟踪中，隐藏状态可以是目标位置/速度，观测可以是雷达检测结果。"
+          "explain": "z 是隐藏状态，x 是观测。雷达跟踪中，隐藏状态可以是目标位置/速度，观测可以是雷达检测结果。",
+          "latex": "P(z_{1:T},x_{1:T})=P(z_1)\\prod_{t=2}^T P(z_t\\mid z_{t-1})\\prod_{t=1}^T P(x_t\\mid z_t)"
         }
       ],
       "radar": [
@@ -666,12 +695,14 @@
         {
           "name": "规则支持度",
           "eq": "Support(A→B) = P(A∩B)",
-          "explain": "满足规则前件 A 且同时满足后件 B 的样本比例。"
+          "explain": "满足规则前件 A 且同时满足后件 B 的样本比例。",
+          "latex": "\\mathrm{Support}(A\\to B)=P(A\\cap B)"
         },
         {
           "name": "规则置信度",
           "eq": "Confidence(A→B) = P(B|A)",
-          "explain": "在满足前件 A 的样本中，有多少也满足后件 B。"
+          "explain": "在满足前件 A 的样本中，有多少也满足后件 B。",
+          "latex": "\\mathrm{Confidence}(A\\to B)=P(B\\mid A)"
         }
       ],
       "radar": [
@@ -701,12 +732,14 @@
         {
           "name": "MDP 五元组",
           "eq": "(S, A, P, R, γ)",
-          "explain": "S 为状态，A 为动作，P 为状态转移概率，R 为奖励，γ 为未来奖励折扣因子。"
+          "explain": "S 为状态，A 为动作，P 为状态转移概率，R 为奖励，γ 为未来奖励折扣因子。",
+          "latex": "(S,A,P,R,\\gamma)"
         },
         {
           "name": "Q-learning 更新",
           "eq": "Q(s,a) ← Q(s,a) + α[r + γ maxₐ′ Q(s′,a′) - Q(s,a)]",
-          "explain": "用新得到的奖励和下一状态的最大估计价值，修正当前状态-动作的价值。"
+          "explain": "用新得到的奖励和下一状态的最大估计价值，修正当前状态-动作的价值。",
+          "latex": "\\begin{aligned}Q(s,a)\\leftarrow Q(s,a)+\\alpha\\big[&r+\\gamma\\max_{a'}Q(s',a')\\\\&-Q(s,a)\\big]\\end{aligned}"
         }
       ],
       "radar": [
