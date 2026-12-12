@@ -1,7 +1,7 @@
 
 /* Responsive media and table containment. All scrolling stays inside its panel. */
 html,body{max-width:100%;overflow-wrap:break-word}
-main,.shell,.shell>main,.section,.layout,.layout>article,article,section,.card,.panel,.tablewrap,.controls,.controls>*,.ai-chart-grid>*,.deep-card>div,.resource>*,.sectionhead>*{min-width:0;max-width:100%}
+main,.shell>main,.section,.layout,.layout>article,article,section,.card,.panel,.tablewrap,.controls,.controls>*,.ai-chart-grid>*,.deep-card>div,.resource>*,.sectionhead>*{min-width:0;max-width:100%}
 .tablewrap{display:block;max-width:100%;width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:auto}
 table{min-width:0;max-width:100%;width:100%;table-layout:auto}
 .tablewrap table{max-width:none;min-width:0}
@@ -15,7 +15,6 @@ th a,td a,code{overflow-wrap:anywhere}
 figure{max-width:100%;min-width:0;overflow:visible}
 img,svg,canvas,video,iframe{max-width:100%}
 figure>img,figure>svg,figure>canvas,figure>video,figure>iframe{display:block;width:100%;height:auto}
-svg text[font-size]{font-size:unset}
 figure svg text{font-family:inherit}
 .math-display,.equation{display:block;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;background:#f2f6fb;padding:10px 8px;border-radius:7px;margin:12px 0;text-align:center}
 .math-display .katex-display,.equation .katex-display{min-width:max-content;margin:.3em 0}
@@ -44,3 +43,5 @@ pre{max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 .video-library details{margin:6px 0;padding:7px 0;border-bottom:1px solid #e3e9f2}
 .video-library summary{font-size:14px;cursor:pointer}
 @media(max-width:760px){.layout{display:block}.controls{grid-template-columns:minmax(0,1fr)}.sectionhead,.resource{flex-wrap:wrap;align-items:flex-start}.video-list{grid-template-columns:minmax(0,1fr)}.deep-hero{min-width:0}.top>div,.actions{min-width:0;max-width:100%}.toc{grid-template-columns:repeat(2,minmax(0,1fr))}.searchrow{flex-wrap:wrap}.searchrow input,.searchrow select{min-width:0;max-width:100%}.brand{white-space:normal}.brand>span{overflow-wrap:anywhere}.math-display .katex{font-size:1em}th,td{padding:8px 7px}.media-dialog-scroll{max-height:72dvh}}
+
+.shell{max-width:1480px}.media-tools button:disabled{opacity:.5;cursor:not-allowed}.media-dialog-scroll{background:#fff}
