@@ -7,8 +7,8 @@ export function trainRadarToyMLP({noise=.18,samples=600,epochs=240,seed=42}={}){
   const random=rng(seed+Math.round(noise*10000)+samples),data=[];
   const perClass=Math.max(40,Math.floor(samples/2));
   for(let label=0;label<2;label++)for(let i=0;i<perClass;i++){
-    const amplitude=clamp((label===1?.55:.68)+normal(random)*noise);
-    const stability=clamp((label===1?.76:.31)+normal(random)*noise*.88);
+    const amplitude=clamp((label === 1 ? 0.55 : 0.68)+normal(random)*noise);
+    const stability=clamp((label === 1 ? 0.76 : 0.31)+normal(random)*noise*.88);
     data.push({x:[amplitude,stability],y:label});
   }
   shuffle(data,random);
