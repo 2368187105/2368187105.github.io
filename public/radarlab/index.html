@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c32">
-<meta name="description" content="RadarLab：毫米波雷达 SLAM 学习与科研平台，汇集论文、算法、公开数据集、硬件资料和实时学术检索入口。">
-<title>RadarLab · 毫米波雷达 SLAM 学习中心</title>
+<meta name="description" content="RadarLab：毫米波雷达 SLAM、机器学习与深度学习科研学习平台，涵盖西瓜书学习路线、AI+Radar论文、交互式神经网络和雷达实验。">
+<title>RadarLab · 毫米波雷达 SLAM + AI 学习中心</title>
 <link rel="stylesheet" href="./assets/radarlab.css">
 <link rel="stylesheet" href="./assets/workspace.css">
 </head>
@@ -19,6 +19,7 @@
     <div class="navlabel">WORKSPACE</div>
     <button class="active" data-tab="overview"><span>⌂</span>总览</button>
     <button data-tab="roadmap"><span>◫</span>学习路线</button>
+    <button data-tab="ai"><span>✦</span>AI + 雷达</button>
     <button data-tab="papers"><span>▤</span>论文库</button>
     <button data-tab="datasets"><span>▦</span>数据集</button>
     <button data-tab="hardware"><span>⌁</span>硬件与代码</button>
@@ -89,6 +90,84 @@
       <label class="step"><input type="checkbox" data-step="6"><div><b>阶段 6 · Radar-IMU 融合</b><small>时间同步、外参标定、多普勒速度约束、滤波器或因子图融合。</small></div></label>
       <label class="step"><input type="checkbox" data-step="7"><div><b>阶段 7 · 室内机器人主动感知</b><small>动态人体建模、观测位姿选择、遮挡规避，以及心率/呼吸率等微动感知应用。</small></div></label>
     </div>
+  </section>
+
+  <section id="ai" class="section">
+    <div class="sectionhead"><h2>AI + 毫米波雷达：从机器学习到科研应用</h2><span class="hint">按“基础 → 网络 → 雷达任务 → 实验验证”循序学习</span></div>
+    <div class="callout"><b>先建立一个正确的研究观念</b><p>AI 不应为了“提高准确率”而盲目替代 FFT、CFAR、AoA、Doppler 和几何优化。更常见、更容易验证的路线是：保留可靠的物理信号处理，把神经网络放在特征提取、噪声/动态点识别、置信度估计、时序融合或回环识别等薄弱环节，再用传统几何约束和状态估计保证结果合理。</p></div>
+
+    <div class="sectionhead"><h2>一条适合初学者的学习路线</h2><span class="hint" id="aiProgress">已完成 0 / 6 个学习阶段</span></div>
+    <div class="ai-roadmap">
+      <label class="ai-step"><input type="checkbox" data-ai-step="1"><div><span class="tag green">第 1 阶段 · 机器学习基础</span><b>先读西瓜书第 1、2 章</b><p>样本、特征、标签、训练集/验证集/测试集、过拟合、欠拟合、泛化、交叉验证、准确率、精确率、召回率、F1。先搞清楚“模型究竟在学什么、怎么证明它有效”。</p><small>雷达联系：把每帧检测点或一个时间窗作为样本，把回波幅度、SNR、RCS、Doppler、跨帧稳定性作为特征。</small></div></label>
+      <label class="ai-step"><input type="checkbox" data-ai-step="2"><div><span class="tag">第 2 阶段 · 传统机器学习</span><b>西瓜书第 3、4、6、7、8、9、10 章，选择性精读</b><p>线性/逻辑回归、决策树、SVM、贝叶斯、集成学习、聚类、降维。先用这些算法建立小数据集基线，不要一开始就上大型神经网络。</p><small>雷达联系：分类真实反射点与杂波、聚类目标、识别动态点、筛选可靠特征。</small></div></label>
+      <label class="ai-step"><input type="checkbox" data-ai-step="3"><div><span class="tag green">第 3 阶段 · 神经网络基础</span><b>重点精读西瓜书第 5 章</b><p>感知机、神经元、激活函数、前向传播、损失函数、梯度下降、反向传播、隐藏层、正则化。理解网络如何根据误差调整权重。</p><small>雷达联系：输入一帧雷达特征，输出“静态结构/动态目标/虚警”的概率，或输出每个点的可信度。</small></div></label>
+      <label class="ai-step"><input type="checkbox" data-ai-step="4"><div><span class="tag">第 4 阶段 · 深度学习常用网络</span><b>在第 5 章基础上学习 CNN、LSTM/GRU、Attention、Transformer、PointNet</b><p>CNN 学空间局部特征；LSTM/GRU 学连续帧变化；Attention 学不同位置或时刻之间的关系；PointNet 处理点云。它们是西瓜书基础之上的现代深度学习拓展，不是西瓜书逐章覆盖的全部内容。</p><small>雷达联系：CNN 处理 Range-Doppler/Range-Angle 图；LSTM/Transformer 处理慢时间或连续帧；PointNet 处理雷达点云。</small></div></label>
+      <label class="ai-step"><input type="checkbox" data-ai-step="5"><div><span class="tag">第 5 阶段 · PyTorch 与实验能力</span><b>学会把一个模型真正训练起来</b><p>Tensor、Dataset/DataLoader、模型定义、loss、optimizer、训练循环、验证、保存模型、混淆矩阵、消融实验。先用小数据和小网络，不追求模型复杂。</p><small>雷达联系：把连续采集序列切成样本，按“不同路线/不同日期/不同房间”划分训练与测试，避免相邻帧泄漏。</small></div></label>
+      <label class="ai-step"><input type="checkbox" data-ai-step="6"><div><span class="tag amber">第 6 阶段 · AI + 雷达研究</span><b>选一个传统算法薄弱环节，做可比较的改进</b><p>先建立传统方法基线，再加入一个 AI 模块；对比传统方法、AI 方法、混合方法，并报告精度、稳定性、运行时间和跨场景泛化。</p><small>雷达联系：优先从点可信度评估/动态点剔除或 Doppler 辅助运动估计开始，最后再考虑端到端 SLAM。</small></div></label>
+    </div>
+
+    <div class="sectionhead"><h2>西瓜书应该怎么读？</h2><span class="hint">先抓重点，不必第一遍死磕 16 章</span></div>
+    <div class="grid">
+      <article class="card"><span class="tag green">第一遍重点</span><h3>第 2 章：模型评估与选择</h3><p>这是做科研实验最重要的基础之一。理解训练/测试划分、交叉验证、过拟合、偏差与方差、评价指标。</p></article>
+      <article class="card"><span class="tag green">第一遍重点</span><h3>第 5 章：神经网络</h3><p>重点理解感知机、BP 神经网络、梯度下降和误差反向传播。不要只背公式，要能解释权重如何更新。</p></article>
+      <article class="card"><span class="tag">配合学习</span><h3>第 3、4、6、7、8 章</h3><p>线性模型、决策树、SVM、贝叶斯和集成学习。它们既是传统机器学习方法，也是神经网络实验的对照基线。</p></article>
+      <article class="card"><span class="tag">配合学习</span><h3>第 9、10 章</h3><p>聚类、降维和度量学习。帮助理解雷达点云聚类、特征压缩、特征距离和地点识别。</p></article>
+      <article class="card"><span class="tag amber">第二遍拓展</span><h3>第 11–16 章</h3><p>稀疏学习、计算学习理论、半监督学习、概率图模型、规则学习、强化学习。按研究问题选读，尤其概率图模型与半监督学习值得后续深入。</p></article>
+      <article class="card"><span class="tag">配套工具</span><h3>PyTorch 实践</h3><p>西瓜书主要帮助建立机器学习理论框架；现代 CNN、Transformer、PointNet 和训练工程需要配合 PyTorch 教程与论文学习。</p><div class="links"><a target="_blank" rel="noopener" href="https://pytorch.org/tutorials/">PyTorch 官方教程 ↗</a><a target="_blank" rel="noopener" href="https://d2l.ai/">动手学深度学习 ↗</a></div></article>
+    </div>
+
+    <div class="sectionhead"><h2>AI 究竟怎样接入雷达？</h2><span class="hint">不要把 AI 当成一个黑盒</span></div>
+    <div class="ai-flow">
+      <div class="ai-flow-card"><b>① 雷达输入</b><span>ADC / I-Q / 点云 / 相位慢时间</span></div>
+      <div class="ai-flow-card"><b>② 物理信号处理</b><span>Range FFT / Doppler FFT / AoA / CFAR</span></div>
+      <div class="ai-flow-card"><b>③ 特征表示</b><span>RD / RA 热力图 / 点云 / 时序特征</span></div>
+      <div class="ai-flow-card ai-flow-focus"><b>④ AI 学习模块</b><span>CNN / MLP / LSTM / Attention / PointNet</span></div>
+      <div class="ai-flow-card"><b>⑤ 物理约束与输出</b><span>筛点 / 位姿估计 / ICP / EKF / 建图</span></div>
+    </div>
+    <p class="hint">常见做法是把 AI 放在第 ③→④→⑤ 环节：学习更可靠的特征、权重或残差，而不是不加分析地让网络直接取代整条雷达处理链。</p>
+
+    <div class="sectionhead"><h2>AI + 雷达的六类典型结合方式</h2></div>
+    <div class="tablewrap"><table><thead><tr><th>研究任务</th><th>网络常见输入</th><th>常见模型</th><th>希望改善什么</th><th>需要警惕</th></tr></thead><tbody>
+      <tr><td><b>目标检测与分类</b></td><td>Range-Doppler / Range-Angle 图、点云</td><td>CNN、检测网络、PointNet</td><td>弱目标识别、复杂背景分类、减少误检漏检</td><td>训练数据覆盖不足会导致跨房间失效</td></tr>
+      <tr><td><b>杂波/多径/动态点抑制</b></td><td>连续帧热力图、点云及 Doppler</td><td>U-Net、CNN、时序网络</td><td>识别动态人体、虚警和不可靠反射</td><td>不能误删有用的静态墙面和家具反射</td></tr>
+      <tr><td><b>角度估计与分辨率增强</b></td><td>多天线复数 I/Q、阵列快拍</td><td>CNN、复值网络、注意力网络</td><td>低 SNR、多目标条件下改善 DoA 估计或分辨能力</td><td>不能突破天线孔径和带宽的物理限制</td></tr>
+      <tr><td><b>雷达里程计与 SLAM</b></td><td>点云、RD/RA 图、连续帧热力图</td><td>PointNet、CNN、LSTM、Transformer</td><td>学习稳定特征、帧间关联、运动估计和地点描述子</td><td>必须用独立轨迹真值评价，防止训练测试泄漏</td></tr>
+      <tr><td><b>Radar-IMU 融合</b></td><td>雷达特征 + IMU 角速度/加速度</td><td>双分支网络、Attention、LSTM</td><td>学习传感器权重、互补特征和运动先验</td><td>时间同步、外参和 IMU 偏置仍需处理</td></tr>
+      <tr><td><b>心率/呼吸率估计</b></td><td>相位慢时间、微多普勒时频图</td><td>1D-CNN、TCN、LSTM</td><td>从噪声和运动干扰中分离微弱生理信号</td><td>需要可靠参考设备和跨姿态/跨人的验证</td></tr>
+    </tbody></table></div>
+
+    <div class="sectionhead"><h2>先做一个小型神经网络实验</h2><span class="hint">浏览器本地训练 · 不需要安装 Python</span></div>
+    <div class="card ai-demo">
+      <h3>MLP：学习区分稳定结构点与杂波</h3>
+      <p>想象每个雷达反射点有两个简化特征：回波幅度 / SNR，以及跨帧稳定性。我们生成带标签的模拟样本，用一个 2→8→1 的小型多层感知机训练二分类器。你可以调整噪声、样本量和训练轮数，观察决策边界与测试集结果。</p>
+      <div class="ai-controls">
+        <label>噪声强度：<b id="aiNoiseValue">0.18</b><input id="aiNoise" type="range" min="0.06" max="0.36" step="0.02" value="0.18"></label>
+        <label>样本数量：<b id="aiSamplesValue">600</b><input id="aiSamples" type="range" min="200" max="1200" step="100" value="600"></label>
+        <label>训练轮数：<b id="aiEpochsValue">240</b><input id="aiEpochs" type="range" min="40" max="500" step="20" value="240"></label>
+      </div>
+      <button id="aiTrain" class="btn primary" type="button">重新生成数据并训练网络</button>
+      <p id="aiMetrics" class="lesson-output" aria-live="polite">正在训练教学模型…</p>
+      <div class="ai-chart-grid">
+        <div><b>测试集分类边界</b><canvas id="aiDecisionCanvas" width="720" height="360" aria-label="神经网络对模拟雷达特征的分类决策边界"></canvas></div>
+        <div><b>训练损失变化</b><canvas id="aiLossCanvas" width="720" height="180" aria-label="神经网络训练损失曲线"></canvas></div>
+      </div>
+      <p id="aiDemoNote" class="hint">模拟数据仅用于教学，不代表真实雷达算法性能。</p>
+    </div>
+
+    <div class="sectionhead"><h2>与你的 AWR6843AOP 结合，应该从哪里开始？</h2><span class="hint">先小规模、可解释、可验证</span></div>
+    <div class="callout"><b>我的首选建议：AI 辅助雷达点可信度评估，而不是直接端到端 SLAM</b><p>你目前的 AWR6843AOP 是 3TX/4RX 前视 MIMO 平台。现阶段先利用已有点云和可导出的帧数据建立传统基线；若能取得原始 ADC，再逐步研究热力图级网络。不要直接照搬 4D 成像雷达论文的输入张量。</p></div>
+    <div class="path">
+      <div class="step"><div class="tag green">A</div><div><b>先建立传统算法基线</b><small>静态背景处理、CFAR/AoA、点云筛选、Doppler ego-motion 或 ICP；保存每帧输入和估计位姿。</small></div></div>
+      <div class="step"><div class="tag">B</div><div><b>采集可训练的数据并做标签</b><small>在静态房间、有人走动、转身、遮挡、不同距离和不同雷达朝向下采集；用已知运动路径、外部定位或可控实验生成参考标签。按整段路线/日期/房间划分训练与测试，不能随机拆相邻帧。</small></div></div>
+      <div class="step"><div class="tag">C</div><div><b>先训练轻量 MLP / Random Forest</b><small>以点的幅度、SNR、RCS、Doppler、邻域密度、跨帧持续性等为特征，预测静态结构点概率或点可信度。与固定阈值、CFAR 后处理和传统筛点对照。</small></div></div>
+      <div class="step"><div class="tag">D</div><div><b>再升级 CNN / 时序网络</b><small>数据量足够后，尝试对 Range-Doppler / Range-Angle 图做 CNN；对连续帧做 LSTM/GRU/Attention，学习动态点和稳定结构的时空关系。</small></div></div>
+      <div class="step"><div class="tag">E</div><div><b>把学习结果接回 SLAM</b><small>将网络输出作为点权重、动态掩码或不确定性，交给 Doppler 估计、ICP、EKF 或位姿图优化；比较完整轨迹和地图，而不是只比较分类准确率。</small></div></div>
+    </div>
+    <div class="sectionhead"><h2>精选 AI + 雷达论文</h2><span class="hint" id="aiPaperStatus">正在加载文献…</span></div>
+    <div class="searchrow"><input id="aiPaperSearch" type="search" placeholder="搜索论文、网络、任务或关键词…" aria-label="搜索 AI 雷达论文"><select id="aiPriorityFilter" aria-label="按阅读优先级筛选"><option value="">全部优先级</option><option value="P0">P0 · 优先读</option><option value="P1">P1 · 重点案例</option><option value="P2">P2 · 拓展阅读</option></select></div>
+    <p id="aiPaperCount" class="hint"></p>
+    <div id="aiPaperGrid" class="grid"><article class="card"><p>正在读取 AI + 雷达论文清单…</p></article></div>
+    <div class="callout"><b>阅读每篇论文时，固定回答五个问题</b><p>① 输入的是 ADC、热力图还是点云？② 网络到底预测什么？③ 标签和真值从哪里来？④ 与哪个传统基线比较？⑤ 换一个房间、日期、姿态或硬件后还能否工作？答清这五点，才算真正理解它如何利用 AI 改进雷达。</p></div>
   </section>
 
   <section id="papers" class="section">
