@@ -6,14 +6,11 @@
 <meta name="theme-color" content="#101c32">
 <meta name="description" content="RadarLab：毫米波雷达 SLAM 学习与科研平台，汇集论文、算法、公开数据集、硬件资料和实时学术检索入口。">
 <title>RadarLab · 毫米波雷达 SLAM 学习中心</title>
-<style>
-:root{--bg:#f4f7fb;--paper:#fff;--ink:#17243b;--muted:#697991;--line:#e3e9f2;--nav:#101c32;--nav2:#1e3559;--blue:#3264d8;--blue2:#eaf0ff;--teal:#0d8791;--green:#177b55;--amber:#95610c;--shadow:0 8px 26px rgba(28,48,82,.065)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.shell{max-width:1480px;min-height:100vh;margin:auto;display:grid;grid-template-columns:244px minmax(0,1fr)}aside{background:var(--nav);color:#dce7f7;padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;align-items:center;gap:11px;margin:3px 8px 5px;font-size:20px;font-weight:850;letter-spacing:.2px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#75aaff,#53d2c6);display:grid;place-items:center;color:#10213b;font-size:20px;font-weight:950}.sub{margin:0 8px 27px;color:#91a6c7;font-size:10px;letter-spacing:1.2px}.navlabel{margin:22px 10px 8px;color:#7188ac;font-size:10px;letter-spacing:1.5px}.nav button{display:block;width:100%;padding:10px 11px;margin:2px 0;border:0;border-radius:9px;background:transparent;color:#cbd8ec;text-align:left;font:inherit;cursor:pointer}.nav button:hover,.nav button.active{background:var(--nav2);color:#fff}.nav button span{display:inline-block;width:27px}.asidefoot{margin:30px 8px 0;padding-top:16px;border-top:1px solid #2a3d5c;color:#8da2c1;font-size:11px}main{padding:28px clamp(16px,3.2vw,42px) 44px;min-width:0}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}.eyebrow{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1.7px}.top h1{margin:5px 0 8px;font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.6px}.lead{max-width:780px;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:hover{box-shadow:var(--shadow);text-decoration:none;transform:translateY(-1px)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 24px}.stat,.card,.panel{border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:var(--shadow)}.stat{padding:14px 16px}.stat b{display:block;font-size:24px;letter-spacing:-.6px}.stat small{color:var(--muted);font-size:11px}.section{display:none}.section.active{display:block}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:22px 0 12px}.sectionhead h2{margin:0;font-size:19px}.hint{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{padding:16px;min-width:0}.card h3{margin:0 0 6px;font-size:14px;line-height:1.5}.card p{margin:0 0 10px;color:var(--muted);font-size:12px}.tag{display:inline-flex;align-items:center;padding:3px 8px;margin:0 5px 7px 0;border-radius:30px;background:var(--blue2);color:#3559a4;font-size:10px;font-weight:750}.tag.green{background:#e7f6ee;color:var(--green)}.tag.amber{background:#fff4df;color:var(--amber)}.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.links a{font-size:11px;font-weight:750}.callout{margin:15px 0;padding:14px 16px;border:1px solid #cbdcff;border-radius:12px;background:#f0f5ff}.callout b{display:block;margin-bottom:3px}.callout p{margin:0;color:#52627c;font-size:12px}.path{display:grid;gap:10px}.step{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.step input{width:17px;height:17px;margin-top:4px;accent-color:var(--blue)}.step b{display:block}.step small{display:block;margin-top:3px;color:var(--muted);font-size:11px}.searchrow{display:flex;gap:9px;margin:12px 0}.searchrow input{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}table{width:100%;min-width:660px;border-collapse:collapse;font-size:12px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f7f9fc;color:#52627c;font-size:11px}tr:last-child td{border-bottom:0}.termgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.term{padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}.term b{display:block;margin-bottom:4px}.term span{color:var(--muted);font-size:11px}.paperhead{display:flex;justify-content:space-between;gap:10px;align-items:center}.readbtn{border:1px solid var(--line);border-radius:7px;background:#fff;padding:5px 8px;color:var(--muted);font-size:10px;cursor:pointer}.readbtn.done{background:#e7f6ee;border-color:#c5ead6;color:var(--green)}.paper.hidden{display:none}.news{padding:3px 16px}.newsitem{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.newsitem:last-child{border:0}.year{color:var(--blue);font-size:11px;font-weight:850}.newsitem h3{margin:0 0 4px;font-size:13px}.newsitem p{margin:0;color:var(--muted);font-size:11px}.latestfeed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.feedcard{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}.feedcard h3{margin:2px 0 5px;font-size:13px;line-height:1.5}.feedmeta{color:var(--muted);font-size:10px;margin:0 0 7px}.feedsummary{color:#52627c;font-size:11px;margin:0}.feedlink{display:inline-block;margin-top:9px;font-size:11px;font-weight:750}.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}.mobiletitle{display:none}
-@media(max-width:850px){.latestfeed{grid-template-columns:1fr}.shell{grid-template-columns:1fr}aside{position:relative;height:auto;padding:13px 14px}.sub,.navlabel,.asidefoot{display:none}.brand{margin:0 4px}.nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;padding-bottom:2px}.nav button{width:auto;white-space:nowrap;padding:8px 10px}.nav button span{width:21px}main{padding-top:20px}.top{flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.termgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:460px){.termgrid{grid-template-columns:1fr}.actions{width:100%}.actions .btn{flex:1}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:21px}}
-</style>
+<link rel="stylesheet" href="./assets/radarlab.css">
+<link rel="stylesheet" href="./assets/workspace.css">
 </head>
 <body>
+<a href="#main" class="skip-link">跳至主要内容</a>
 <div class="shell">
 <aside>
   <div class="brand"><div class="mark">R</div>RadarLab</div>
@@ -26,11 +23,13 @@
     <button data-tab="datasets"><span>▦</span>数据集</button>
     <button data-tab="hardware"><span>⌁</span>硬件与代码</button>
     <button data-tab="experiments"><span>◉</span>实验计划</button>
+    <button data-tab="teaching"><span>∿</span>交互教学</button>
     <button data-tab="glossary"><span>Ａ</span>术语速查</button>
   </nav>
   <div class="asidefoot">PERSONAL RESEARCH HUB<br>聚焦室内毫米波雷达定位与建图</div>
 </aside>
-<main>
+<main id="main">
+  <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top">
     <div>
       <div class="eyebrow">RADAR RESEARCH WORKSPACE</div>
@@ -43,7 +42,7 @@
     </div>
   </header>
   <div class="stats">
-    <div class="stat"><b id="readCount">0 / 8</b><small>已读核心论文</small></div>
+    <div class="stat"><b id="readCount">0 / 8</b><small>已读论文（合并重复条目）</small></div>
     <div class="stat"><b>8</b><small>公开数据集入口</small></div>
     <div class="stat"><b>7</b><small>阶段学习路线</small></div>
     <div class="stat"><b>60 GHz</b><small>重点研究频段示例</small></div>
@@ -94,7 +93,8 @@
 
   <section id="papers" class="section">
     <div class="sectionhead"><h2>核心论文与项目</h2><span class="hint">可搜索、可标记已读</span></div>
-    <div class="searchrow"><input id="paperSearch" type="search" placeholder="搜索标题、算法、硬件或关键词…"></div>
+    <div class="searchrow"><input id="paperSearch" aria-label="搜索论文及笔记" type="search" placeholder="搜索标题、硬件、关键词或自己的笔记…"><select id="paperFilter" aria-label="论文筛选"><option value="all">全部论文</option><option value="favorite">仅收藏</option><option value="unread">未读</option><option value="noted">有笔记</option></select></div><p id="paperResults" class="hint" aria-live="polite"></p>
+    <details class="card"><summary>添加自己的论文</summary><form id="addPaper"><label>标题<input name="title" required maxlength="500"></label><label>原文 HTTPS 链接（可选）<input name="url" type="url"></label><button class="btn primary" type="submit">加入论文库</button></form></details>
     <div class="grid" id="paperGrid">
       <article class="card paper" data-id="radarslam" data-key="radarslam hong feature tracking loop closure navtech 2022"><div class="paperhead"><span class="tag green">必读基础</span><button class="readbtn" type="button">标记已读</button></div><h3>RadarSLAM: A Robust SLAM System for All Weather Conditions</h3><p>Hong et al. · IJRR 2022。经典扫描雷达 SLAM 系统，涉及雷达图像特征、运动估计、回环检测和后端优化。</p><div class="links"><a target="_blank" rel="noopener" href="https://doi.org/10.1177/02783649221080483">论文 DOI ↗</a><a target="_blank" rel="noopener" href="https://github.com/ziyanghong/Radar-SLAM">代码 ↗</a></div></article>
       <article class="card paper" data-id="oxford" data-key="oxford radar robotcar dataset navtech polar 2020"><div class="paperhead"><span class="tag">数据集基础</span><button class="readbtn" type="button">标记已读</button></div><h3>Oxford Radar RobotCar Dataset</h3><p>Barnes et al. · ICRA 2020。理解极坐标雷达扫描、时间戳、数据解析与里程计真值。</p><div class="links"><a target="_blank" rel="noopener" href="https://arxiv.org/abs/1909.01300">论文 ↗</a><a target="_blank" rel="noopener" href="https://oxford-robotics-institute.github.io/radar-robotcar-dataset/documentation">数据文档 ↗</a><a target="_blank" rel="noopener" href="https://github.com/oxford-robotics-institute/radar-robotcar-dataset-sdk">SDK ↗</a></div></article>
@@ -106,6 +106,10 @@
       <article class="card paper" data-id="doprio" data-key="doprio doppler 4d radar inertial odometry 2026 uncertainty"><div class="paperhead"><span class="tag green">近期重点</span><button class="readbtn" type="button">标记已读</button></div><h3>DopRIO</h3><p>Robotics and Autonomous Systems · 2026。Doppler 点优化、逐点不确定性与紧耦合 IESKF 雷达惯性里程计。</p><div class="links"><a target="_blank" rel="noopener" href="https://doi.org/10.1016/j.robot.2026.105598">论文 DOI ↗</a><a target="_blank" rel="noopener" href="https://github.com/chengrui7/DopRIO">代码 ↗</a></div></article>
     </div>
     <p class="hint" style="margin-top:12px">阅读提示：先确认论文使用的是机械旋转扫描雷达、旋转式 MIMO 成像系统，还是固定前视 MIMO / 4D 成像雷达；再核对频段、视场、数据格式与运动模型，判断算法能否迁移。PanoRadar 是 RF 视觉识别工作，CartoRadar 才是 RF-based 3D SLAM；HoloRadar 主要研究多径辅助的非视距重建。DopRIO、RIO 等 4D 雷达惯性方法可重点学习其多普勒与不确定性建模，但硬件配置与 AWR6843AOP 并不相同。</p>
+    <div class="sectionhead"><h2>16 篇 RF 论文：室内定位与 SLAM 筛选</h2></div>
+    <div class="callout"><b>推荐先读 milliEgo → milliMap → RadarHD</b><p>之后读 RadarSLAM 的系统结构、PanoRadar 与 CartoRadar。旋转扫描、前视 MIMO、Wi-Fi CSI 不能直接互换。P0 优先评估复现，P1 方法必读，P2 拓展，P3 暂缓。核验日期：2026-12-12；资源有入口不代表已经完成运行验证。</p><a href="./data/rf-reading-guide.md" download>下载完整逐篇整理与实验路线（Markdown）</a></div>
+    <div id="curatedGrid" class="grid" aria-live="polite">正在加载专题论文…</div>
+    <div class="sectionhead"><h2>个人论文</h2></div><div id="customGrid" class="grid"></div>
   </section>
 
   <section id="datasets" class="section">
@@ -147,6 +151,29 @@
       <div class="step"><div class="tag">04</div><div><b>闭环路线实验</b><small>回到起点，量化累计漂移；在基础里程计可靠后，再引入地点识别和回环优化。</small></div></div>
     </div>
     <div class="callout"><b>每次实验建议保存</b><p>雷达配置、固件版本、安装高度与朝向、时间戳、原始数据、点云、真实移动距离与转角、匹配结果、轨迹、误差统计和失败案例。</p></div>
+    <div class="sectionhead"><h2>实验工作簿</h2></div>
+    <p class="hint">记录保存在此浏览器。每个附件最多 20 MB；大规模 ADC／数据集请记录外部存储路径。JSON 备份包含参数、结果和文件信息，附件内容需单独下载。</p>
+    <form id="experimentForm" class="card">
+      <label>实验标题<input name="title" maxlength="500" required></label>
+      <label>关联论文／数据集／外部文件位置<input name="paper" maxlength="500"></label>
+      <label>参数（JSON 对象）<textarea name="parameters" rows="5" maxlength="50000" required>{"radar":"待填写","voxel_m":0.1,"sequence":"待填写"}</textarea></label>
+      <label>结果、误差指标与失败分析<textarea name="results" rows="5" maxlength="50000" placeholder="数据划分、ATE/RPE、耗时、失败场景、软件版本…"></textarea></label>
+      <label>添加附件<input name="files" type="file" multiple></label>
+      <div class="links"><button id="experimentSave" type="submit" class="btn primary">保存实验</button><button id="experimentCancel" type="button" class="btn">新建／取消编辑</button></div>
+    </form><div id="experimentList" class="path"></div>
+    <div class="callout"><b>备份整个研究工作区</b><button id="exportWorkspace" class="btn" type="button">导出记录 JSON</button><label>导入并合并备份<input id="importWorkspace" type="file" accept=".json,application/json"></label></div>
+  </section>
+
+  <section id="teaching" class="section">
+    <div class="sectionhead"><h2>信号处理与 SLAM 交互实验</h2></div>
+    <div class="callout"><b>浏览器实际计算的合成数据教学</b><p>这里运行离散傅里叶变换与二维点到点 ICP，帮助理解公式与算法。未连接真实雷达，不构成科研性能评测；不包含运动补偿、CFAR、回环或完整 SLAM。</p></div>
+    <article class="card"><h3>1 · FMCW 距离 FFT</h3><p>实数拍频信号，256 个样本覆盖 40 μs 完整 chirp，采样率 6.4 MHz。fb = 2(B/T)R/c，FFT 分辨率 ΔR = c/(2B)。加入固定的小幅干扰，观测栅格误差。</p>
+      <label>距离（1–18 m）<input id="rangeDistance" type="range" min="1" max="18" step="0.1" value="5"></label><label>带宽（0.2–1 GHz）<input id="rangeBandwidth" type="range" min="0.2" max="1" step="0.1" value="1"></label>
+      <p id="rangeResult" class="lesson-output" aria-live="polite"></p><div id="rangeChart" class="lesson-output"></div></article>
+    <article class="card"><h3>2 · 慢时间 Doppler FFT</h3><p>60 GHz、64 个 chirp、相邻 chirp 间隔 100 μs；使用复数慢时间信号区分正负速度。fd = 2v/λ；这里约定正速度产生正相位增长，只表示径向速度。</p>
+      <label>径向速度（−10–10 m/s）<input id="dopplerVelocity" type="range" min="-10" max="10" step="0.1" value="2"></label><p id="dopplerResult" class="lesson-output" aria-live="polite"></p><div id="dopplerChart" class="lesson-output"></div></article>
+    <article class="card"><h3>3 · 二维点到点 ICP 单步配准</h3><p>绿色为参考点，蓝色为有扰动的观测。每步重新寻找最近邻，闭式计算平移与旋转，再变换蓝色点。视场缺失、重复结构和错误初值可能导致局部最优；残差低并不保证真实轨迹正确。</p>
+      <label>最大匹配距离（米）<input id="icpGate" type="number" min="0.05" max="5" step="0.05" value="2"></label><div class="links"><button id="icpStep" class="btn primary" type="button">单步迭代</button><button id="icpReset" class="btn" type="button">重置</button></div><p id="icpResult" aria-live="polite">初始扰动 +6°、(+0.6,−0.3) m。</p><div id="icpChart" class="lesson-output"></div></article>
   </section>
 
   <section id="glossary" class="section">
@@ -164,88 +191,9 @@
     </div>
   </section>
 
-  <footer class="foot">RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>学习进度与已读标记保存在当前浏览器本地，不会上传到服务器。</footer>
+  <footer class="foot">RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script>
-(function(){
- const nav=[...document.querySelectorAll(".nav button")],sections=[...document.querySelectorAll(".section")];
- nav.forEach(btn=>btn.addEventListener("click",()=>{
-  nav.forEach(x=>x.classList.toggle("active",x===btn));
-  sections.forEach(s=>s.classList.toggle("active",s.id===btn.dataset.tab));
-  window.scrollTo({top:0,behavior:"smooth"});
- }));
- const storageKey="radarlab-v1";
- const load=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){return {}}};
- const save=x=>{try{localStorage.setItem(storageKey,JSON.stringify(x))}catch(e){}};
- let state=load();
- function refresh(){
-  const ids=[...document.querySelectorAll(".paper[data-id]")];
-  let count=0;
-  ids.forEach(card=>{
-   const done=!!(state.read&&state.read[card.dataset.id]);
-   const b=card.querySelector(".readbtn");
-   b.classList.toggle("done",done);b.textContent=done?"已读 ✓":"标记已读";
-   if(done)count++;
-  });
-  document.getElementById("readCount").textContent=count+" / "+ids.length;
-  document.querySelectorAll("[data-step]").forEach(box=>box.checked=!!(state.steps&&state.steps[box.dataset.step]));
- }
- document.querySelectorAll(".paper .readbtn").forEach(btn=>btn.addEventListener("click",()=>{
-  const id=btn.closest(".paper").dataset.id;state.read=state.read||{};state.read[id]=!state.read[id];save(state);refresh();
- }));
- document.querySelectorAll("[data-step]").forEach(box=>box.addEventListener("change",()=>{
-  state.steps=state.steps||{};state.steps[box.dataset.step]=box.checked;save(state);
- }));
- const search=document.getElementById("paperSearch");
- search.addEventListener("input",()=>{
-  const q=search.value.toLowerCase().trim();
-  document.querySelectorAll(".paper").forEach(card=>{
-   const text=(card.innerText+" "+card.dataset.key).toLowerCase();
-   card.classList.toggle("hidden",!text.includes(q));
-  });
- });
- async function loadLatestFeed(){
-  const root=document.getElementById("latestFeed");
-  const stamp=document.getElementById("feedUpdated");
-  if(!root)return;
-  try{
-   const response=await fetch("./data/latest-papers.json?ts="+Date.now(),{cache:"no-store"});
-   if(!response.ok)throw new Error("feed unavailable");
-   const data=await response.json();
-   const papers=Array.isArray(data.papers)?data.papers:[];
-   if(stamp){
-    const updated=data.updated_at?new Date(data.updated_at).toLocaleString("zh-CN"):"尚未更新";
-    stamp.textContent="来源：arXiv · 更新时间："+updated;
-   }
-   root.replaceChildren();
-   if(!papers.length){
-    const empty=document.createElement("div");empty.className="card";
-    const msg=document.createElement("p");msg.textContent="当前没有检索到符合筛选条件的记录。可以使用上方 arXiv / Google Scholar 入口继续检索。";
-    empty.append(msg);root.append(empty);return;
-   }
-   papers.slice(0,10).forEach(item=>{
-    const card=document.createElement("article");card.className="feedcard";
-    const tag=document.createElement("span");tag.className="tag";tag.textContent="arXiv 预印本";
-    const title=document.createElement("h3");title.textContent=item.title||"未命名论文";
-    const meta=document.createElement("p");meta.className="feedmeta";
-    const authorText=Array.isArray(item.authors)?item.authors.slice(0,4).join(", "):"";
-    meta.textContent=[item.published?item.published.slice(0,10):"",authorText,item.category||""].filter(Boolean).join(" · ");
-    const summary=document.createElement("p");summary.className="feedsummary";summary.textContent=item.summary||"暂无摘要。";
-    const link=document.createElement("a");link.className="feedlink";link.href=item.url||"https://arxiv.org";link.target="_blank";link.rel="noopener";link.textContent="查看 arXiv 原文 ↗";
-    card.append(tag,title,meta,summary,link);root.append(card);
-   });
-  }catch(error){
-   if(stamp)stamp.textContent="暂时无法读取自动更新索引";
-   root.replaceChildren();
-   const fallback=document.createElement("div");fallback.className="card";
-   const msg=document.createElement("p");msg.textContent="自动论文列表暂不可用。可通过页面上的 arXiv 和 Google Scholar 入口检索；网站其他功能不受影响。";
-   fallback.append(msg);root.append(fallback);
-  }
- }
- loadLatestFeed();
- refresh();
-})();
-</script>
+<script type="module" src="./assets/main.mjs"></script>
 </body>
 </html>

@@ -45,6 +45,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify RadarLab modules
+        run: node --test scripts/verify-radarlab.mjs
+
       - name: Build Next.js
         run: npm run build
         env:
