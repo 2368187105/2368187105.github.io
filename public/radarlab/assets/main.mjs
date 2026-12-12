@@ -3,6 +3,7 @@ import {setupPapers} from './papers.mjs';
 import {loadLatestFeed} from './feed.mjs';
 import {setupExperiments} from './experiments.mjs';
 import {setupTeaching} from './teaching.mjs';
+import {setupEgo} from './ego-motion.mjs';
 const status=document.getElementById('workspaceStatus');
 export function announce(message){status.hidden=false;status.textContent=message;}
 let storage;try{storage=window.localStorage;}catch{storage={getItem(){throw Error();},setItem(){throw Error();}};}
@@ -17,4 +18,5 @@ document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('change',
 const papers=setupPapers(store,refresh,announce);
 setupExperiments(store,announce,()=>papers.reload());
 setupTeaching();
+setupEgo();
 loadLatestFeed();refresh();

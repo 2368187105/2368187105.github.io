@@ -20,18 +20,20 @@ OUTPUT = ROOT / "public" / "radarlab" / "data" / "latest-papers.json"
 ATOM = "{http://www.w3.org/2005/Atom}"
 ARXIV = "{http://arxiv.org/schemas/atom}"
 
-SEARCH_QUERY = (
-    '(all:"radar SLAM" OR all:"radar odometry" OR '
-    'all:"radar-inertial" OR all:"radar inertial" OR '
-    'all:"mmWave radar" OR all:"millimeter-wave radar" OR '
-    'all:"Doppler radar")'
-)
-RESEARCH_TERMS = (
-    "slam", "odometry", "localization", "localisation", "mapping",
-    "inertial", "ego-motion", "egomotion", "doppler", "point cloud",
-    "point-cloud", "3d reconstruction", "robot", "robotic",
-    "scan matching", "radar imaging",
-)
+SEARCH_QUERY = '((all:radar OR all:mmWave OR all:"millimeter-wave") AND (all:SLAM OR all:odometry OR all:localization OR all:egomotion OR all:"ego-motion" OR all:"radar-inertial" OR all:"scan matching" OR all:"indoor mapping" OR all:"4D imaging"))'
+RESEARCH_TERMS = ('slam','odometry','localization','localisation','egomotion','ego-motion','inertial','scan matching','indoor mapping','3d mapping','4d imaging')
+
+def classify(text):
+    text = text.lower()
+    if 'inertial' in text: return 'Radar-IMU 融合'
+    if any(t in text for t in ('odometry','egomotion','ego-motion','doppler')): return '里程计与自身运动'
+    if any(t in text for t in ('slam','mapping','localization','localisation')): return '定位与建图'
+    return '雷达成像与几何'
+
+def merge_history(previous, papers):
+    items = {p['id']:p for p in previous if isinstance(p,dict) and p.get('id')}
+    items.update({p['id']:p for p in papers})
+    return sorted(items.values(),key=lambda p:p.get('published',''),reverse=True)[:300]
 
 
 def utc_now() -> str:
@@ -58,7 +60,7 @@ def fetch_entries() -> list[dict]:
     params = urllib.parse.urlencode({
         "search_query": SEARCH_QUERY,
         "start": 0,
-        "max_results": 100,
+        "max_results": 200,
         "sortBy": "submittedDate",
         "sortOrder": "descending",
     })
@@ -113,6 +115,7 @@ def fetch_entries() -> list[dict]:
             "published": published,
             "updated": updated,
             "category": primary_category,
+            "research_category": classify(searchable),
             "categories": categories[:5],
             "summary": summary[:900],
             "url": f"https://arxiv.org/abs/{paper_id}",
@@ -123,33 +126,40 @@ def fetch_entries() -> list[dict]:
     return results[:30]
 
 
-def main() -> int:
+def main(output=None, fetcher=None) -> int:
+    global OUTPUT
+    if output is not None: OUTPUT = Path(output)
+    fetcher = fetcher or fetch_entries
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     previous = existing_payload()
 
     try:
-        papers = fetch_entries()
+        papers = fetcher()
+        if not papers: raise ValueError("No relevant entries; retain last valid feed")
         payload = {
             "source": "arXiv API",
             "updated_at": utc_now(),
             "fetch_status": "success",
             "note": "自动检索结果为预印本线索；请打开原文核对相关性、版本与同行评审状态。",
-            "papers": papers,
+            "papers": merge_history(previous.get("papers",[]),papers),
+            "last_attempt_at": utc_now(),
         }
-        OUTPUT.write_text(
+        OUTPUT.with_suffix(".tmp").write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        OUTPUT.with_suffix(".tmp").replace(OUTPUT)
         print(f"RadarLab: wrote {len(papers)} arXiv records to {OUTPUT}")
         return 0
     except Exception as exc:  # Keep the site buildable during upstream outages.
         previous["fetch_status"] = "stale_fallback" if previous.get("papers") else "unavailable"
         previous["last_attempt_at"] = utc_now()
         previous["error"] = str(exc)[:300]
-        OUTPUT.write_text(
+        OUTPUT.with_suffix(".tmp").write_text(
             json.dumps(previous, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        OUTPUT.with_suffix(".tmp").replace(OUTPUT)
         print(f"RadarLab: arXiv refresh failed; preserving previous feed: {exc}", file=sys.stderr)
         return 0
 

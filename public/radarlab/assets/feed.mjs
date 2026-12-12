@@ -10,7 +10,7 @@ export async function loadLatestFeed(){
    const papers=Array.isArray(data.papers)?data.papers:[];
    if(stamp){
     const updated=data.updated_at?new Date(data.updated_at).toLocaleString("zh-CN"):"尚未更新";
-    stamp.textContent="来源：arXiv · 更新时间："+updated;
+    stamp.textContent="来源：arXiv · 最近成功更新："+updated+(data.fetch_status==="stale_fallback"?" · 本次抓取失败，显示历史数据":"")+" · 最近尝试："+(data.last_attempt_at||"尚未尝试");
    }
    root.replaceChildren();
    if(!papers.length){
@@ -24,7 +24,7 @@ export async function loadLatestFeed(){
     const title=document.createElement("h3");title.textContent=item.title||"未命名论文";
     const meta=document.createElement("p");meta.className="feedmeta";
     const authorText=Array.isArray(item.authors)?item.authors.slice(0,4).join(", "):"";
-    meta.textContent=[item.published?item.published.slice(0,10):"",authorText,item.category||""].filter(Boolean).join(" · ");
+    meta.textContent=[item.published?item.published.slice(0,10):"",authorText,"更新 "+(item.updated||"").slice(0,10),item.research_category||"研究分类待核对",item.category||""].filter(Boolean).join(" · ");
     const summary=document.createElement("p");summary.className="feedsummary";summary.textContent=item.summary||"暂无摘要。";
     const link=document.createElement("a");link.className="feedlink";link.href=safeURL(item.url)||"https://arxiv.org";link.target="_blank";link.rel="noopener";link.textContent="查看 arXiv 原文 ↗";
     card.append(tag,title,meta,summary,link);root.append(card);
