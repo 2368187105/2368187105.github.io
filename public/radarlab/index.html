@@ -267,18 +267,138 @@
   </section>
 
   <section id="glossary" class="section">
-    <div class="sectionhead"><h2>核心术语速查</h2><span class="hint">先理解物理意义，再进入公式</span></div>
-    <div class="termgrid">
-      <div class="term"><b>Radar Odometry</b><span>雷达里程计：通过连续雷达观测估计传感器相邻时刻的相对运动。</span></div>
-      <div class="term"><b>Scan Matching</b><span>扫描匹配：寻找两帧雷达观测之间最合理的相对位姿。</span></div>
-      <div class="term"><b>ICP</b><span>迭代最近点：利用点之间的对应关系，逐步优化两组点云的对齐。</span></div>
-      <div class="term"><b>Doppler</b><span>多普勒：回波频移反映目标相对雷达的径向速度。</span></div>
-      <div class="term"><b>Deskew</b><span>运动畸变补偿：修正一帧扫描期间传感器运动导致的几何扭曲。</span></div>
-      <div class="term"><b>Loop Closure</b><span>回环检测：识别机器人是否重新到达曾经访问过的位置。</span></div>
-      <div class="term"><b>Pose Graph</b><span>位姿图：以位姿为节点、相对运动约束为边进行全局优化。</span></div>
-      <div class="term"><b>Radar-IMU</b><span>雷达惯性融合：结合环境观测与 IMU 高频运动测量。</span></div>
-      <div class="term"><b>Multipath</b><span>多径：电磁波经过多次反射到达接收机，可能形成虚假或错位反射。</span></div>
-    </div>
+    <div class="sectionhead"><h2>雷达与 AI 术语库</h2><span class="hint" id="glossaryCount" aria-live="polite">118 个术语条目</span></div>
+    <p class="hint">读论文遇到缩写，直接搜索英文、中文或全称。每条给出原理与常见研究含义。按类别筛选；部分相关缩写合并为一个条目。</p>
+    <div class="searchrow"><input id="glossarySearch" type="search" aria-label="搜索术语" placeholder="例如 AoA、CFAR、角度、相位、ICP"><select id="glossaryCategory" aria-label="术语类别"><option value="">全部类别</option><option value="雷达基础与硬件">雷达基础与硬件</option><option value="信号处理与目标检测">信号处理与目标检测</option><option value="雷达数据与成像">雷达数据与成像</option><option value="SLAM与几何优化">SLAM与几何优化</option><option value="惯性融合与估计">惯性融合与估计</option><option value="机器学习与深度学习">机器学习与深度学习</option></select></div>
+    <style>#glossary .glossary-group{margin:20px 0}#glossary .term{align-self:stretch;min-width:0;overflow-wrap:anywhere}#glossary .term b{font-size:14px;color:var(--ink)}#glossary .term .term-en{display:block;color:var(--blue);font-size:11px;margin:5px 0}#glossary .term span{font-size:12px;line-height:1.7}#glossary [hidden]{display:none!important}#glossary .termgrid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:650px){#glossary .termgrid{grid-template-columns:1fr}}</style>
+    <div class="glossary-group" data-category="雷达基础与硬件"><div class="sectionhead"><h2>雷达基础与硬件</h2><span class="hint">18 条</span></div><div class="termgrid"><article class="term" data-glossary-term><b>mmWave · 毫米波</b><small class="term-en">Millimeter Wave</small><span>通常指30–300 GHz的电磁波，60 GHz雷达波长约5 mm。波长短有利于用小型阵列感知微小位移。</span></article>
+<article class="term" data-glossary-term><b>FMCW · 调频连续波</b><small class="term-en">Frequency Modulated Continuous Wave</small><span>发射频率随时间变化的连续波，将回波与发射波混频，通过差频和相位估计距离、速度和角度。</span></article>
+<article class="term" data-glossary-term><b>Chirp · 扫频信号</b><small class="term-en">Chirp signal</small><span>一次频率随时间变化的发射过程；多个chirp可用于多普勒估计。</span></article>
+<article class="term" data-glossary-term><b>Frame · 雷达帧</b><small class="term-en">Radar frame</small><span>按配置组织的一组chirp及对应观测；帧周期决定输出更新间隔。</span></article>
+<article class="term" data-glossary-term><b>TX / RX · 发射／接收天线</b><small class="term-en">Transmitter / Receiver</small><span>TX发射电磁波，RX接收回波；AWR6843AOP有3TX和4RX。</span></article>
+<article class="term" data-glossary-term><b>MIMO · 多输入多输出</b><small class="term-en">Multiple Input Multiple Output</small><span>利用可区分的多路发射与接收构建虚拟阵列；3TX×4RX可形成12个通道组合，但独立阵元位置及水平测角能力取决于几何布局。</span></article>
+<article class="term" data-glossary-term><b>TDM-MIMO · 时分复用MIMO</b><small class="term-en">Time Division Multiplexing MIMO</small><span>不同发射天线轮流发射chirp，运动目标可能引入跨发射时隙的相位偏差。</span></article>
+<article class="term" data-glossary-term><b>AOP · 封装天线</b><small class="term-en">Antenna on Package</small><span>天线集成在芯片封装上，减小体积；不代表天然具有360度视场。</span></article>
+<article class="term" data-glossary-term><b>FoV · 视场角</b><small class="term-en">Field of View</small><span>传感器可有效观测的方向范围；视场大不等于角分辨率高。</span></article>
+<article class="term" data-glossary-term><b>Bandwidth · 扫频带宽</b><small class="term-en">Sweep bandwidth</small><span>一次线性扫频覆盖的频率范围B；理想距离分辨率约为c/(2B)。</span></article>
+<article class="term" data-glossary-term><b>Chirp Slope · 扫频斜率</b><small class="term-en">Frequency sweep slope</small><span>频率变化率S=B/T；静止目标差频约为2SR/c。</span></article>
+<article class="term" data-glossary-term><b>RCS · 雷达散射截面</b><small class="term-en">Radar Cross Section</small><span>衡量目标向雷达散射回波能力的等效面积，受方向、材料、形状和频率影响。</span></article>
+<article class="term" data-glossary-term><b>SNR · 信噪比</b><small class="term-en">Signal-to-Noise Ratio</small><span>信号功率与噪声功率的比值，常用dB表示；高SNR不保证一定是真实结构点。</span></article>
+<article class="term" data-glossary-term><b>ADC · 模数转换</b><small class="term-en">Analog-to-Digital Converter</small><span>将模拟中频信号采样量化为数字序列；原始ADC不是已处理点云。</span></article>
+<article class="term" data-glossary-term><b>IQ · 同相与正交分量</b><small class="term-en">In-phase and Quadrature</small><span>复数信号I+jQ保留幅度和相位，可用于测角、微动分析。</span></article>
+<article class="term" data-glossary-term><b>IF · 中频</b><small class="term-en">Intermediate Frequency</small><span>回波与本振混频后得到的低频信号，FMCW处理中包含差频信息。</span></article>
+<article class="term" data-glossary-term><b>DCA1000 · 原始数据采集板</b><small class="term-en">DCA1000EVM</small><span>用于将兼容TI雷达的高速原始数据传至电脑；获取普通串口点云并非一定需要它。</span></article>
+<article class="term" data-glossary-term><b>UART / TLV · 串口／类型长度值</b><small class="term-en">Universal Asynchronous Receiver Transmitter / Type Length Value</small><span>TI部分Demo通过UART发送TLV格式的点云等结果；具体字段由固件决定。</span></article></div></div>
+<div class="glossary-group" data-category="信号处理与目标检测"><div class="sectionhead"><h2>信号处理与目标检测</h2><span class="hint">29 条</span></div><div class="termgrid"><article class="term" data-glossary-term><b>DFT · 离散傅里叶变换</b><small class="term-en">Discrete Fourier Transform</small><span>将有限离散序列分解为不同频率成分。</span></article>
+<article class="term" data-glossary-term><b>FFT · 快速傅里叶变换</b><small class="term-en">Fast Fourier Transform</small><span>高效计算DFT的算法；补零可细化频率采样，但不能凭空提高真实分辨能力。</span></article>
+<article class="term" data-glossary-term><b>Range FFT · 距离FFT</b><small class="term-en">Range Fast Fourier Transform</small><span>沿单个chirp的快时间做FFT，将差频转换为距离信息。</span></article>
+<article class="term" data-glossary-term><b>Doppler FFT · 多普勒FFT</b><small class="term-en">Doppler Fast Fourier Transform</small><span>对同一距离单元的连续chirp序列做FFT，估计径向速度；需要考虑距离迁移和采样间隔。</span></article>
+<article class="term" data-glossary-term><b>Angle FFT · 角度FFT</b><small class="term-en">Angle Fast Fourier Transform</small><span>利用阵列通道间相位关系估计方向，适用于符合相应阵列条件的数据。</span></article>
+<article class="term" data-glossary-term><b>AoA / DoA · 到达角／到达方向</b><small class="term-en">Angle of Arrival / Direction of Arrival</small><span>根据不同天线接收到的相位等信息估计回波方向；理想相邻阵元相位差约为2πd sinθ/λ。AoA不等于角度FFT，后者只是实现方式之一。</span></article>
+<article class="term" data-glossary-term><b>Azimuth / Elevation · 方位角／俯仰角</b><small class="term-en">Azimuth and Elevation</small><span>分别描述水平和垂直方向；必须核对雷达坐标轴及角度定义。</span></article>
+<article class="term" data-glossary-term><b>CFAR · 恒虚警率检测</b><small class="term-en">Constant False Alarm Rate</small><span>用待检测单元附近的参考单元估计背景噪声，生成自适应阈值，判断目标是否存在；不是简单固定阈值滤波，也不能保证零虚警。</span></article>
+<article class="term" data-glossary-term><b>CA-CFAR · 单元平均恒虚警检测</b><small class="term-en">Cell Averaging CFAR</small><span>用参考单元平均功率估计背景，适合相对均匀背景；邻近强目标可能抬高阈值。</span></article>
+<article class="term" data-glossary-term><b>OS-CFAR · 有序统计恒虚警检测</b><small class="term-en">Ordered Statistic CFAR</small><span>将参考单元排序并选择指定秩的统计量估计背景，有助于应对部分异常参考单元。</span></article>
+<article class="term" data-glossary-term><b>CUT / Guard / Training Cell · 待检测／保护／参考单元</b><small class="term-en">Cell Under Test / Guard Cell / Training Cell</small><span>CUT是当前判断位置；保护单元减少目标能量污染；参考单元估计背景。</span></article>
+<article class="term" data-glossary-term><b>Pfa / Pd · 虚警概率／检测概率</b><small class="term-en">Probability of False Alarm / Detection</small><span>前者为无目标时误检概率，后者为有目标时成功检测概率；受信噪比和阈值影响。</span></article>
+<article class="term" data-glossary-term><b>Clutter · 杂波</b><small class="term-en">Clutter</small><span>不希望出现的背景回波；对人体跟踪无用的墙面回波，可能正是SLAM需要的静态特征。</span></article>
+<article class="term" data-glossary-term><b>Static Clutter Removal · 静态杂波消除</b><small class="term-en">Static Clutter Removal</small><span>例如去除慢时间均值以抑制近零多普勒分量；固定雷达建图时可能误删墙面和家具。</span></article>
+<article class="term" data-glossary-term><b>Doppler · 多普勒效应</b><small class="term-en">Doppler Effect</small><span>目标与雷达相对径向运动引起回波频率变化；单基地雷达频移大小为2</span></article>
+<article class="term" data-glossary-term><b>Radial Velocity · 径向速度</b><small class="term-en">Radial velocity</small><span>沿雷达视线方向的相对速度分量，并非目标真实二维速度大小。</span></article>
+<article class="term" data-glossary-term><b>Micro-Doppler · 微多普勒</b><small class="term-en">Micro-Doppler</small><span>人体肢体摆动、振动等微动产生的额外多普勒成分。</span></article>
+<article class="term" data-glossary-term><b>Multipath · 多径</b><small class="term-en">Multipath propagation</small><span>回波经墙面、家具等多次反射后到达雷达，可能改变测得距离、角度及幅度。</span></article>
+<article class="term" data-glossary-term><b>Ghost / False Alarm · 鬼影／虚警</b><small class="term-en">Ghost target / False alarm</small><span>鬼影常由多径等机制产生；虚警是无真实目标却作出检测的统计事件，两者不完全等同。</span></article>
+<article class="term" data-glossary-term><b>Beamforming · 波束形成</b><small class="term-en">Beamforming</small><span>按权重组合多个天线通道，以增强特定方向回波、抑制其他方向。</span></article>
+<article class="term" data-glossary-term><b>Capon / MVDR · 最小方差无失真响应</b><small class="term-en">Minimum Variance Distortionless Response</small><span>在保持目标方向响应的同时最小化输出功率，依赖阵列协方差估计与校准。</span></article>
+<article class="term" data-glossary-term><b>MUSIC · 多重信号分类测角</b><small class="term-en">Multiple Signal Classification</small><span>利用信号和噪声子空间的正交关系估计方向，对模型与快拍质量有要求。</span></article>
+<article class="term" data-glossary-term><b>Windowing · 加窗</b><small class="term-en">Window function</small><span>FFT前乘Hann等窗函数以降低旁瓣泄漏，代价通常是主瓣变宽。</span></article>
+<article class="term" data-glossary-term><b>Aliasing · 混叠</b><small class="term-en">Aliasing</small><span>采样不足导致不同频率映射到同一观测频率；可能引起速度模糊。</span></article>
+<article class="term" data-glossary-term><b>Range Bin · 距离单元</b><small class="term-en">Range bin</small><span>距离FFT中一个离散距离索引；一个目标能量可分布到相邻bin。</span></article>
+<article class="term" data-glossary-term><b>Phase Unwrapping · 相位解缠</b><small class="term-en">Phase unwrapping</small><span>消除相位被限制在主值区间造成的2π跳变；不保证能恢复采样间过大的真实运动。</span></article>
+<article class="term" data-glossary-term><b>Range Resolution · 距离分辨率</b><small class="term-en">Range resolution</small><span>区分相邻距离目标的能力；理想FMCW约c/(2B)，不等同于单目标估计精度。</span></article>
+<article class="term" data-glossary-term><b>Velocity Resolution · 速度分辨率</b><small class="term-en">Velocity resolution</small><span>区分相近径向速度的能力；均匀慢时间采样下约λ/(2Tobs)，Tobs为相干观测时长。</span></article>
+<article class="term" data-glossary-term><b>Angular Resolution · 角分辨率</b><small class="term-en">Angular resolution</small><span>区分角度接近的目标的能力，取决于有效阵列孔径、信噪比和算法，不等于角度网格间隔。</span></article></div></div>
+<div class="glossary-group" data-category="雷达数据与成像"><div class="sectionhead"><h2>雷达数据与成像</h2><span class="hint">10 条</span></div><div class="termgrid"><article class="term" data-glossary-term><b>Radar Cube · 雷达数据立方体</b><small class="term-en">Radar data cube</small><span>常指按距离、chirp或多普勒、天线通道等维度组织的数组；实际维度与处理阶段有关。</span></article>
+<article class="term" data-glossary-term><b>Fast / Slow Time · 快时间／慢时间</b><small class="term-en">Fast time / Slow time</small><span>快时间是单个chirp内采样，慢时间是跨chirp或跨帧观测的时间轴，具体取决于处理任务。</span></article>
+<article class="term" data-glossary-term><b>RD Map · 距离-多普勒图</b><small class="term-en">Range-Doppler Map</small><span>横纵轴对应距离和径向速度，颜色反映回波强度或功率。</span></article>
+<article class="term" data-glossary-term><b>RA Map · 距离-方位角图</b><small class="term-en">Range-Azimuth Map</small><span>以距离与方位角表示回波分布，可转换到XY坐标进行匹配或建图。</span></article>
+<article class="term" data-glossary-term><b>Point Cloud · 点云</b><small class="term-en">Point cloud</small><span>一组空间检测点及其可选属性（速度、SNR等）；不是连续表面，也不是原始ADC。</span></article>
+<article class="term" data-glossary-term><b>Polar / Cartesian · 极坐标／笛卡尔坐标</b><small class="term-en">Polar / Cartesian coordinates</small><span>极坐标用距离和角度表示位置；二维常用x=r cosθ、y=r sinθ，实际轴定义以设备为准。</span></article>
+<article class="term" data-glossary-term><b>4D Radar · 四维成像雷达</b><small class="term-en">4D imaging radar</small><span>通常指输出距离、方位、俯仰和径向速度的雷达；具体硬件与分辨率差异很大。</span></article>
+<article class="term" data-glossary-term><b>SAR · 合成孔径雷达</b><small class="term-en">Synthetic Aperture Radar</small><span>利用已知或估计的传感器运动进行相干处理，形成更大有效孔径；对位姿和相位一致性要求较高。</span></article>
+<article class="term" data-glossary-term><b>Coherent Integration · 相干积累</b><small class="term-en">Coherent integration</small><span>对相位对齐的复数回波相加以提高信噪比；位姿误差会破坏相干性。</span></article>
+<article class="term" data-glossary-term><b>Occupancy Grid · 占据栅格地图</b><small class="term-en">Occupancy grid map</small><span>将空间划成单元并估计占据、空闲或未知状态；雷达未检测到回波不直接代表空闲。</span></article></div></div>
+<div class="glossary-group" data-category="SLAM与几何优化"><div class="sectionhead"><h2>SLAM与几何优化</h2><span class="hint">23 条</span></div><div class="termgrid"><article class="term" data-glossary-term><b>SLAM · 同步定位与建图</b><small class="term-en">Simultaneous Localization and Mapping</small><span>利用传感器观测同时估计自身位姿与未知环境地图。</span></article>
+<article class="term" data-glossary-term><b>Radar Odometry · 雷达里程计</b><small class="term-en">Radar odometry</small><span>利用连续雷达观测估计相对运动并累积轨迹；通常存在累计漂移。</span></article>
+<article class="term" data-glossary-term><b>Ego-Motion · 自运动估计</b><small class="term-en">Ego-motion estimation</small><span>估计传感器自身运动；可利用静态环境点的多普勒速度与方向求解平移速度。</span></article>
+<article class="term" data-glossary-term><b>Scan Matching · 扫描匹配</b><small class="term-en">Scan matching</small><span>通过对齐两帧观测或当前帧与局部地图，求取相对位姿。</span></article>
+<article class="term" data-glossary-term><b>ICP · 迭代最近点</b><small class="term-en">Iterative Closest Point</small><span>寻找对应点并反复优化变换以对齐点云；初始值差、重叠少或虚警多时可能失败。</span></article>
+<article class="term" data-glossary-term><b>NDT · 正态分布变换</b><small class="term-en">Normal Distributions Transform</small><span>用局部高斯分布表示参考点云，通过优化观测与分布的一致性估计位姿。</span></article>
+<article class="term" data-glossary-term><b>RANSAC · 随机采样一致性</b><small class="term-en">Random Sample Consensus</small><span>反复从少量样本拟合模型，并依据内点支持度选出鲁棒估计。</span></article>
+<article class="term" data-glossary-term><b>ZNCC · 零均值归一化互相关</b><small class="term-en">Zero-mean Normalized Cross-Correlation</small><span>比较去均值后的图像或热力图相似性，可用于搜索平移或旋转；高相关不必然代表真实位姿。</span></article>
+<article class="term" data-glossary-term><b>SE(2) / SE(3) · 二维／三维刚体变换</b><small class="term-en">Special Euclidean group</small><span>SE(2)包含平面平移及旋转；SE(3)描述三维刚体位姿。</span></article>
+<article class="term" data-glossary-term><b>Pose / DoF · 位姿／自由度</b><small class="term-en">Pose / Degrees of Freedom</small><span>位姿包含位置和朝向；平面运动常用x、y、yaw三个自由度。</span></article>
+<article class="term" data-glossary-term><b>Deskew · 运动畸变补偿</b><small class="term-en">Motion distortion compensation</small><span>将同一帧内不同时刻的观测转换至共同参考时刻。</span></article>
+<article class="term" data-glossary-term><b>Keyframe · 关键帧</b><small class="term-en">Keyframe</small><span>选取具有代表性的观测帧用于局部地图、回环和优化，降低计算量。</span></article>
+<article class="term" data-glossary-term><b>Front-end / Back-end · SLAM前端／后端</b><small class="term-en">SLAM front-end / back-end</small><span>前端提取观测及相对约束，后端利用约束优化状态和地图。</span></article>
+<article class="term" data-glossary-term><b>Loop Closure · 回环检测</b><small class="term-en">Loop closure detection</small><span>识别再次到达曾访问地点，并验证匹配以建立闭环约束。</span></article>
+<article class="term" data-glossary-term><b>Place Recognition · 地点识别</b><small class="term-en">Place recognition</small><span>用当前观测寻找历史相似地点；它提供回环候选，但仍需几何验证。</span></article>
+<article class="term" data-glossary-term><b>Pose Graph · 位姿图</b><small class="term-en">Pose graph</small><span>节点表示位姿，边表示相对运动等约束，通过全局优化减少不一致。</span></article>
+<article class="term" data-glossary-term><b>Factor Graph · 因子图</b><small class="term-en">Factor graph</small><span>用变量节点和因子表示概率或代价约束，是多传感器状态估计常用框架。</span></article>
+<article class="term" data-glossary-term><b>Drift · 累计漂移</b><small class="term-en">Odometry drift</small><span>连续相对运动误差不断累积，使估计轨迹偏离真实轨迹。</span></article>
+<article class="term" data-glossary-term><b>Degeneracy · 几何退化</b><small class="term-en">Geometric degeneracy</small><span>观测无法充分约束某些运动方向，如长走廊或方位分布过窄导致解不稳定。</span></article>
+<article class="term" data-glossary-term><b>Robust Kernel · 鲁棒核</b><small class="term-en">Robust loss function</small><span>降低大残差对优化的影响，例如Huber损失；不能替代正确的数据关联。</span></article>
+<article class="term" data-glossary-term><b>ATE · 绝对轨迹误差</b><small class="term-en">Absolute Trajectory Error</small><span>在明确轨迹对齐方式后比较估计与真值轨迹的绝对位置误差。</span></article>
+<article class="term" data-glossary-term><b>RPE · 相对位姿误差</b><small class="term-en">Relative Pose Error</small><span>比较指定时间或距离间隔内的相对运动误差，常用于评估局部漂移。</span></article>
+<article class="term" data-glossary-term><b>Ground Truth · 参考真值</b><small class="term-en">Ground truth</small><span>独立测量的参考位置、速度或标签；应记录其精度及对齐方法。</span></article></div></div>
+<div class="glossary-group" data-category="惯性融合与估计"><div class="sectionhead"><h2>惯性融合与估计</h2><span class="hint">11 条</span></div><div class="termgrid"><article class="term" data-glossary-term><b>IMU · 惯性测量单元</b><small class="term-en">Inertial Measurement Unit</small><span>测量角速度和比力，结合姿态及重力补偿可估计运动；积分会产生漂移。</span></article>
+<article class="term" data-glossary-term><b>Radar-IMU / RIO · 雷达惯性融合／里程计</b><small class="term-en">Radar-Inertial Odometry</small><span>结合雷达外部观测与惯性运动约束，提升状态估计稳定性。</span></article>
+<article class="term" data-glossary-term><b>EKF · 扩展卡尔曼滤波</b><small class="term-en">Extended Kalman Filter</small><span>对非线性状态及观测模型局部线性化，进行预测和观测更新。</span></article>
+<article class="term" data-glossary-term><b>ESKF · 误差状态卡尔曼滤波</b><small class="term-en">Error-State Kalman Filter</small><span>传播名义状态并估计小量误差状态，常用于惯性导航。</span></article>
+<article class="term" data-glossary-term><b>Covariance · 协方差矩阵</b><small class="term-en">Covariance matrix</small><span>描述随机误差的方差及相互相关性；在融合中影响观测权重。</span></article>
+<article class="term" data-glossary-term><b>Residual · 残差</b><small class="term-en">Residual</small><span>观测值与模型预测值之间的差，可用于判断匹配质量和优化参数。</span></article>
+<article class="term" data-glossary-term><b>Extrinsic Calibration · 外参标定</b><small class="term-en">Extrinsic calibration</small><span>确定雷达与IMU或相机之间的相对旋转和平移。</span></article>
+<article class="term" data-glossary-term><b>Time Synchronization · 时间同步</b><small class="term-en">Time synchronization</small><span>将不同传感器观测对应到统一时间基准，避免运动期间因时差产生错误关联。</span></article>
+<article class="term" data-glossary-term><b>Bias · 传感器零偏</b><small class="term-en">Sensor bias</small><span>传感器读数中的系统性偏移；IMU零偏会通过积分放大运动误差。</span></article>
+<article class="term" data-glossary-term><b>Least Squares · 最小二乘</b><small class="term-en">Least squares</small><span>通过最小化残差平方和估计参数；异常点会严重影响普通最小二乘。</span></article>
+<article class="term" data-glossary-term><b>Observability · 可观测性</b><small class="term-en">Observability</small><span>依据给定模型和观测判断某个状态能否被推断；仅增加算法复杂度无法解决缺少观测约束的问题。</span></article></div></div>
+<div class="glossary-group" data-category="机器学习与深度学习"><div class="sectionhead"><h2>机器学习与深度学习</h2><span class="hint">27 条</span></div><div class="termgrid"><article class="term" data-glossary-term><b>Feature / Label · 特征／标签</b><small class="term-en">Feature / Label</small><span>特征是模型输入的描述变量，标签是监督学习需要预测的目标；例如SNR与静态点标注。</span></article>
+<article class="term" data-glossary-term><b>Train / Val / Test · 训练／验证／测试集</b><small class="term-en">Training / Validation / Test set</small><span>分别用于学习参数、选择模型和最终评估；雷达序列应按房间、路线或采集批次隔离。</span></article>
+<article class="term" data-glossary-term><b>Overfitting · 过拟合</b><small class="term-en">Overfitting</small><span>模型记住训练数据细节却在新场景表现变差。</span></article>
+<article class="term" data-glossary-term><b>Generalization · 泛化</b><small class="term-en">Generalization</small><span>模型在未见过的房间、日期、硬件或条件下保持有效的能力。</span></article>
+<article class="term" data-glossary-term><b>Data Leakage · 数据泄漏</b><small class="term-en">Data leakage</small><span>测试信息进入训练或调参，造成虚高性能；相邻雷达帧随机拆分是典型风险。</span></article>
+<article class="term" data-glossary-term><b>MLP · 多层感知机</b><small class="term-en">Multilayer Perceptron</small><span>由多个全连接层和非线性激活组成；可将点特征映射为点可信度。</span></article>
+<article class="term" data-glossary-term><b>CNN · 卷积神经网络</b><small class="term-en">Convolutional Neural Network</small><span>通过共享卷积核学习局部特征，适合RD、RA热力图和一维时序信号。</span></article>
+<article class="term" data-glossary-term><b>RNN · 循环神经网络</b><small class="term-en">Recurrent Neural Network</small><span>利用隐藏状态处理序列，学习跨时刻的依赖。</span></article>
+<article class="term" data-glossary-term><b>LSTM / GRU · 长短期记忆／门控循环单元</b><small class="term-en">Long Short-Term Memory / Gated Recurrent Unit</small><span>利用门控机制调节历史信息保留，适合连续帧或相位序列。</span></article>
+<article class="term" data-glossary-term><b>Attention · 注意力机制</b><small class="term-en">Attention mechanism</small><span>根据输入之间的关系分配权重，聚合相关特征；权重不天然等于物理可信度。</span></article>
+<article class="term" data-glossary-term><b>Transformer · Transformer网络</b><small class="term-en">Transformer</small><span>以注意力等模块建模序列或空间关系，可用于雷达帧间关联。</span></article>
+<article class="term" data-glossary-term><b>PointNet · 点集神经网络</b><small class="term-en">PointNet</small><span>通过共享点特征提取及对称聚合处理无序点云，可用于点云分类与分割。</span></article>
+<article class="term" data-glossary-term><b>U-Net · U形编码解码网络</b><small class="term-en">U-Net</small><span>结合下采样、上采样和跳跃连接，用于图像分割或热力图增强。</span></article>
+<article class="term" data-glossary-term><b>Activation · 激活函数</b><small class="term-en">Activation function</small><span>例如ReLU和Sigmoid，为网络提供非线性表达能力。</span></article>
+<article class="term" data-glossary-term><b>Loss · 损失函数</b><small class="term-en">Loss function</small><span>衡量预测与训练目标的差异，如分类交叉熵、位姿误差或物理一致性损失。</span></article>
+<article class="term" data-glossary-term><b>Backpropagation · 反向传播</b><small class="term-en">Backpropagation</small><span>利用链式法则计算损失对网络参数的梯度，并不是参数更新算法本身。</span></article>
+<article class="term" data-glossary-term><b>Gradient Descent · 梯度下降</b><small class="term-en">Gradient descent</small><span>根据损失梯度更新参数，使训练目标降低；学习率决定步长。</span></article>
+<article class="term" data-glossary-term><b>Epoch / Batch · 训练轮次／批次</b><small class="term-en">Epoch / Batch</small><span>一轮通常遍历整个训练集；一批是一次参数更新所使用的一组样本。</span></article>
+<article class="term" data-glossary-term><b>SVM · 支持向量机</b><small class="term-en">Support Vector Machine</small><span>通过最大间隔等准则学习分类边界，可作为小规模雷达分类的传统基线。</span></article>
+<article class="term" data-glossary-term><b>Random Forest · 随机森林</b><small class="term-en">Random forest</small><span>组合多棵具有随机性的决策树，常用于表格特征分类。</span></article>
+<article class="term" data-glossary-term><b>DBSCAN · 基于密度的带噪声聚类</b><small class="term-en">Density-Based Spatial Clustering of Applications with Noise</small><span>依据邻域密度形成簇并标记噪声点，无需预先指定簇数。</span></article>
+<article class="term" data-glossary-term><b>PCA · 主成分分析</b><small class="term-en">Principal Component Analysis</small><span>寻找最大方差投影方向进行线性降维，未必保留最有判别力的特征。</span></article>
+<article class="term" data-glossary-term><b>Precision / Recall / F1 · 精确率／召回率／F1</b><small class="term-en">Precision / Recall / F1 score</small><span>分别衡量预测为正的正确比例、真正例找回比例及两者调和平均。</span></article>
+<article class="term" data-glossary-term><b>MAE / RMSE · 平均绝对误差／均方根误差</b><small class="term-en">Mean Absolute Error / Root Mean Squared Error</small><span>衡量连续值预测误差，RMSE对大误差更敏感。</span></article>
+<article class="term" data-glossary-term><b>Ablation Study · 消融实验</b><small class="term-en">Ablation study</small><span>在相同测试条件下去掉或替换模型组件，验证其实际贡献。</span></article>
+<article class="term" data-glossary-term><b>Baseline · 基线方法</b><small class="term-en">Baseline method</small><span>用于公平比较的参考方法；AI与传统雷达算法应在相同数据、指标及约束下比较。</span></article>
+<article class="term" data-glossary-term><b>Uncertainty · 不确定性估计</b><small class="term-en">Uncertainty estimation</small><span>量化观测或预测的不可靠程度，可用于加权配准与融合，但必须验证校准效果。</span></article></div></div>
+    <p id="glossaryEmpty" hidden>没有匹配的术语，请尝试其他关键词。</p>
+    <div class="callout"><b>继续学习</b><p>雷达部分可对照 TI 官方训练资料；机器学习部分可结合本站西瓜书课程和 PyTorch 官方教程。术语解释为原创学习辅助，具体算法及硬件限制以原文为准。</p><div class="links"><a href="https://www.ti.com/en-us/design-development/educational-resources/video/series/mmwave-training-series" target="_blank" rel="noopener noreferrer">TI 毫米波雷达课程</a><a href="https://software-dl.ti.com/ra-processors/esd/MMWAVE-L-SDK/05_04_00_01/exports/api_guide_xwrL64xx/CFARPROC_PAGE.html" target="_blank" rel="noopener noreferrer">TI CFAR 示例文档（其他芯片平台）</a><a href="https://pytorch.org/tutorials/" target="_blank" rel="noopener noreferrer">PyTorch 教程</a><a href="#ai">本站机器学习课程</a></div></div>
+    <script type="module">
+    const root=document.getElementById('glossary'),search=document.getElementById('glossarySearch'),category=document.getElementById('glossaryCategory');
+    const normalize=s=>s.toLowerCase().replace(/[\s_\-\/]/g,'');
+    function filterGlossary(){const q=normalize(search.value.trim()),c=category.value;let count=0;
+    for(const group of root.querySelectorAll('.glossary-group')){let visible=0;for(const term of group.querySelectorAll('[data-glossary-term]')){const show=(!c||group.dataset.category===c)&&normalize(term.textContent).includes(q);term.hidden=!show;if(show)visible++;}group.hidden=visible===0;count+=visible;}
+    document.getElementById('glossaryCount').textContent='显示 '+count+' / 118 个术语条目';document.getElementById('glossaryEmpty').hidden=count!==0;}
+    search.addEventListener('input',filterGlossary);category.addEventListener('change',filterGlossary);filterGlossary();
+    </script>
   </section>
 
   <footer class="foot">RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
