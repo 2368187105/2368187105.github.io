@@ -116,7 +116,7 @@ function renderCourse(data){
   }
   for(const chapter of data.chapters||[]){
     const card=el('article',undefined,'card ai-course-chapter');
-    card.dataset.number=String(chapter.n);
+    card.dataset.number=String(chapter.n);card.id='ai-chapter-'+chapter.n;
     card.dataset.priority=chapter.priority||'';
     card.dataset.key=[chapter.title,chapter.goal,chapter.concepts.join(' '),chapter.formulas.map(x=>x.name+' '+x.eq+' '+x.explain).join(' '),chapter.radar.join(' '),chapter.exercise].join(' ').toLowerCase();
     const head=el('div',undefined,'ai-course-chapter-head');
@@ -135,7 +135,7 @@ function renderCourse(data){
     }
     detail.append(formulaWrap);
     appendList(detail,'联系毫米波雷达：可以怎样用',chapter.radar);
-    const exercise=el('div',undefined,'ai-course-exercise');exercise.append(el('h4','课后自测'),el('p',chapter.exercise));detail.append(exercise);
+    const exercise=el('div',undefined,'ai-course-exercise');exercise.append(el('h4','课后自测'),el('p',chapter.exercise));if(chapter.answer){const answer=el('details');answer.append(el('summary','查看参考答案'),el('p',chapter.answer));exercise.append(answer);}detail.append(exercise);
     const mastery=el('div',undefined,'ai-course-mastery');mastery.append(el('b','本章掌握标准'),el('p',chapter.mastery));detail.append(mastery);
     const pitfall=el('p','容易踩的坑：'+chapter.pitfall,'ai-course-pitfall');detail.append(pitfall);
     card.append(detail);
