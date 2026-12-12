@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#101c32">
 <meta name="description" content="SJTU-RadarLab：毫米波雷达 SLAM、机器学习与深度学习科研学习平台，涵盖西瓜书学习路线、AI+Radar论文、交互式神经网络和雷达实验。">
 <title>SJTU-RadarLab · 毫米波雷达 SLAM + AI 学习中心</title>
-<link rel="stylesheet" href="./assets/radarlab.css">
-<link rel="stylesheet" href="./assets/workspace.css">
+<link rel="stylesheet" href="./assets/radarlab.css?v=20261212-2">
+<link rel="stylesheet" href="./assets/workspace.css?v=20261212-2">
+<link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261212-2">
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
@@ -35,7 +36,7 @@
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top">
     <div>
-      <div class="eyebrow">RADAR RESEARCH WORKSPACE</div>
+      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.12 v2</div>
       <h1>SJTU-RadarLab</h1>
       <div class="lead">从 FMCW 雷达信号处理出发，逐步理解雷达里程计、室内定位建图、多普勒约束与多传感器融合。内容围绕前视 MIMO 毫米波雷达的实际研究需求组织。</div>
     </div>
@@ -73,9 +74,9 @@
       <div class="newsitem"><div class="year">2025</div><div><h3>HoloRadar · Non-Line-of-Sight 3D Reconstruction</h3><p>利用多次反射的 RF 多径信息进行非视距三维重建，适合理解室内多径信息利用，但不是传统 SLAM 系统。</p><div class="links"><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/projects/holoradar/">项目与论文 ↗</a><a target="_blank" rel="noopener" href="https://waves.seas.upenn.edu/research/">WAVES Lab ↗</a></div></div></div>
       <div class="newsitem"><div class="year">2024</div><div><h3>Indoor Localization and Mapping with 4D mmWave Imaging Radar</h3><p>室内毫米波定位与建图方向，重点关注成像雷达观测、几何约束和多传感器融合。</p><div class="links"><a target="_blank" rel="noopener" href="https://publications.ri.cmu.edu/indoor-localization-and-mapping-with-4d-mmwave-imaging-radar">CMU 论文页 ↗</a></div></div></div>
     </div>
-    <div class="sectionhead"><h2>近期 arXiv 预印本</h2><span class="hint" id="feedUpdated">自动更新中</span></div>
+    <div class="sectionhead"><h2>最新毫米波雷达 SLAM 论文 · arXiv</h2><span class="hint" id="feedUpdated">自动更新中</span></div>
     <div id="latestFeed" class="latestfeed" aria-live="polite"><div class="card"><p>正在读取近期论文索引…</p></div></div>
-    <p class="hint" style="margin-top:8px">该列表由 arXiv 公开 API 定期检索生成，仅提供预印本线索；请自行核对论文内容、发表状态与研究相关性。</p>
+    <p class="hint" style="margin-top:8px">优先显示毫米波、FMCW、4D Radar 的 SLAM、里程计与融合论文；其次为其他雷达 SLAM 和机器人定位建图。每级内按首次提交时间排序。每日计划检索，非实时流式更新；以原文核对相关性及发表状态。</p>
     <div class="sectionhead"><h2>实时学术检索</h2><span class="hint">打开外部数据库查看最新收录</span></div>
     <div class="grid">
       <article class="card"><h3>Google Scholar</h3><p>检索毫米波雷达 SLAM、雷达里程计和 Radar-IMU 相关论文。</p><div class="links"><a target="_blank" rel="noopener" href="https://scholar.google.com/scholar?q=millimeter+wave+radar+SLAM+odometry">打开 Scholar ↗</a></div></article>
@@ -423,7 +424,7 @@
   <footer class="foot">SJTU-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script type="module" src="./assets/main.mjs"></script>
-<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs";setupLearningHub();</script>
+<script type="module" src="./assets/main.mjs?v=20261212-2"></script>
+<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261212-2";setupLearningHub();</script>
 </body>
 </html>
