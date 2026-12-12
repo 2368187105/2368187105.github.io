@@ -96,6 +96,25 @@
     <div class="sectionhead"><h2>AI + 毫米波雷达：从机器学习到科研应用</h2><span class="hint">按“基础 → 网络 → 雷达任务 → 实验验证”循序学习</span></div>
     <div class="callout"><b>先建立一个正确的研究观念</b><p>AI 不应为了“提高准确率”而盲目替代 FFT、CFAR、AoA、Doppler 和几何优化。更常见、更容易验证的路线是：保留可靠的物理信号处理，把神经网络放在特征提取、噪声/动态点识别、置信度估计、时序融合或回环识别等薄弱环节，再用传统几何约束和状态估计保证结果合理。</p></div>
 
+    <div class="sectionhead"><h2>《机器学习（西瓜书）》16 章系统课程</h2><span class="hint">按周志华原书目录组织 · 原创讲义 + 雷达案例</span></div>
+    <div class="callout ai-course-intro"><b>这次把教材真正放进学习平台</b><p>下面不是“建议你去看第几章”的目录，而是每章可展开的学习讲义：要解决什么问题、核心概念、关键公式及符号解释、毫米波雷达应用、课后练习和掌握标准。内容依据公开目录与课程大纲重新编写，供你配合纸质《机器学习》逐章学习，不复制教材原文。</p><div class="links"><a target="_blank" rel="noopener" href="https://higher.smartedu.cn/course/6786eb95225d72705e5dc0b2">周志华教授《机器学习初步》官方课程 ↗</a><a target="_blank" rel="noopener" href="https://higher.smartedu.cn/course/6982705495df98bb27cad8c8">《机器学习进步》进阶课程 ↗</a><a target="_blank" rel="noopener" href="https://datawhalechina.github.io/pumpkin-book/">南瓜书公式推导补充 ↗</a></div></div>
+    <div class="ai-course-meta">
+      <div><b>16 章</b><span>完整章节脉络</span></div><div><b>10 周</b><span>建议学习节奏</span></div><div><b>雷达案例</b><span>每章联系实际任务</span></div><div><b>练习检查</b><span>每章都有自测题</span></div>
+    </div>
+    <div class="sectionhead"><h2>开始前：你需要哪些基础？</h2><span class="hint">不要求一次全部学完</span></div>
+    <div id="aiPrerequisites" class="grid"><article class="card"><p>正在加载数学和编程准备内容…</p></article></div>
+    <div class="sectionhead"><h2>逐章讲义与学习进度</h2><span class="hint" id="aiCourseProgress">正在加载章节…</span></div>
+    <div class="ai-course-progress"><div class="ai-course-progress-track"><span id="aiCourseProgressBar"></span></div><span id="aiCourseProgressCount">0 / 16 章</span></div>
+    <div class="searchrow ai-course-search"><input id="aiCourseSearch" type="search" placeholder="搜索章节、公式、概念或雷达应用…" aria-label="搜索西瓜书课程内容"><select id="aiCourseFilter" aria-label="筛选西瓜书章节"><option value="all">全部 16 章</option><option value="core">基础与常用方法（第 1–10 章）</option><option value="advanced">进阶专题（第 11–16 章）</option><option value="priority">优先精读章节</option></select></div>
+    <div id="aiCourseGrid" class="ai-course-grid"><article class="card"><p>正在读取 16 章课程讲义…</p></article></div>
+    <div class="sectionhead"><h2>10 周学习安排</h2><span class="hint">每周有目标、有任务、有产出</span></div>
+    <div id="aiCourseWeeks" class="ai-course-weeks"><article class="card"><p>正在加载学习安排…</p></article></div>
+    <div class="sectionhead"><h2>西瓜书之后：现代深度学习怎么接上来？</h2><span class="hint">这些是拓展内容，不是西瓜书原书章节</span></div>
+    <div id="aiDeepLearningBridge" class="grid"><article class="card"><p>正在加载深度学习衔接内容…</p></article></div>
+    <div class="sectionhead"><h2>配套学习资源</h2><span class="hint">先官方课程，再公式补充，再代码实践</span></div>
+    <div id="aiCourseResources" class="grid"><article class="card"><p>正在加载学习资源…</p></article></div>
+
+
     <div class="sectionhead"><h2>一条适合初学者的学习路线</h2><span class="hint" id="aiProgress">已完成 0 / 6 个学习阶段</span></div>
     <div class="ai-roadmap">
       <label class="ai-step"><input type="checkbox" data-ai-step="1"><div><span class="tag green">第 1 阶段 · 机器学习基础</span><b>先读西瓜书第 1、2 章</b><p>样本、特征、标签、训练集/验证集/测试集、过拟合、欠拟合、泛化、交叉验证、准确率、精确率、召回率、F1。先搞清楚“模型究竟在学什么、怎么证明它有效”。</p><small>雷达联系：把每帧检测点或一个时间窗作为样本，把回波幅度、SNR、RCS、Doppler、跨帧稳定性作为特征。</small></div></label>
