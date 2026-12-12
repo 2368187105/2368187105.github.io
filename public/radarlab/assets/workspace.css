@@ -25,7 +25,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{
 .ai-chart-grid>div{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .ai-chart-grid>div>b{display:block;margin-bottom:7px;font-size:12px}
 .ai-chart-grid canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:7px;background:#fff}
-.ai-paper{align-self:start}
+.ai-paper{align-self:start}.ai-paper.hidden{display:none}
 .ai-paper details{margin:10px 0}
 .ai-paper details>summary{color:var(--blue)}
 .ai-paper .hint{font-size:10px;text-align:right}
