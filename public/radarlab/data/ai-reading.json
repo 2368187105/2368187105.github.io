@@ -69,9 +69,7 @@
       "caution": "系统使用旋转雷达和专用采集/成像流程；训练与推理细节、算力和数据要求需查看论文及代码，不能直接套用到 AWR 点云。",
       "paper": "https://waves.seas.upenn.edu/projects/cartoradar/",
       "code": "https://github.com/penn-waves-lab/CartoRadar",
-      "links": [
-        "https://upenn.box.com/"
-      ]
+      "links": []
     },
     {
       "id": "ai-radarocc",
