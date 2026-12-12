@@ -20,8 +20,13 @@ class FeedTests(unittest.TestCase):
  def test_slam_priority(self):
   self.assertEqual(feed.relevance('4D Radar SLAM','FMCW radar robot mapping'),'P0')
   self.assertEqual(feed.relevance('Radar odometry in adverse weather'),'P1')
-  self.assertEqual(feed.relevance('mmWave radar indoor robot localization'),'P2')
+  self.assertEqual(feed.relevance('mmWave radar indoor robot localization'),'P0')
   self.assertIsNone(feed.relevance('Synthetic aperture radar image segmentation','remote sensing mapping'))
   self.assertIsNone(feed.relevance('Wireless communication channel estimation with mmWave radar'))
   self.assertGreater(feed.rank_key({'title':'4D Radar SLAM','published':'2024'}),feed.rank_key({'title':'Radar odometry','published':'2026'}))
+ def test_recent_false_positives(self):
+  for title in ['FMCW-LIO: A Doppler LiDAR-Inertial Odometry','RaMOD: Moving-Object Detection from Raw mmWave Radar Cubes under Ego Motion','Spectral Transformer for Joint Multipath Parameter Estimation: Applications to mmWave Positioning and Radio SLAM','Do Spinning Radar Doppler Velocity Measurements Improve Vehicle Detection and Tracking?','Indoor 60 GHz Radio Channel Dataset Enabling Digital Twin Construction']:
+   self.assertIsNone(feed.relevance(title,'Radar and mmWave SLAM are discussed in related work'))
+  self.assertEqual(feed.relevance('DynaRC: Dynamics-Robust 4-D Radar Relocalization'),'P0')
+  self.assertEqual(feed.relevance('RAMBA: 4D Radar Mapping by Bundle Adjustment'),'P0')
 if __name__=='__main__': unittest.main()
