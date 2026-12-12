@@ -172,7 +172,7 @@
       "lesson": "它不是深度学习论文，但应作为 AI 增强方案的强基线：先证明 AI 比可靠的雷达物理模型和传统算法增加了什么。",
       "caution": "论文硬件、场景和采集平台与 AWR6843AOP 项目不同，需关注可迁移算法而不是直接复制数值。",
       "paper": "https://radarize.github.io/",
-      "code": "https://github.com/ucsdwcsng/Radarize",
+      "code": "https://github.com/ConnectedSystemsLab/radarize_ae",
       "links": [
         "https://doi.org/10.1145/3643832.3661871"
       ]
