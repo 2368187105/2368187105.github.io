@@ -23,21 +23,23 @@ ARXIV = "{http://arxiv.org/schemas/atom}"
 SEARCH_QUERY = '((all:radar OR all:mmWave OR all:"millimeter-wave" OR all:"millimetre-wave" OR all:FMCW OR all:"RF-based SLAM") AND (all:SLAM OR all:odometry OR all:egomotion OR all:"ego-motion" OR all:"radar-inertial" OR all:"scan matching" OR all:"indoor mapping" OR all:"robot localization" OR all:"place recognition" OR all:"loop closure"))'
 
 def relevance(title, summary=""):
-    """P0: mmWave/4D/FMCW radar motion/SLAM; P1: radar SLAM/odometry;
-    P2: closely related radar robotics. Return None for off-topic papers."""
-    title = title.lower()
+    """Conservative heuristic: prioritize the paper's task, not passing mentions."""
+    title = title.lower().replace("–","-").replace("—","-")
     text = title + " " + summary.lower()
-    sensor = r"\b(?:mmwave|mm-wave|millimet[er]{2}[- ]wave|fmcw|4d radar|4d imaging radar|60 ghz|77 ghz|79 ghz|rf-based slam)\b"
-    direct = r"\b(?:slam|odometry|ego[- ]?motion|ego[- ]?velocity|radar[- ]inertial|scan matching|loop closure|place recognition|simultaneous localization and mapping)\b"
-    radar = bool(re.search(r"\bradar\b", text) or re.search(sensor,text))
-    specific = bool(re.search(sensor,text))
+    specific = bool(re.search(r"\b(?:mmwave|mm-wave|millimet(?:er|re)[- ]wave|4[- ]?d (?:imaging )?radar|60 ghz|77 ghz|79 ghz|rf-based slam|fmcw radar)\b",text))
+    radar = bool(re.search(r"\bradar\b",text) or "rf-based slam" in text)
+    direct = bool(re.search(r"\b(?:slam|odometry|ego[- ]?motion|ego[- ]?velocity|radar[- ]inertial|scan matching|loop closure|place recognition|relocalization|relocalisation|simultaneous localization and mapping)\b",title))
     if not radar:
         return None
-    if re.search(r"\b(?:synthetic aperture radar|sar image|sar imagery|remote sensing|satellite|isar|isac|beam tracking|channel estimation|wireless communication|base station)\b",title) and not re.search(direct,title):
+    if re.search(r"\b(?:synthetic aperture radar|sar image|sar imagery|remote sensing|satellite|isar|isac|beam prediction|beam tracking|channel estimation|wireless communication|base station|radio slam|radio channel|joint multipath parameter estimation|pinching antenna)\b",title):
         return None
-    if re.search(direct,title):
+    if re.search(r"\b(?:object detection|target detection|vehicle detection|object tracking|human pose|human activity|scene flow|extrinsic calibration|perception)\b",title) and not re.search(r"\b(?:slam|odometry|relocalization|place recognition|scan matching|loop closure)\b",title):
+        return None
+    if re.search(r"\b(?:lidar|laser)[- ]inertial odometry\b",title) and not re.search(r"\bradar\b",title):
+        return None
+    if direct:
         return "P0" if specific else "P1"
-    if re.search(direct,text) and (re.search(r"\bradar\b",title) or re.search(sensor,title)):
+    if re.search(r"\bradar\b",title) and re.search(r"\b(?:mapping|localization|localisation)\b",title):
         return "P0" if specific else "P1"
     if specific and re.search(r"\b(?:robot|robotics|robotic|indoor|navigation|autonomous vehicle)\b",text) and re.search(r"\b(?:localization|localisation|mapping|pose estimation)\b",title):
         return "P2"
