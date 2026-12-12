@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#101c32">
 <meta name="description" content="SJTU-RadarLab：毫米波雷达 SLAM、机器学习与深度学习科研学习平台，涵盖西瓜书学习路线、AI+Radar论文、交互式神经网络和雷达实验。">
 <title>SJTU-RadarLab · 毫米波雷达 SLAM + AI 学习中心</title>
-<link rel="stylesheet" href="./assets/radarlab.css?v=20261212-3">
-<link rel="stylesheet" href="./assets/workspace.css?v=20261212-3">
-<link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261212-3">
+<link rel="stylesheet" href="./assets/radarlab.css?v=20261213-24">
+<link rel="stylesheet" href="./assets/workspace.css?v=20261213-24">
+<link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261213-24">
 <style>
 .nav button.deep-nav{background:#244b79;color:white;font-weight:800;border:1px solid #5079a7}.nav button.deep-nav.active{background:#3264d8;border-color:#8cb0ff}
 .deep-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px;margin:0 0 14px;border-radius:14px;background:linear-gradient(120deg,#152b48,#254e7b);color:white}
@@ -47,7 +47,7 @@
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top">
     <div>
-      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.13 v23 · 主动生命体征感知</div>
+      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.13 v24 · 显示与视频维护</div>
       <h1>SJTU-RadarLab</h1>
       <div class="lead">一个开放的毫米波雷达 SLAM 学习与科研工作台：从 FMCW 信号处理、机器学习到定位建图，提供论文索引、学习路线、实验工具与研究笔记。持续更新。</div>
     </div>
@@ -113,6 +113,7 @@
 
   <section id="radarcourse" class="section">
     <div class="deep-hero" id="deep-lessons"><div><div class="deep-kicker">DEEP DIVE · 教材式专业学习</div><h2>深度专题</h2><p>完整推导、原理图、交互仿真、视频与 Python 实验。点击下方专题卡片开始学习。</p></div><div class="deep-count"><strong>18</strong><small>已发布专题</small></div></div><div class="deep-grid"><a class="deep-card" href="./lessons/fmcw.html"><span class="deep-number">01</span><div><h3>FMCW 原理与距离估计</h3><p>扫频、回波延迟、混频、距离 FFT、采样与分辨率。</p><small>10 小节 · 6 题 · 频谱仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/doppler.html"><span class="deep-number">02</span><div><h3>Doppler FFT 与速度估计</h3><p>跨 Chirp 相位、固定 Range Bin、RD 图、速度模糊、TDM 与自运动。</p><small>11 小节 · 8 题 · RD 仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/aoa.html"><span class="deep-number">03</span><div><h3>AoA、MIMO 与虚拟阵列</h3><p>相位差推导、空间FFT、栅瓣、真实AWR6843AOP阵列与TDM运动补偿。</p><small>12 小节 · 8 题 · 空间谱及虚拟阵列仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/cfar.html"><span class="deep-number">04</span><div><h3>CFAR 与目标检测</h3><p>恒虚警推导、四种检测器公平比较、二维CFAR、统计验证与SLAM消融。</p><small>12 小节 · 10 题 · 四算法与二维检测实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/capon-music.html"><span class="deep-number">05</span><div><h3>Capon 与 MUSIC 测角</h3><p>协方差、MVDR推导、噪声子空间、相干多径与三种测角算法对照。</p><small>12 小节 · 9 题 · 三算法空间谱与特征值实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/radar-maps.html"><span class="deep-number">06</span><div><h3>雷达点云与热力图</h3><p>ADC、Radar Cube、RD、RA、XY反射图与点云；完整信号处理实验及SLAM对照。</p><small>12 小节 · 10 题 · 四种数据表示与CSV导出</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/multipath.html"><span class="deep-number">07</span><div><h3>多径效应与动态点抑制</h3><p>镜像传播、相干叠加、Doppler残差、鲁棒估计与跨帧一致性。</p><small>12 小节 · 9 题 · 三组交互实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/vital-signs.html"><span class="deep-number">08</span><div><h3>相位处理与生命体征</h3><p>IQ、解缠、呼吸谐波、多bin质量与椅背检测。</p><small>12 小节 · 10 题 · 多bin频谱与CSV导出</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/registration.html"><span class="deep-number">09</span><div><h3>ICP、NDT 与雷达里程计</h3><p>刚体变换、最近邻、分布匹配、ZNCC、退化与位姿评价。</p><small>12 小节 · 10 题 · 配准迭代与热力图搜索</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/slam-backend.html"><span class="deep-number">10</span><div><h3>SLAM 后端与 Radar-IMU 融合</h3><p>IMU传播、EKF/ESKF、预积分、因子图、回环及系统实验。</p><small>13 小节 · 10 题 · 融合与位置图优化实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/ego-velocity.html"><span class="deep-number">11</span><div><h3>Doppler Ego-motion 自运动估计</h3><p>二维/三维速度、WLS、RANSAC、Huber、可观测性与统计验证。</p><small>13 小节 · 10 题 · 鲁棒估计及覆盖率实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/heatmap-mapping.html"><span class="deep-number">12</span><div><h3>雷达热力图配准与稠密建图</h3><p>有效掩码、SE(2)搜索、亚网格细化、多解与多帧地图融合。</p><small>13 小节 · 10 题 · 配准及反射地图实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/multimodal.html"><span class="deep-number">13</span><div><h3>雷达、视觉与IMU多模态融合</h3><p>投影、时空标定、跨模态关联、松紧耦合与异步融合。</p><small>14 小节 · 10 题 · 投影与传感器退化实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/reproduction.html"><span class="deep-number">14</span><div><h3>Radar SLAM 数据集与论文复现</h3><p>数据选型、格式解析、轨迹评价与复现记录。</p><small>13 小节 · 10 题 · 本地CSV评估与模板</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/radar-features.html"><span class="deep-number">15</span><div><h3>深度学习雷达特征提取</h3><p>CNN、PointNet、Attention、时序匹配与真实训练实验。</p><small>13 小节 · 10 题 · 浏览器CNN训练与PyTorch代码</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/superresolution.html"><span class="deep-number">16</span><div><h3>毫米波雷达超分辨成像</h3><p>带宽、虚拟孔径、相干后向投影、位姿误差与学习式重建。</p><small>12 小节 · 10 题 · 双目标与相干成像实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/autonomous-slam.html"><span class="deep-number">17</span><div><h3>室内移动机器人自主SLAM</h3><p>占据地图、局部定位、A*、Frontier探索与动态障碍。</p><small>13 小节 · 10 题 · 自主探索仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/active-vital.html"><span class="deep-number">18</span><div><h3>机器人主动感知与生命体征监测</h3><p>观测位姿、路径选择、多Bin IQ、质量反馈与科研验证。</p><small>13 小节 · 10 题 · 位姿与生命体征实验</small><strong>开始学习 →</strong></div></a></div>
+    <div id="radarVideoLibrary" class="video-library"></div>
     <div class="sectionhead"><h2>14章基础课程概览</h2><span class="hint">深度专题与基础讲义相互补充</span></div>
     <div class="callout"><b>学习方法</b><p>先理解物理模型和公式，再做计算题、仿真实验和真实采集。每章为原创入门讲义，不代替完整教材和TI技术文档。</p><div class="links"><a href="#teaching">交互实验室</a><a href="#glossary">术语库</a><a href="#review">知识自测</a><a href="https://www.ti.com/en-us/design-development/educational-resources/video/series/mmwave-training-series" target="_blank" rel="noopener noreferrer">TI 官方课程</a></div></div>
     <div id="radarCourseGrid" class="ai-course-grid"><p>正在加载课程…</p></div>
@@ -131,6 +132,7 @@
     <div class="ai-course-meta">
       <div><b>16 章</b><span>完整章节脉络</span></div><div><b>10 周</b><span>建议学习节奏</span></div><div><b>雷达案例</b><span>每章联系实际任务</span></div><div><b>练习检查</b><span>每章都有自测题</span></div>
     </div>
+    <div id="aiVideoLibrary" class="video-library"></div>
     <div class="sectionhead"><h2>开始前：你需要哪些基础？</h2><span class="hint">不要求一次全部学完</span></div>
     <div id="aiPrerequisites" class="grid"><article class="card"><p>正在加载数学和编程准备内容…</p></article></div>
     <div class="sectionhead"><h2>逐章讲义与学习进度</h2><span class="hint" id="aiCourseProgress">正在加载章节…</span></div>
@@ -468,8 +470,8 @@
   <footer class="foot">SJTU-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script type="module" src="./assets/main.mjs?v=20261212-3"></script>
-<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261212-3";setupLearningHub();</script>
-<script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261212-3";setupResearchWorkbench();</script>
+<script type="module" src="./assets/main.mjs?v=20261213-24"></script>
+<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261213-24";setupLearningHub();</script>
+<script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261213-24";setupResearchWorkbench();</script>
 </body>
 </html>
