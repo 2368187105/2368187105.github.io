@@ -1,7 +1,9 @@
 {
   "source": "arXiv API",
   "updated_at": null,
-  "fetch_status": "pending",
+  "fetch_status": "unavailable",
   "note": "首次部署时由 GitHub Actions 自动生成。",
-  "papers": []
+  "papers": [],
+  "last_attempt_at": "2026-12-12T13:25:43+00:00",
+  "error": "The read operation timed out"
 }
