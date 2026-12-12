@@ -1,9 +1,635 @@
 {
   "source": "arXiv API",
-  "updated_at": "2026-12-12T14:48:19+00:00",
+  "updated_at": "2026-12-12T14:49:50+00:00",
   "fetch_status": "success",
   "note": "自动检索结果为预印本线索；请打开原文核对相关性、版本与同行评审状态。",
   "papers": [
+    {
+      "id": "2612.05393",
+      "title": "UC-SLAM: A Multimodal SLAM Framework Integrating 4-D Millimeter-Wave Radar and LiDAR for Adverse Weather and Complex Road Conditions",
+      "authors": [
+        "Weisheng Gong",
+        "Chen He",
+        "Z. Jane Wang"
+      ],
+      "published": "2026-12-03T10:08:18Z",
+      "updated": "2026-12-03T10:08:18Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Compound adverse weather, low illumination, and road impacts jointly degrade geometric, visual, and inertial measurements. This paper presents UC-SLAM, an environment-adaptive multisensor SLAM system built around three coordinated radar--LiDAR reliability mechanisms. The unified snow-rejection policy (USP) gives range-consistent static radar support first-priority veto authority over Doppler-motion and free-space/isolation rejection, then applies frame-level guards to regulate the resulting point set. Residual-Only Radar Plane Refinement (RAPR) blends radar-supported and LiDAR plane normals for pose-residual evaluation while retaining LiDAR-derived plane parameters in the persistent map. Weather-Adaptive Radar Weighting (WARW) scales radar residuals by a self-quality factor derived from the static-return ratio, reducing radar influence to its numerical floor when static support is insuff",
+      "url": "https://arxiv.org/abs/2612.05393",
+      "source": "arXiv"
+    },
+    {
+      "id": "2611.34453",
+      "title": "DynaRC: Dynamics-Robust 4-D Radar Relocalization with Rate-Adaptive Sequence Matching",
+      "authors": [
+        "Chuan Cao",
+        "Xingyi Li",
+        "Tianchen Deng",
+        "Jingchuan Wang"
+      ],
+      "published": "2026-11-25T14:29:45Z",
+      "updated": "2026-11-25T14:29:45Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Four-dimensional millimeter-wave radar measures radial velocity within a single scan and remains resilient under adverse weather and visibility. Yet sparse directional returns, moving objects and occlusion make place matching ambiguous. We propose DynaRC, a dynamics-robust framework encompassing single-frame retrieval and sequence relocalization. Doppler evidence separates static returns and masks motion-affected cells in a polar descriptor; median ring keys retrieve candidates. Its sequence variant, Seq_DynaRC, couples endpoint-anchored rate alignment and candidate-index voting with ordered verification to associate the latest scan under unequal map/query advancement, without odometry or cloud accumulation. Across four indoor and outdoor map--query pairs, Seq_DynaRC achieves the highest conditional localization success within 2m among tested methods. On a campus-road revisit under chang",
+      "url": "https://arxiv.org/abs/2611.34453",
+      "source": "arXiv"
+    },
+    {
+      "id": "2611.14250",
+      "title": "CFAR Detection on Non-Coherently Integrated Angular Maps for mmWave Radio SLAM",
+      "authors": [
+        "Paolo Tosi",
+        "Ossi Kaltiokallio",
+        "Marcus Henninger",
+        "Silvio Mandelli",
+        "Mikko Valkama"
+      ],
+      "published": "2026-11-10T16:00:02Z",
+      "updated": "2026-11-10T16:00:02Z",
+      "category": "eess.SP",
+      "research_category": "定位与建图",
+      "priority": "P0",
+      "categories": [
+        "eess.SP"
+      ],
+      "summary": "Reliable multipath detection is essential for millimeter-wave simultaneous localization and mapping (SLAM), where propagation paths reflecting off the environment provide geometric constraints beyond the dominant line-of-sight component. This paper develops constant false alarm rate (CFAR)-based detectors for beam-swept bistatic integrated sensing and communications (ISAC). Starting from conventional CFAR on the I/Q datacube, we derive a modified detector for non-coherently integrated angular power maps, where the post-integration noise statistics differ from those assumed by standard cell-averaging CFAR. To improve practicality, we introduce a multi-cell cell-under-test formulation and a plus-shaped training window that reduces computational cost while accounting for sidelobe structure. The proposed methods are evaluated on experimental 60 GHz indoor measurements using a snapshot-SLAM e",
+      "url": "https://arxiv.org/abs/2611.14250",
+      "source": "arXiv"
+    },
+    {
+      "id": "2611.13271",
+      "title": "RaMOD: Moving-Object Detection from Raw mmWave Radar Cubes under Ego Motion",
+      "authors": [
+        "Yuan Fang",
+        "Long Zhuang",
+        "Lingzi Xing",
+        "Xijia Wei",
+        "Jingqi Jiang",
+        "Fangzhan Shi",
+        "Simon Julier",
+        "Kevin Chetty"
+      ],
+      "published": "2026-11-09T21:36:59Z",
+      "updated": "2026-11-09T21:36:59Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO",
+        "cs.CV"
+      ],
+      "summary": "Millimeter-wave (mmWave) radar provides weather-robust sensing and direct Doppler measurements, yet automotive perception pipelines often reduce its output to sparse point clouds or two-dimensional projections, leaving raw range-azimuth-Doppler (RAD) cubes underutilized. Ego motion induces Doppler responses from world-static structures, while Doppler wrapping aliases radial velocities, complicating moving-object detection and velocity estimation. We present RaMOD (Radar-based Moving-Object Detection), a real-time framework for moving-object detection and velocity estimation from raw RAD cubes acquired by a vehicle-mounted single-chip radar. RaMOD explicitly estimates frame-wise ego motion and uses the estimated radar translational velocity to predict the Doppler region of world-static structures and suppress returns within it. It temporally encodes the suppressed cubes into multi-scale f",
+      "url": "https://arxiv.org/abs/2611.13271",
+      "source": "arXiv"
+    },
+    {
+      "id": "2611.01491",
+      "title": "Spectral-Convolutional Factorized Transformer for Joint Multipath Parameter Estimation: Applications to mmWave Positioning and Radio SLAM",
+      "authors": [
+        "Yaya Etiabi",
+        "Wessam Ajib",
+        "Halima Elbiaze"
+      ],
+      "published": "2026-11-01T03:23:27Z",
+      "updated": "2026-11-10T05:28:19Z",
+      "category": "eess.SP",
+      "research_category": "定位与建图",
+      "priority": "P0",
+      "categories": [
+        "eess.SP",
+        "cs.AI"
+      ],
+      "summary": "Future 6G wireless networks are expected to evolve toward AI-native systems that support intelligent, environment-aware services, including positioning and mapping. Current research has already integrated AI into several aspects of communication, particularly wireless channel estimation. However, most learning-based channel estimators focus on communication-oriented objectives rather than explicitly estimating multipath parameters such as delay, angle of arrival (AoA), and angle of departure (AoD). These parameters provide essential geometric information for downstream tasks including positioning and radio simultaneous localization and mapping (SLAM). In this work, we propose a Spectral-Convolutional Factorized Transformer (SCFT) for joint multipath component (MPC) estimation from noisy complex channel estimates and physical beam-pair descriptors. SCFT combines local spectral convolution",
+      "url": "https://arxiv.org/abs/2611.01491",
+      "source": "arXiv"
+    },
+    {
+      "id": "2610.35363",
+      "title": "Resilient Decentralized Radar-LiDAR-Inertial Odometry in Challenging Subterranean Environments",
+      "authors": [
+        "Moumita Mukherjee",
+        "Avijit Banerjee",
+        "Anton Koval",
+        "George Nikolakopoulos"
+      ],
+      "published": "2026-10-23T15:58:05Z",
+      "updated": "2026-10-23T15:58:05Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Accurate localization in GPS-denied and visually degraded environments affected by smoke, dust, or fog remains a critical challenge for autonomous systems. While LiDAR provides high-resolution spatial perception, its performance deteriorates under particulate occlusion. In contrast, frequency-modulated continuous-wave (FMCW) radar offers robustness under such conditions but suffers from sparse measurements and outliers. This article presents a resilient decentralized LiDAR Radar Inertial Odometry (LRIO) framework that fuses the complementary strengths of LiDAR, radar, and inertial sensing to achieve robust pose estimation in challenging subterranean environments. At the core of the framework is an Adaptive Residual Thresholding (ART) mechanism that autonomously detects temporal sensor degradation and selectively adjusts the fusion process to minimize unreliable measurements. Building on ",
+      "url": "https://arxiv.org/abs/2610.35363",
+      "source": "arXiv"
+    },
+    {
+      "id": "2610.07278",
+      "title": "Embedded Bare-Metal Radar-Inertial Odometry",
+      "authors": [
+        "Nicolai Adil Øyen Aatif",
+        "Morten Nissov",
+        "Kostas Alexis"
+      ],
+      "published": "2026-10-05T19:16:48Z",
+      "updated": "2026-10-05T19:16:48Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Compact extraplanetary rovers and micro aerial vehicles require robust state estimation frameworks designed to operate under strict computational constraints in unforgiving environments. Typical solutions involving vision- or LiDAR-based sensing are computationally expensive and vulnerable to environments with perceptual degradation, making them poorly suited for resource-constrained platforms and austere conditions. Alternatively, Frequency Modulated Continuous Wave (FMCW) radar offers both robustness and computational efficiency by directly providing velocity measurements coupled with inherent resilience to perceptual degradation. These factors enable robust estimation, thereby reducing reliance on human operators for supervision to ensure platform safety in challenging environments. In this manuscript, we propose an embedded radar-inertial estimator tailored for low-compute platforms.",
+      "url": "https://arxiv.org/abs/2610.07278",
+      "source": "arXiv"
+    },
+    {
+      "id": "2609.29374",
+      "title": "FMCW-LIO: A Doppler LiDAR-Inertial Odometry",
+      "authors": [
+        "Mingle Zhao",
+        "Jiahao Wang",
+        "Tianxiao Gao",
+        "Chengzhong Xu",
+        "Hui Kong"
+      ],
+      "published": "2026-09-24T10:56:21Z",
+      "updated": "2026-09-25T07:20:24Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO",
+        "cs.CV",
+        "eess.SY"
+      ],
+      "summary": "Conventional LiDAR-inertial odometry (LIO) or simultaneous localization and mapping (SLAM) methods heavily rely on geometric features of environments, as LiDARs primarily provide range measurements instead of motion measurements. From now on, however, the situation changes thanks to the novel Frequency Modulated Continuous Wave (FMCW) Doppler LiDARs. FMCW Doppler LiDARs not only offer the point range with high resolution but also capture the instant point Doppler velocity through the Doppler effect. In the letter, we propose FMCW-LIO, a novel and robust LIO, leveraging intrinsic Doppler measurements from FMCW Doppler LiDARs. To correctly exploit Doppler velocities, a motion compensation method is designed, and a Doppler-aided observation model is applied for on-manifold state estimation. Then, dynamic points can be effectively removed by the Doppler criteria, deriving more consistent geo",
+      "url": "https://arxiv.org/abs/2609.29374",
+      "source": "arXiv"
+    },
+    {
+      "id": "2609.27394",
+      "title": "Automotive mmWave Spinning Radar Place Recognition with Spatially Gated Feature-Correlation Representation",
+      "authors": [
+        "Saimunur Rahman",
+        "Sagun Singh Shrestha",
+        "Abdelwahed Khamis",
+        "Peyman Moghadam"
+      ],
+      "published": "2026-09-23T05:51:58Z",
+      "updated": "2026-09-23T05:51:58Z",
+      "category": "cs.RO",
+      "research_category": "定位与建图",
+      "priority": "P0",
+      "categories": [
+        "cs.RO",
+        "cs.AI",
+        "cs.CV"
+      ],
+      "summary": "Automotive spinning FMCW radar provides dense, $360^\\circ$ sensing and remains reliable under poor illumination and adverse weather, making it well-suited to autonomous navigation. Place recognition uses these observations to identify previously visited locations for re-localization and long-term navigation. However, heading changes appear as circular shifts in the polar radar representation, and conventional global aggregation can lose relationships among radar responses that are important for distinguishing similar places. We propose SGCA-Net, a spinning radar place recognition framework that combines rotation-robust feature extraction with Spatially Gated Correlation Aggregation (SGCA). SGCA learns spatial weights to reduce the influence of unstable and ambiguous radar regions, while aggregating pairwise correlations among local responses to preserve informative feature relationships.",
+      "url": "https://arxiv.org/abs/2609.27394",
+      "source": "arXiv"
+    },
+    {
+      "id": "2609.21000",
+      "title": "Do Spinning Radar Doppler Velocity Measurements Improve Vehicle Detection and Tracking?",
+      "authors": [
+        "Eric Xie",
+        "Daniil Lisus",
+        "Timothy D. Barfoot"
+      ],
+      "published": "2026-09-17T18:56:43Z",
+      "updated": "2026-09-17T18:56:43Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO",
+        "cs.CV",
+        "eess.SP"
+      ],
+      "summary": "Spinning frequency-modulated continuous-wave (FMCW) radars have been gaining popularity in autonomous vehicle perception on account of their robustness to adverse weather conditions and 360° field of view. Recently, scanning radars have also been shown capable of generating per-azimuth Doppler velocity. In this paper, we investigate whether these Doppler velocity measurements improve spinning radar vehicle detection and tracking performance. For detection, we estimate the ego motion and use it to undo the Doppler range distortion of the radar image before passing it to a network. For tracking, we propose a new way to estimate a per-vehicle velocity and use it as a prior for the tracker's motion model. Since Doppler-enabled spinning radar data is not available in any dataset with ground-truth dynamic object labels, our first contribution is an automatic labelling pipeline that uses an ens",
+      "url": "https://arxiv.org/abs/2609.21000",
+      "source": "arXiv"
+    },
+    {
+      "id": "2609.05325",
+      "title": "FIRE-LIVWO: Robust LiDAR-Inertial-Visual-Wheel Odometry via Failure-Immune mmWave Radar Enhancement",
+      "authors": [
+        "Kun Hu",
+        "Menggang Li",
+        "Kaidi Wu",
+        "Zhiwen Jin",
+        "Yingjie Zhao",
+        "Chaoquan Tang",
+        "Eryi Hu",
+        "Gongbo Zhou"
+      ],
+      "published": "2026-09-04T16:19:58Z",
+      "updated": "2026-09-04T16:19:58Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Achieving robust SLAM in large-scale underground coal mines with complex structures and severe degeneracies remains highly challenging. Dense smoke and dust cause substantial loss of visual information and degrade LiDAR point-cloud features, while long, self-similar corridors induce geometric degeneration, leading to pronounced odometry drift. To address these issues, we propose FIRE-LIVWO: Failure-Immune mmWave Radar-Enhanced LiDAR-Inertial-Visual-Wheel Odometry, a tightly coupled multi-modal odometry framework based on an iterated error-state Kalman filter (IESKF). The framework fuses 4D mmWave radar, LiDAR, and visual features within a unified VoxelMap and jointly constructs LiDAR-radar point-to-plane residuals and sparse visual photometric residuals. In smoke-filled environments, we exploit the strong penetration of 4D mmWave radar and introduce pointwise Doppler velocity constraints",
+      "url": "https://arxiv.org/abs/2609.05325",
+      "source": "arXiv"
+    },
+    {
+      "id": "2607.28045",
+      "title": "RaDiVe: Robust 4D Radar Odometry with Distance-Bounded NDT and Velocity-Discrepancy Point Uncertainty",
+      "authors": [
+        "Sangwoo Jung",
+        "Dongjae Lee",
+        "Chiyun Noh",
+        "Ayoung Kim"
+      ],
+      "published": "2026-07-30T11:26:41Z",
+      "updated": "2026-11-17T07:48:58Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Recent advances in 4D radar enable robust perception in adverse weather; however, the inherent sparsity, noise, and limited positional precision of radar point clouds pose significant challenges for registration-based odometry. In this letter, we propose RaDiVe, a 4D radar odometry framework that improves the accuracy and robustness of radar point cloud registration. We introduce a distance-bounded Normal Distributions Transform, which improves optimization stability and computational efficiency by restricting the correspondence search to near-distance voxel pairs. To mitigate measurement ambiguity, we propose a velocity-discrepancy point uncertainty model that weights each input 4D radar point according to the discrepancy between its measured Doppler radial velocity and the radial velocity predicted from the estimated ego-velocity. We also incorporate Signed Distance Function-based surf",
+      "url": "https://arxiv.org/abs/2607.28045",
+      "source": "arXiv"
+    },
+    {
+      "id": "2605.25041",
+      "title": "RAMBA: 4D Radar Mapping by Bundle Adjustment",
+      "authors": [
+        "Jianzhu Huai",
+        "Yiwen Chen",
+        "Binliang Wang"
+      ],
+      "published": "2026-05-24T12:38:18Z",
+      "updated": "2026-05-24T12:38:18Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "4D radar is increasingly attractive for robotic mapping because it provides range, azimuth, elevation, and Doppler measurements while remaining robust in adverse visibility conditions. Although recent radar and radar--inertial odometry methods have achieved promising online state estimation performance, offline global map refinement for 4D radar remains underexplored. This paper presents RAMBA, a radar bundle-adjustment framework for globally consistent 4D radar mapping. Given initial poses and radar frames from a radar--inertial odometry front-end, RAMBA jointly refines radar frame states using covariance-weighted geometric residuals, IMU preintegration factors, and radar ego-velocity constraints. The geometric residuals extend pairwise GICP to a multi-frame optimization by forming voxel-based correspondences across selected frames and weighting each residual with point covariances. To ",
+      "url": "https://arxiv.org/abs/2605.25041",
+      "source": "arXiv"
+    },
+    {
+      "id": "2605.18507",
+      "title": "Weakly Supervised Cross-Modal Learning for 4D Radar Scene Flow Estimation",
+      "authors": [
+        "Jingyun Fu",
+        "Zhiyu Xiang",
+        "Na Zhao"
+      ],
+      "published": "2026-05-18T15:00:53Z",
+      "updated": "2026-05-21T08:43:54Z",
+      "category": "cs.CV",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.CV"
+      ],
+      "summary": "Due to the difficulty of obtaining ground-truth data for 4D radar scene flow estimation, previous methods typically rely on either self-supervised losses or cross-modal supervision using 3D LiDAR data, 2D images, and odometry. However, self-supervised approaches often yield suboptimal results due to radar's inherently low-fidelity measurements, while existing cross-modal supervised methods introduce complex multi-task architecture and require costly LiDAR sensors to generate pseudo radar scene flow labels from pretrained 3D tracking models. To overcome these limitations, we propose a task-specific iterative framework for weakly supervised radar scene flow learning, using only images and odometry for auxiliary supervision during training. Specially, we establish two novel instance-aware self-supervised losses by exploiting off-the-shelf 2D tracking and segmentation algorithms to obtain tr",
+      "url": "https://arxiv.org/abs/2605.18507",
+      "source": "arXiv"
+    },
+    {
+      "id": "2605.05824",
+      "title": "Indoor 60 GHz Radio Channel Dataset Enabling Digital Twin Construction",
+      "authors": [
+        "Davide Scazzoli",
+        "Daniele de Santis",
+        "Francesco Linsalata",
+        "Fortunato Santucci",
+        "Umberto Spagnolini",
+        "Maurizio Magarini"
+      ],
+      "published": "2026-05-07T08:00:41Z",
+      "updated": "2026-05-07T08:00:41Z",
+      "category": "eess.SP",
+      "research_category": "定位与建图",
+      "priority": "P0",
+      "categories": [
+        "eess.SP"
+      ],
+      "summary": "The ambitious performance targets of modern wireless networks, including 6G and Industrial IoT (IIoT) systems, necessitate advanced hardware platforms utilizing millimeter-wave (mmWave) technology. High-frequency signals provide the bandwidth and low latency required for these systems, but rely on beamforming to overcome path loss and exploit channel sparsity. This kind of architecture provides all the specifications needed to build a SLAM (Simultaneous Localization and Mapping) system. This paper presents a dataset based on a validated, high-performance testbed integrating a Xilinx Zynq UltraScale+ RFSoC with a Sivers 60 GHz beamforming front-end. We demonstrate a novel methodology using segment-scrambled, quasi-orthogonal chirp waveforms to perform rapid exhaustive beamspace sampling. The system is integrated with Pynq Linux for real-time control and high-speed waveform upload. We pres",
+      "url": "https://arxiv.org/abs/2605.05824",
+      "source": "arXiv"
+    },
+    {
+      "id": "2605.04806",
+      "title": "Dr-PoGO: Direct Radar Pose-Graph Optimization",
+      "authors": [
+        "Cedric Le Gentil",
+        "Weican Li",
+        "Leonardo Brizi",
+        "Timothy D. Barfoot"
+      ],
+      "published": "2026-05-06T11:58:39Z",
+      "updated": "2026-05-06T11:58:39Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "This paper introduces Dr-PoGO, a method for Simultaneous Localization And Mapping (SLAM) using a 2D spinning radar. Unlike cameras or lidars that require line-of-sight, millimetre-wave radars can `see' through dust, falling snow, rain, etc. Accordingly, it is a great modality for robust perception regardless of the weather conditions. While most existing radar-based SLAM methods rely on the extraction of point clouds or features to perform ego-motion estimation, Dr-PoGO leverages direct registration techniques for odometry (DRO) and loop-closure registration. An off-the-shelf radar-focused place recognition algorithm, RaPlace, provides loop-closure candidates. As RaPlace does not provide relative transformations, Dr-PoGO introduces a coarse-to-fine registration that uses visual features and descriptors to obtain an initial guess for the direct transformation refinement. The global trajec",
+      "url": "https://arxiv.org/abs/2605.04806",
+      "source": "arXiv"
+    },
+    {
+      "id": "2604.19962",
+      "title": "Radar Odometry Subject to High Tilt Dynamics of Subarctic Environments",
+      "authors": [
+        "Matěj Boxan",
+        "William Larrivée-Hardy",
+        "François Pomerleau"
+      ],
+      "published": "2026-04-21T20:16:06Z",
+      "updated": "2026-04-29T19:58:27Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Rotating FMCW radar odometry methods often assume flat ground conditions. While this assumption is sufficient in many scenarios, including urban environments or flat mining setups, the highly dynamic terrain of subarctic environments poses a challenge to standard feature extraction and state estimation techniques. This paper benchmarks three existing radar odometry methods under demanding conditions, exhibiting up to 13° in pitch and 4° in roll difference between consecutive scans, with absolute pitch and roll reaching 30° and 8°, respectively. Furthermore, we propose a novel radar-inertial odometry method utilizing tilt-proximity submap search and a hard threshold for vertical displacement between scan points and the estimated axis of rotation. Experimental results demonstrate a state-of-the-art performance of our method on an urban baseline and a 0.3% improvement over the second-best c",
+      "url": "https://arxiv.org/abs/2604.19962",
+      "source": "arXiv"
+    },
+    {
+      "id": "2604.14868",
+      "title": "4D Radar Gaussian Modeling and Scan Matching with RCS",
+      "authors": [
+        "Fernando Amodeo",
+        "Luis Merino",
+        "Fernando Caballero"
+      ],
+      "published": "2026-04-16T10:58:29Z",
+      "updated": "2026-04-16T10:58:29Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "4D millimeter-wave (mmWave) radars are increasingly used in robotics, as they offer robustness against adverse environmental conditions. Besides the usual XYZ position, they provide Doppler velocity measurements as well as Radar Cross Section (RCS) information for every point. While Doppler is widely used to filter out dynamic points, RCS is often overlooked and not usually used in modeling and scan matching processes. Building on previous 3D Gaussian modeling and scan matching work, we propose incorporating the physical behavior of RCS in the model, in order to further enrich the summarized information about the scene, and improve the scan matching process.",
+      "url": "https://arxiv.org/abs/2604.14868",
+      "source": "arXiv"
+    },
+    {
+      "id": "2604.13584",
+      "title": "UNRIO: Uncertainty-Aware Velocity Learning for Radar-Inertial Odometry",
+      "authors": [
+        "Jui-Te Huang",
+        "Tianshu Huang",
+        "Anthony Rowe",
+        "Michael Kaess"
+      ],
+      "published": "2026-04-15T07:43:06Z",
+      "updated": "2026-08-25T18:07:01Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "mmWave radars are robust to darkness and occlusions such as dust and smoke, and can directly constrain ego-velocity from a single frame via Doppler measurements, making them attractive sensors for odometry in visually denied conditions. However, almost all existing radar-inertial odometry systems rely on lossy radar point clouds that are highly sparse, generally concentrated in a narrow angular band, and aliased at high speeds. We propose to instead estimate ego-velocity directly from unfiltered mmWave I/Q signals. Taking advantage of a foundation model for 4D radar spectrum, we develop a system that integrates uncertainty-aware velocity predictions with IMU measurements using an uncertainty-weighted sliding-window pose graph to accurately compute odometry even when provided radar data with aliasing or an unfavorable field of view. Evaluated on public benchmark datasets, our system, UNRI",
+      "url": "https://arxiv.org/abs/2604.13584",
+      "source": "arXiv"
+    },
+    {
+      "id": "2604.03685",
+      "title": "DSERT-RoLL: Robust Multi-Modal Perception for Diverse Driving Conditions with Stereo Event-RGB-Thermal Cameras, 4D Radar, and Dual-LiDAR",
+      "authors": [
+        "Hoonhee Cho",
+        "Jae-Young Kang",
+        "Yuhwan Jeong",
+        "Yunseo Yang",
+        "Wonyoung Lee",
+        "Youngho Kim",
+        "Kuk-Jin Yoon"
+      ],
+      "published": "2026-04-04T11:03:16Z",
+      "updated": "2026-04-04T11:03:16Z",
+      "category": "cs.CV",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.CV"
+      ],
+      "summary": "In this paper, we present DSERT-RoLL, a driving dataset that incorporates stereo event, RGB, and thermal cameras together with 4D radar and dual LiDAR, collected across diverse weather and illumination conditions. The dataset provides precise 2D and 3D bounding boxes with track IDs and ego vehicle odometry, enabling fair comparisons within and across sensor combinations. It is designed to alleviate data scarcity for novel sensors such as event cameras and 4D radar and to support systematic studies of their behavior. We establish unified 3D and 2D benchmarks that enable direct comparison of characteristics and strengths across sensor families and within each family. We report baselines for representative single modality and multimodal methods and provide protocols that encourage research on different fusion strategies and sensor combinations. In addition, we propose a fusion framework tha",
+      "url": "https://arxiv.org/abs/2604.03685",
+      "source": "arXiv"
+    },
+    {
+      "id": "2603.26206",
+      "title": "4DRaL: Bridging 4D Radar with LiDAR for Place Recognition using Knowledge Distillation",
+      "authors": [
+        "Ningyuan Huang",
+        "Zhiheng Li",
+        "Zheng Fang"
+      ],
+      "published": "2026-03-27T09:28:51Z",
+      "updated": "2026-03-27T09:28:51Z",
+      "category": "cs.CV",
+      "research_category": "定位与建图",
+      "priority": "P0",
+      "categories": [
+        "cs.CV",
+        "cs.RO"
+      ],
+      "summary": "Place recognition is crucial for loop closure detection and global localization in robotics. Although mainstream algorithms typically rely on cameras and LiDAR, these sensors are susceptible to adverse weather conditions. Fortunately, the recently developed 4D millimeter-wave radar (4D radar) offers a promising solution for all-weather place recognition. However, the inherent noise and sparsity in 4D radar data significantly limit its performance. Thus, in this paper, we propose a novel framework called 4DRaL that leverages knowledge distillation (KD) to enhance the place recognition performance of 4D radar. Its core is to adopt a high-performance LiDAR-to-LiDAR (L2L) place recognition model as a teacher to guide the training of a 4D radar-to-4D radar (R2R) place recognition model. 4DRaL comprises three key KD modules: a local image enhancement module to handle the sparsity of raw 4D rad",
+      "url": "https://arxiv.org/abs/2603.26206",
+      "source": "arXiv"
+    },
+    {
+      "id": "2603.25799",
+      "title": "Occlusion-Aware Multimodal Beam Prediction and Pose Estimation for mmWave V2I",
+      "authors": [
+        "Abidemi Orimogunje",
+        "Hyunwoo Park",
+        "Kyeong-Ju Cha",
+        "Igbafe Orikumhi",
+        "Sunwoo Kim",
+        "Dejan Vukobratovic"
+      ],
+      "published": "2026-03-26T18:07:32Z",
+      "updated": "2026-03-26T18:07:32Z",
+      "category": "eess.SP",
+      "research_category": "定位与建图",
+      "priority": "P0",
+      "categories": [
+        "eess.SP"
+      ],
+      "summary": "We propose an occlusion-aware multimodal learning framework that is inspired by simultaneous localization and mapping (SLAM) concepts for trajectory interpretation and pose prediction. Targeting mmWave vehicle-to-infrastructure (V2I) beam management under dynamic blockage, our Transformer-based fusion network ingests synchronized RGB images, LiDAR point clouds, radar range-angle maps, GNSS, and short-term mmWave power history. It jointly predicts the receive beam index, blockage probability, and 2D position using labels automatically derived from 64-beam sweep power vectors, while an offline LiDAR map enables SLAM-style trajectory visualization. On the 60 GHz DeepSense 6G Scenario 31 dataset, the model achieves 50.92\\% Top-1 and 86.50\\% Top-3 beam accuracy with 0.018 bits/s/Hz spectral-efficiency loss, 63.35\\% blocked-class F1, and 1.33m position RMSE. Multimodal fusion outperforms radio",
+      "url": "https://arxiv.org/abs/2603.25799",
+      "source": "arXiv"
+    },
+    {
+      "id": "2603.23052",
+      "title": "Tightly-Coupled Radar-Visual-Inertial Odometry",
+      "authors": [
+        "Morten Nissov",
+        "Mohit Singh",
+        "Kostas Alexis"
+      ],
+      "published": "2026-03-24T10:47:04Z",
+      "updated": "2026-03-24T10:47:04Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Visual-Inertial Odometry (VIO) is a staple for reliable state estimation on constrained and lightweight platforms due to its versatility and demonstrated performance. However, pertinent challenges regarding robust operation in dark, low-texture, obscured environments complicate the use of such methods. Alternatively, Frequency Modulated Continuous Wave (FMCW) radars, and by extension Radar-Inertial Odometry (RIO), offer robustness to these visual challenges, albeit at the cost of reduced information density and worse long-term accuracy. To address these limitations, this work combines the two in a tightly coupled manner, enabling the resulting method to operate robustly regardless of environmental conditions or trajectory dynamics. The proposed method fuses image features, radar Doppler measurements, and Inertial Measurement Unit (IMU) measurements within an Iterated Extended Kalman Filt",
+      "url": "https://arxiv.org/abs/2603.23052",
+      "source": "arXiv"
+    },
+    {
+      "id": "2603.15767",
+      "title": "CLRNet: Targetless Extrinsic Calibration for Camera, Lidar and 4D Radar Using Deep Learning",
+      "authors": [
+        "Marcell Kegl",
+        "Andras Palffy",
+        "Csaba Benedek",
+        "Dariu M. Gavrila"
+      ],
+      "published": "2026-03-16T18:01:13Z",
+      "updated": "2026-03-16T18:01:13Z",
+      "category": "cs.CV",
+      "research_category": "雷达成像与几何",
+      "priority": "P0",
+      "categories": [
+        "cs.CV"
+      ],
+      "summary": "In this paper, we address extrinsic calibration for camera, lidar, and 4D radar sensors. Accurate extrinsic calibration of radar remains a challenge due to the sparsity of its data. We propose CLRNet, a novel, multi-modal end-to-end deep learning (DL) calibration network capable of addressing joint camera-lidar-radar calibration, or pairwise calibration between any two of these sensors. We incorporate equirectangular projection, camera-based depth image prediction, additional radar channels, and leverage lidar with a shared feature space and loop closure loss. In extensive experiments using the View-of-Delft and Dual-Radar datasets, we demonstrate superior calibration accuracy compared to existing state-of-the-art methods, reducing both median translational and rotational calibration errors by at least 50%. Finally, we examine the domain transfer capabilities of the proposed network and ",
+      "url": "https://arxiv.org/abs/2603.15767",
+      "source": "arXiv"
+    },
+    {
+      "id": "2603.14109",
+      "title": "LoCal-RIO: Radar-Inertial Odometry with Loop-Closure IMU Bias Calibration",
+      "authors": [
+        "Ali Alridha Abdulkarim",
+        "Mikhail Litvinov",
+        "Zein Alabdeen Abdulkarim",
+        "Dzmitry Tsetserukou"
+      ],
+      "published": "2026-03-14T20:30:49Z",
+      "updated": "2026-09-18T17:26:19Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Millimeter-wave radar enables robust perception in visually degraded environments, yet radar-inertial estimation remains prone to drift: body-frame velocity measurements do not constrain heading and position, and the gyroscope bias, which governs heading drift, is poorly observable over the short horizons of sliding-window estimators. We propose a hierarchical radar-inertial factor graph that separates estimation into a fixed-lag navigation graph, which fuses IMU preintegration, radar velocities, ZUPT, and ground-plane constraints into smooth, low-latency odometry, and a keyframe mapping graph, which combines this odometry with submap registration and loop closures. Loop closures additionally calibrate the IMU: the part of a loop residual explained by a bias error is estimated through preintegration Jacobians chained over the loop interval and enters the navigation graph as a prior on th",
+      "url": "https://arxiv.org/abs/2603.14109",
+      "source": "arXiv"
+    },
+    {
+      "id": "2603.10248",
+      "title": "Degeneracy-Resilient Teach and Repeat for Geometrically Challenging Environments Using FMCW Lidar",
+      "authors": [
+        "Katya M. Papais",
+        "Wenda Zhao",
+        "Timothy D. Barfoot"
+      ],
+      "published": "2026-03-10T21:57:08Z",
+      "updated": "2026-09-15T14:46:57Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Teach and Repeat (T&R) topometric navigation enables robots to autonomously repeat previously traversed paths without relying on GPS, making it well suited for operations in GPS-denied environments such as underground mines and lunar navigation. State-of-the-art T&R systems typically rely on iterative closest point (ICP)-based estimation; however, in geometrically degenerate environments with sparsely structured terrain, ICP often becomes ill-conditioned, resulting in degraded localization and unreliable navigation performance. To address this challenge, we present a degeneracy-resilient Frequency-Modulated Continuous-Wave (FMCW) lidar T&R navigation system consisting of Doppler velocity-based odometry and degeneracy-aware scan-to-map localization. Leveraging FMCW lidar, which provides per-point radial velocity measurements via the Doppler effect, we extend a geometry-independent, corres",
+      "url": "https://arxiv.org/abs/2603.10248",
+      "source": "arXiv"
+    },
+    {
+      "id": "2612.01307",
+      "title": "Anchorless Robot SLAM with UWB Radar: Per-Reflection AoA and Metric Loop Closure",
+      "authors": [
+        "Thomas Vreys",
+        "Anton Lambrecht",
+        "Adelina Giurea",
+        "Jono Vanhie-Van Gerwen",
+        "Jeroen Hoebeke",
+        "Eli De Poorter"
+      ],
+      "published": "2026-12-01T09:00:43Z",
+      "updated": "2026-12-01T09:00:43Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Robotic Simultaneous Localization and Mapping (SLAM) in visually degraded environments requires sensing that remains reliable when cameras and LiDAR may fail. Ultra Wideband (UWB) radar is a promising alternative, yet anchorless UWB radar SLAM struggles to estimate reflection bearings without custom antenna arrays or platform motion and lacks metric loop closure to bound accumulated odometry drift. We present an anchorless UWB radar SLAM system using five off-the-shelf Qorvo IEEE802.15.4z transceivers on a mobile robot. Each receiver measures both the range and the Angle of Arrival (AoA) of individual reflections, which the front-end fuses into probabilistic occupancy submaps. The back-end aligns local maps via correlative grid matching, accepts revisits based on the score margin over the best competing alignment, and optimizes the resulting metric constraints in a pose graph. On a 454 s",
+      "url": "https://arxiv.org/abs/2612.01307",
+      "source": "arXiv",
+      "priority": "P1"
+    },
+    {
+      "id": "2611.04300",
+      "title": "CLOCs-R: Radar-Assisted Camera-LiDAR Fusion for Long-Range Object Detection",
+      "authors": [
+        "Richard Beuck",
+        "John Nguyen",
+        "Sudip Dhakal"
+      ],
+      "published": "2026-11-03T04:30:22Z",
+      "updated": "2026-11-03T04:30:22Z",
+      "category": "cs.CV",
+      "research_category": "里程计与自身运动",
+      "categories": [
+        "cs.CV"
+      ],
+      "summary": "Long-range 3D object detection remains difficult for autonomous vehicles because LiDAR returns become sparse and camera evidence weakens with distance, while automotive radar keeps returning measurements far beyond both. We present CLOCs-R, an extension of the CLOCs candidate-level fusion framework that adds radar evidence to camera-LiDAR rescoring. Radar returns are accumulated over several sweeps, compensated for ego-motion, and associated with each pre-NMS 3D candidate through a range-dependent gate. Compact features summarizing support, Doppler speed and spread, range residual, and offset are then appended to every camera-LiDAR pair before a lightweight fusion network rescores the candidates. We first verify that our fusion implementation reproduces CLOCs on KITTI. We then evaluate on the daytime clear-weather subset of the aiMotive dataset, reporting distance-binned metrics out to 2",
+      "url": "https://arxiv.org/abs/2611.04300",
+      "source": "arXiv",
+      "priority": "P1"
+    },
+    {
+      "id": "2607.12265",
+      "title": "DiffRadar: Differentiable Physics-Aware Radar SLAM with Gaussian Fields",
+      "authors": [
+        "Gaurav Bagwe",
+        "Xiaoyong Yuan",
+        "Yongji Wu",
+        "Lan Zhang"
+      ],
+      "published": "2026-07-14T02:08:14Z",
+      "updated": "2026-07-14T02:08:14Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P1",
+      "categories": [
+        "cs.RO",
+        "eess.SY"
+      ],
+      "summary": "Radar sensing is increasingly used in mobile systems because it operates reliably under poor lighting, adverse weather, and privacy-sensitive settings where cameras and LiDAR often fail. However, most existing radar SLAM systems estimate motion through scan matching on discretized radar heatmaps, which breaks geometric continuity and fails to capture key radar sensing properties, often leading to unstable pose estimation and degraded mapping in regenerate or dynamically changing environments. We present DiffRadar, a real-time radar SLAM system that models radar observations as a differentiable, physics-aware Gaussian field rather than discrete scans. DiffRadar represents the scene as anisotropic Gaussian primitives and renders radar measurements in range-azimuth and Doppler-azimuth spaces through a differentiable radar forward model, enabling joint optimization of robot pose and scene st",
+      "url": "https://arxiv.org/abs/2607.12265",
+      "source": "arXiv"
+    },
     {
       "id": "2612.14077",
       "title": "Tartan*: Scaling Multimodal Perception with 100h of Radar, Thermal, and Event Data",
@@ -21,6 +647,7 @@
       "updated": "2026-12-08T23:11:47Z",
       "category": "cs.CV",
       "research_category": "定位与建图",
+      "priority": "P9",
       "categories": [
         "cs.CV",
         "cs.RO"
@@ -48,7 +675,8 @@
       ],
       "summary": "Synthetic aperture radar (SAR) enables all-weather and day-and-night Earth observation. However, existing SAR change detection (CD) datasets generally lack semantic descriptions, while current change captioning (CC) benchmarks predominantly rely on optical imagery. To address this gap, we construct GloSAR-CDC, a global-scale benchmark for joint SAR CD and CC, comprising 10,898 bitemporal Sentinel-1 image pairs, 54,490 English change captions, and corresponding pixel-level change masks. The dataset covers approximately 78 countries, 334 change scenarios, and six change categories. Furthermore, we propose SARCDC-Net, a unified framework for joint SAR CD and CC. Specifically, its Differential-Amplifier Bidirectional Attention Module (DABAM) integrates frequency-domain change enhancement, differential-amplifier circuit modulation, and bidirectional differential attention to suppress imaging-",
       "url": "https://arxiv.org/abs/2612.11056",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2612.10279",
@@ -67,7 +695,8 @@
       ],
       "summary": "Understanding human motion from millimeter-wave (mmWave) radar point clouds enables privacy-preserving applications in healthcare and autonomous driving, yet remains challenging due to sparse, noisy observations. Two major challenges motivate our framework. First, accurate human localization from radar point clouds is difficult due to low spatial resolution and frequent spurious points, making it challenging to distinguish human and non-human points. Second, radar point clouds in individual frames provide incomplete human body information due to missing points in body regions caused by radar sensing limitations. To address these challenges, we propose TEMPER, a temporally enhanced framework for global 3D human pose estimation from radar point clouds. To tackle human localization, we introduce a human distance token that distinguishes human from non-human radar points and a joint vote clu",
       "url": "https://arxiv.org/abs/2612.10279",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2612.09178",
@@ -90,48 +719,8 @@
       ],
       "summary": "Automotive radar measures range and radial velocity in darkness and adverse weather, yet conventional radar object detection relies on costly annotations for predefined categories. Transferring open-vocabulary semantics from pretrained vision models offers an alternative, but is hindered by ambiguous correspondence between image pixels and coarse radar cells. We introduce LoCaR, a framework for text-queried localization from raw radar without radar annotations or radar-text training pairs. During pretraining, LiDAR bridges camera pixels and radar cells, enabling cell-level aggregation of visual teacher features to supervise a dense radar representation. Geometric and radar-native objectives additionally preserve occupancy and Doppler information. At inference, a factorized query combines semantic similarity with predicted occupancy and motion probabilities, producing dense range-azimuth ",
       "url": "https://arxiv.org/abs/2612.09178",
-      "source": "arXiv"
-    },
-    {
-      "id": "2612.05393",
-      "title": "UC-SLAM: A Multimodal SLAM Framework Integrating 4-D Millimeter-Wave Radar and LiDAR for Adverse Weather and Complex Road Conditions",
-      "authors": [
-        "Weisheng Gong",
-        "Chen He",
-        "Z. Jane Wang"
-      ],
-      "published": "2026-12-03T10:08:18Z",
-      "updated": "2026-12-03T10:08:18Z",
-      "category": "cs.RO",
-      "research_category": "Radar-IMU 融合",
-      "categories": [
-        "cs.RO"
-      ],
-      "summary": "Compound adverse weather, low illumination, and road impacts jointly degrade geometric, visual, and inertial measurements. This paper presents UC-SLAM, an environment-adaptive multisensor SLAM system built around three coordinated radar--LiDAR reliability mechanisms. The unified snow-rejection policy (USP) gives range-consistent static radar support first-priority veto authority over Doppler-motion and free-space/isolation rejection, then applies frame-level guards to regulate the resulting point set. Residual-Only Radar Plane Refinement (RAPR) blends radar-supported and LiDAR plane normals for pose-residual evaluation while retaining LiDAR-derived plane parameters in the persistent map. Weather-Adaptive Radar Weighting (WARW) scales radar residuals by a self-quality factor derived from the static-return ratio, reducing radar influence to its numerical floor when static support is insuff",
-      "url": "https://arxiv.org/abs/2612.05393",
-      "source": "arXiv"
-    },
-    {
-      "id": "2612.01307",
-      "title": "Anchorless Robot SLAM with UWB Radar: Per-Reflection AoA and Metric Loop Closure",
-      "authors": [
-        "Thomas Vreys",
-        "Anton Lambrecht",
-        "Adelina Giurea",
-        "Jono Vanhie-Van Gerwen",
-        "Jeroen Hoebeke",
-        "Eli De Poorter"
-      ],
-      "published": "2026-12-01T09:00:43Z",
-      "updated": "2026-12-01T09:00:43Z",
-      "category": "cs.RO",
-      "research_category": "里程计与自身运动",
-      "categories": [
-        "cs.RO"
-      ],
-      "summary": "Robotic Simultaneous Localization and Mapping (SLAM) in visually degraded environments requires sensing that remains reliable when cameras and LiDAR may fail. Ultra Wideband (UWB) radar is a promising alternative, yet anchorless UWB radar SLAM struggles to estimate reflection bearings without custom antenna arrays or platform motion and lacks metric loop closure to bound accumulated odometry drift. We present an anchorless UWB radar SLAM system using five off-the-shelf Qorvo IEEE802.15.4z transceivers on a mobile robot. Each receiver measures both the range and the Angle of Arrival (AoA) of individual reflections, which the front-end fuses into probabilistic occupancy submaps. The back-end aligns local maps via correlative grid matching, accepts revisits based on the score margin over the best competing alignment, and optimizes the resulting metric constraints in a pose graph. On a 454 s",
-      "url": "https://arxiv.org/abs/2612.01307",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.40060",
@@ -152,7 +741,8 @@
       ],
       "summary": "In a pinching-antenna system (PASS), several radiating elements share a single waveguide feed. We study how this architecture limits device-free target localization in cell-free integrated sensing and communication (ISAC), where passive targets are localized from their echoes as in radar and their scattering coefficients are unknown. We derive an upper bound on the rank of the equivalent Fisher information matrix for the target positions. The bound depends on the transmit covariance rank, the number of receive ports, and the rank of the nuisance derivatives. The bound applies to any number and placement of pinching elements. Under a signature-rank condition, it identifies when communication-only transmission yields a singular position information matrix. For a single target with independent feed streams and nonzero link responses, the position information is determined by the energy-weig",
       "url": "https://arxiv.org/abs/2611.40060",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.36614",
@@ -175,27 +765,8 @@
       ],
       "summary": "Remote sensing of the Moon's surface from orbit is vital to further our understanding of its composition and support future exploration. Advanced remote sensors however require highly accurate positioning of the Moon-orbiting spacecraft that radar tracking from Earth is unable provide due to the distances involved. Vision-based navigation has emerged as a compelling approach to achieve lunar global localization. However, existing approaches rely on detecting and matching natural landmarks on the surface such as craters, which are impractical over landmark-poor regions and brittle due to the need to accurately detect and segment the observed landmarks. In this paper, we propose a direct lunar global localization method that employs all pixel information in the query image to determine the pose of the spacecraft. Central to our method is using a physically accurate lunar rendering engine a",
       "url": "https://arxiv.org/abs/2611.36614",
-      "source": "arXiv"
-    },
-    {
-      "id": "2611.34453",
-      "title": "DynaRC: Dynamics-Robust 4-D Radar Relocalization with Rate-Adaptive Sequence Matching",
-      "authors": [
-        "Chuan Cao",
-        "Xingyi Li",
-        "Tianchen Deng",
-        "Jingchuan Wang"
-      ],
-      "published": "2026-11-25T14:29:45Z",
-      "updated": "2026-11-25T14:29:45Z",
-      "category": "cs.RO",
-      "research_category": "里程计与自身运动",
-      "categories": [
-        "cs.RO"
-      ],
-      "summary": "Four-dimensional millimeter-wave radar measures radial velocity within a single scan and remains resilient under adverse weather and visibility. Yet sparse directional returns, moving objects and occlusion make place matching ambiguous. We propose DynaRC, a dynamics-robust framework encompassing single-frame retrieval and sequence relocalization. Doppler evidence separates static returns and masks motion-affected cells in a polar descriptor; median ring keys retrieve candidates. Its sequence variant, Seq_DynaRC, couples endpoint-anchored rate alignment and candidate-index voting with ordered verification to associate the latest scan under unequal map/query advancement, without odometry or cloud accumulation. Across four indoor and outdoor map--query pairs, Seq_DynaRC achieves the highest conditional localization success within 2m among tested methods. On a campus-road revisit under chang",
-      "url": "https://arxiv.org/abs/2611.34453",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.34122",
@@ -216,7 +787,8 @@
       ],
       "summary": "Integrated sensing and communication (ISAC) allows a wireless system to use the same waveform for communication and environment sensing. At mmWave frequency bands, ISAC enables diverse human sensing tasks, such as localization, gesture recognition, and pose estimation, with high precision. However, each task requires training a dedicated model, typically from scratch on a task-specific dataset, with no mechanism to flag unreliable predictions. This hurts the scalability, transferability, and reliability of mmWave ISAC models. In this work, we propose MUSE (Multi-task Uncertainty-aware Self-supervised Encoder), a unified framework for mmWave human sensing. MUSE leverages a self-supervised transformer model with per-dataset tokenization and is trained via masked autoencoding across five datasets. During fine-tuning, MUSE uses evidential classification heads that enable uncertainty quantifi",
       "url": "https://arxiv.org/abs/2611.34122",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.32546",
@@ -235,7 +807,8 @@
       ],
       "summary": "Forward Scatter Radar (FSR) enhances the detection of low-observable targets by exploiting the increased radar cross section that occurs when a target crosses the transmitter-receiver baseline. Conventional FSR typically uses single-input single-output (SISO) architectures with limited localization capability, while recent single-input multiple-output (SIMO) systems enable non-coherent angular estimation. This paper introduces a multiple-input multiple-output FSR (MIMO-FSR) framework for joint estimation of target direction of departure (DoD) and direction of arrival (DoA) from non-coherent, amplitude-only measurements. By exploiting antenna arrays at both the transmitter (TX) and receiver (RX), the proposed approach enables two-dimensional angular localization without phase synchronization among TX/RX array elements. We establish the underlying operating principle under ideal signal sep",
       "url": "https://arxiv.org/abs/2611.32546",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.30741",
@@ -254,7 +827,8 @@
       ],
       "summary": "Reference trajectories are widely used to evaluate odometry and simultaneous localization and mapping systems. However, local inconsistencies in benchmark reference poses can bias such evaluations. This paper presents a place-revisit consistency evaluation method for reference poses in mobile sensing datasets. When a platform revisits a previously observed place after a sufficient temporal gap, the relative pose implied by the reference trajectory should agree with relative poses estimated directly from onboard sensors. We instantiate this idea with lidar scan registration and stereo-image pose estimation, and apply it to the KITTI Odometry and SNAIL Radar. The KITTI analysis identifies several revisit regions where the public reference poses disagree with sensor-derived relative poses, with median translation discrepancies up to 6.60 m. Representative point-cloud overlays further locali",
       "url": "https://arxiv.org/abs/2611.30741",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.30279",
@@ -274,7 +848,8 @@
       ],
       "summary": "In non-line-of-sight (NLOS) millimeter-wave sensing, relay-surface scattering alters target echoes and can cause propagation-model mismatch, angle-estimation errors, and ghost targets. DEKL, a deep-learning framework, identifies the dominant scattering regime from radar echoes without measuring surface roughness. Multipath echo models describe specular reflection, structured multipath reflection, and diffuse scattering. These models and a no-target hypothesis define a model-selection problem with unknown parameters. The Kullback-Leibler information criterion yields an adaptive decision rule for selecting among these hypotheses. A lightweight network, KLNet, learns covariance-domain features and combines attention with confidence-gated iterative decoding to avoid repeated likelihood evaluation. Analytical simulations, independent electromagnetic simulations, and radar measurements show th",
       "url": "https://arxiv.org/abs/2611.30279",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.30078",
@@ -292,6 +867,7 @@
       "updated": "2026-11-23T05:37:46Z",
       "category": "cs.CV",
       "research_category": "里程计与自身运动",
+      "priority": "P9",
       "categories": [
         "cs.CV",
         "cs.RO"
@@ -323,7 +899,8 @@
       ],
       "summary": "We propose an electromagnetic wireless channel model for accurate target localization in radar-like sensing scenarios. The model employs a self-consistent method grounded in wave scattering theory and imposing boundary conditions, providing the (impedance) channel transfer matrix for a propagation channel with a single target modeled as a cylindrical scatterer. The model is: 1) physics-based, as it includes electromagnetic interactions between objects; 2) unified, as it is valid in both near- and far-field regions. Within the canonical two-dimensional and 2.5-dimensional configurations with line-source and dipole-source excitations, respectively, the model supports dielectric cylinders with frequency-dependent permittivity. Localization accuracy is assessed via the Cramer-Rao lower bound for a dielectric cylinder with variable position, radius, and dielectric constant. Provisions for fut",
       "url": "https://arxiv.org/abs/2611.23503",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.23477",
@@ -342,7 +919,8 @@
       ],
       "summary": "Absolute 3D human pose estimation (HPE) aims to recover both a person's body pose and their global position in 3D space. Privacy-preserving millimeter-wave (mmWave) radar provides distance and direction measurement capabilities, but its sparse point clouds make HPE under-constrained. Low-resolution thermal imaging can provide complementary observations of body direction and structure. However, our evaluation shows that a strong feature-level fusion baseline loses much of its localization and HPE advantage when generalizing to unseen subjects, with radial localization becoming less accurate than a radar-only baseline. Motivated by this finding, we introduce mmTherm, a lightweight framework that explicitly incorporates the complementary geometric properties of thermal imaging and mmWave radar. It combines body structure and joint directions estimated from thermal images with range informat",
       "url": "https://arxiv.org/abs/2611.23477",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.19381",
@@ -363,28 +941,8 @@
       ],
       "summary": "Modern autonomous driving and driver assistance systems rely predominantly on cameras, radars and LiDARs for environmental perception. However, these modalities face different environmental limitations, including poor illumination for cameras and adverse weather for LiDAR. Acoustic sensing, particularly using microphone arrays, could provide complementary perception capabilities for autonomous driving, but has remained largely underexplored. In this work, we design a horizontally arranged microphone array that functions as the \"ears\" of a vehicle, enabling localization of nearby moving vehicles in a bird's-eye view (BEV) representation that captures both their relative direction and distance. Using this array, we collect a real-world driving dataset, AcousticScenes, which contains 2,117 static and 2,863 dynamic samples with synchronized spatial acoustic signals, LiDAR point clouds and 3D",
       "url": "https://arxiv.org/abs/2611.19381",
-      "source": "arXiv"
-    },
-    {
-      "id": "2611.14250",
-      "title": "CFAR Detection on Non-Coherently Integrated Angular Maps for mmWave Radio SLAM",
-      "authors": [
-        "Paolo Tosi",
-        "Ossi Kaltiokallio",
-        "Marcus Henninger",
-        "Silvio Mandelli",
-        "Mikko Valkama"
-      ],
-      "published": "2026-11-10T16:00:02Z",
-      "updated": "2026-11-10T16:00:02Z",
-      "category": "eess.SP",
-      "research_category": "定位与建图",
-      "categories": [
-        "eess.SP"
-      ],
-      "summary": "Reliable multipath detection is essential for millimeter-wave simultaneous localization and mapping (SLAM), where propagation paths reflecting off the environment provide geometric constraints beyond the dominant line-of-sight component. This paper develops constant false alarm rate (CFAR)-based detectors for beam-swept bistatic integrated sensing and communications (ISAC). Starting from conventional CFAR on the I/Q datacube, we derive a modified detector for non-coherently integrated angular power maps, where the post-integration noise statistics differ from those assumed by standard cell-averaging CFAR. To improve practicality, we introduce a multi-cell cell-under-test formulation and a plus-shaped training window that reduces computational cost while accounting for sidelobe structure. The proposed methods are evaluated on experimental 60 GHz indoor measurements using a snapshot-SLAM e",
-      "url": "https://arxiv.org/abs/2611.14250",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.13828",
@@ -403,7 +961,8 @@
       ],
       "summary": "Indoor user localization is essential for applications such as asset tracking, robotic navigation, and smart-building automation where satellite-based positioning is unavailable. Bistatic MIMO radar exploits bistatic range measurements and geometric diversity from distributed antennas, but low-SNR conditions make the resulting estimation ill-conditioned. We formulate indoor localization as a Tikhonov-regularized nonlinear least-squares problem and solve it with a damped Gauss-Newton (DGN) algorithm, in which each iteration reduces to a closed-form 3x3 linear solve followed by an Armijo backtracking line search. Simulations show accuracy on par with, and runtime far faster than, an SDP-based benchmark.",
       "url": "https://arxiv.org/abs/2611.13828",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.11956",
@@ -423,7 +982,8 @@
       ],
       "summary": "Integrated sensing and communication (ISAC) frameworks enable autonomous systems to jointly perform radar sensing and wireless communication using common spectral and hardware resources. Prior art on ISAC-enabled UAV for SAR focused on monostatic configurations for two-dimensional target imaging. In this work, we propose a bistatic UAV tomographic SAR framework in which the IEEE~802.11ad waveform, RF hardware, and spectral resources are jointly utilized for communication and radar sensing for three-dimensional (3D) localization of complex targets. Specifically, we demonstrate how communication packets transmitted from a master ISAC transceiver UAV to a passive receiver UAV are exploited for timing and frequency synchronization, motion compensation, and 3D localization of targets, without requiring auxiliary infrastructure on the passive receiver for these tasks. We evaluate the proposed ",
       "url": "https://arxiv.org/abs/2611.11956",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.11296",
@@ -444,7 +1004,8 @@
       ],
       "summary": "Mobile robots operating in homes need reliable 3D perception of nearby furniture and surrounding structures, yet recovering this information on both sides of the robot's path with a single forward-mounted millimeter-wave radar remains challenging because of near-field wavefront curvature, viewpoint-dependent target visibility, and limited elevation diversity. This paper presents a motion-assisted framework for reconstructing structures on both sides of a robot's trajectory. Our near-field model relates scene reflectivity to stepped-frequency multiple-input multiple-output (MIMO) observations across frequencies and robot positions using spherical paths from transmitter (Tx) to scatterer to receiver (Rx). Bilateral Tx combining provides wideband directional weighting, while sliding-aperture back-projection coherently focuses the measurements using near-field propagation distances. Top-K po",
       "url": "https://arxiv.org/abs/2611.11296",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.08863",
@@ -466,7 +1027,8 @@
       ],
       "summary": "Assistive robots and search-and-rescue platforms require reliable human state sensing in smoke, darkness, and privacy-sensitive environments, where cameras and LiDAR may be unreliable Millimeter-wave radar offers an alternative that works without ambient light, penetrates smoke, and does not capture visual appearance. However, the compact arrays that fit robot size, power, and cost budgets have limited apertures, producing joint-localization errors on the order of decimeters at a few meters, large enough to compromise the safety margins and tracking accuracy a robot depends on. Existing pipelines reduce pose error through frame fusion, multiple viewpoints, return selection, or stronger estimators, but examine one technique at a time, without relating its effect to a shared measurement limit or separating gains from added information from gains from estimator completion. We address this g",
       "url": "https://arxiv.org/abs/2611.08863",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.07306",
@@ -486,26 +1048,8 @@
       ],
       "summary": "Millimeter-wave (mmWave) communications are essential for supporting massive multimodal sensory data exchange in Embodied Artificial Intelligence (EAI) systems. However, fast and reliable beam selection for mmWave communication remains a critical bottleneck due to the prohibitive overhead associated with conventional beam training. Although location-aided beam prediction offers a promising alternative, its performance is often limited by localization errors and the need for extensive training data. To address these challenges, we propose a novel framework termed In-Context Learning driven Cross-Validation Conformal Prediction (ICL+CVCP) for beam prediction. The proposed framework utilizes the training-free adaptation capability of ICL, enabling effective operation with only a small number of demonstration samples and eliminating the need for large-scale data collection and model fine-tun",
       "url": "https://arxiv.org/abs/2611.07306",
-      "source": "arXiv"
-    },
-    {
-      "id": "2611.04300",
-      "title": "CLOCs-R: Radar-Assisted Camera-LiDAR Fusion for Long-Range Object Detection",
-      "authors": [
-        "Richard Beuck",
-        "John Nguyen",
-        "Sudip Dhakal"
-      ],
-      "published": "2026-11-03T04:30:22Z",
-      "updated": "2026-11-03T04:30:22Z",
-      "category": "cs.CV",
-      "research_category": "里程计与自身运动",
-      "categories": [
-        "cs.CV"
-      ],
-      "summary": "Long-range 3D object detection remains difficult for autonomous vehicles because LiDAR returns become sparse and camera evidence weakens with distance, while automotive radar keeps returning measurements far beyond both. We present CLOCs-R, an extension of the CLOCs candidate-level fusion framework that adds radar evidence to camera-LiDAR rescoring. Radar returns are accumulated over several sweeps, compensated for ego-motion, and associated with each pre-NMS 3D candidate through a range-dependent gate. Compact features summarizing support, Doppler speed and spread, range residual, and offset are then appended to every camera-LiDAR pair before a lightweight fusion network rescores the candidates. We first verify that our fusion implementation reproduces CLOCs on KITTI. We then evaluate on the daytime clear-weather subset of the aiMotive dataset, reporting distance-binned metrics out to 2",
-      "url": "https://arxiv.org/abs/2611.04300",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.03947",
@@ -527,7 +1071,8 @@
       ],
       "summary": "In wireless systems, foundation models have been proposed as alternative artificial intelligence models to replace task-specific models with a shared pretrained model that can be reused across many downstream applications (source separation, interference detection, localization, etc.). These wireless foundation models promise to reuse learned representations across diverse tasks, but choosing a foundation model also means choosing its input representation. For example, a model pretrained on spectrograms expects spectrograms, while one pretrained on in-phase/quadrature (IQ) samples expects IQ, limiting which pretrained model can be used for a given downstream problem. To remedy this, we present RFShape, a 7.4 M-parameter foundation model that breaks this coupling by adapting how a signal is presented to a shared pretrained encoder. RFShape is pretrained solely on synthetic IQ waveforms, w",
       "url": "https://arxiv.org/abs/2611.03947",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.03771",
@@ -547,27 +1092,8 @@
       ],
       "summary": "Millimeter-wave (mmWave) links can lose tens of decibels within milliseconds when a person or vehicle crosses the line of sight, and reactive handover recovers only after the outage has begun. Integrated sensing and communication (ISAC) promises to let the network see blockers coming and move users to another cell in advance. This paper asks how much such foresight is worth relative to the best reactive handover, and what sensing accuracy is needed to harvest it. We formulate cost-aware cell selection with knowledge of the future signal-to- noise ratio as a sequential decision problem, define the value of foresight through a policy-independent bound, and develop an ISAC-assisted handover framework in which a radio unit senses blockers with its own communication waveform and a simulated Open RAN xApp plans handovers. Ray-traced experiments in a 28 GHz street canyon, reported on held-out s",
       "url": "https://arxiv.org/abs/2611.03771",
-      "source": "arXiv"
-    },
-    {
-      "id": "2611.01491",
-      "title": "Spectral-Convolutional Factorized Transformer for Joint Multipath Parameter Estimation: Applications to mmWave Positioning and Radio SLAM",
-      "authors": [
-        "Yaya Etiabi",
-        "Wessam Ajib",
-        "Halima Elbiaze"
-      ],
-      "published": "2026-11-01T03:23:27Z",
-      "updated": "2026-11-10T05:28:19Z",
-      "category": "eess.SP",
-      "research_category": "定位与建图",
-      "categories": [
-        "eess.SP",
-        "cs.AI"
-      ],
-      "summary": "Future 6G wireless networks are expected to evolve toward AI-native systems that support intelligent, environment-aware services, including positioning and mapping. Current research has already integrated AI into several aspects of communication, particularly wireless channel estimation. However, most learning-based channel estimators focus on communication-oriented objectives rather than explicitly estimating multipath parameters such as delay, angle of arrival (AoA), and angle of departure (AoD). These parameters provide essential geometric information for downstream tasks including positioning and radio simultaneous localization and mapping (SLAM). In this work, we propose a Spectral-Convolutional Factorized Transformer (SCFT) for joint multipath component (MPC) estimation from noisy complex channel estimates and physical beam-pair descriptors. SCFT combines local spectral convolution",
-      "url": "https://arxiv.org/abs/2611.01491",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.01107",
@@ -587,7 +1113,8 @@
       ],
       "summary": "Millimeter-wave (mmWave) communication relies on directional beam sweeping for initial access, which incurs substantial latency and signaling overhead as antenna arrays grow large and deployments become denser. Machine-learning-based beam prediction can reduce this overhead, but its effectiveness depends on training data that accurately reflects the deployment environment, a requirement that is difficult to meet in practice. This paper presents a latency-aware beam management architecture that integrates digital-twin-assisted prediction, regionbased localization, weighted ensemble learning, and explainability-driven beam pruning into a unified framework. A digital twin (DT) generates site-specific ray-traced channel knowledge offline, enabling environment-aware beam prediction without exhaustive real-world measurements and supporting both initial access and beam tracking. The proposed en",
       "url": "https://arxiv.org/abs/2611.01107",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2610.40586",
@@ -609,7 +1136,8 @@
       ],
       "summary": "Integrated sensing and communications (ISAC) systems using 5G and beyond signals of opportunity enable joint wireless sensing and communication using shared infrastructure and spectrum resources. While multistatic ISAC can increase sensing coverage with spatially distributed receivers, dense and dynamic clutter can significantly degrade bistatic range and Doppler estimation, leading to errors in target localization and velocity estimation. This paper presents a multistatic ISAC framework with clutter suppression for high-fidelity estimation of target position and velocity. Distributed clutter is modeled with randomly located scatterers with varying Doppler spreads and radar cross sections to capture dense and dynamic clutter effects. A broad range of conventional signal processing baselines are evaluated for clutter suppression, showing limited robustness under strong clutter conditions.",
       "url": "https://arxiv.org/abs/2610.40586",
-      "source": "arXiv"
+      "source": "arXiv",
+      "priority": "P9"
     },
     {
       "id": "2611.34977",
@@ -629,8 +1157,32 @@
       ],
       "summary": "The full data-assimilation forecast cycle is computationally expensive. Consequently, observations used to initialize forecasts are often several hours old by the time they are assimilated. To best assess the current state of the atmosphere, forecasters may identify which members of the latest ensemble forecast most accurately track real-time observations and prefer those members accordingly. In this study, we formalize this ensemble weighting procedure using the Ensemble Transform Kalman Filter (ETKF) with flow dependent ensemble covariance localization to create a \"preemptive\" forecast - an updated forecast generated without rerunning the expensive numerical weather prediction (NWP) model. We present this novel methodology and evaluate it in a challenging and operationally significant application: precipitation nowcasting with weather radar fields. Validation is conducted using data fr",
       "url": "https://arxiv.org/abs/2611.34977",
+      "source": "arXiv",
+      "priority": "P9"
+    },
+    {
+      "id": "2603.02832",
+      "title": "Exploiting Double-Bounce Paths in Snapshot Radio SLAM: Bounds, Algorithms and Experiments",
+      "authors": [
+        "Xi Zhang",
+        "Yu Ge",
+        "Ossi Kaltiokallio",
+        "Musa Furkan Keskin",
+        "Henk Wymeersch",
+        "Mikko Valkama"
+      ],
+      "published": "2026-03-03T10:29:15Z",
+      "updated": "2026-03-03T10:29:15Z",
+      "category": "eess.SP",
+      "research_category": "定位与建图",
+      "priority": "P9",
+      "categories": [
+        "eess.SP"
+      ],
+      "summary": "Radio-based simultaneous localization and mapping (SLAM) has the potential to provide precise user equipment (UE) localization and environmental sensing capabilities by exploiting radio signals. Most existing approaches leverage line-of-sight (LoS) and single-bounce non-line-of-sight (NLoS) paths solely, while higher-order NLoS paths are treated as disturbance. In this paper, we investigate the benefits of leveraging double-bounce NLoS paths for solving the bistatic snapshot radio SLAM problem. We derive the Cramer-Rao bound (CRB) for joint estimation of the UE state and landmark positions when double-bounce NLoS paths are present. In addition, we propose an algorithm to identify double-bounce NLoS paths and leverage them into joint UE and landmarks estimation. The derived bounds are validated through simulated data, and the proposed algorithms are evaluated using experimental millimeter",
+      "url": "https://arxiv.org/abs/2603.02832",
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-12T14:48:19+00:00"
+  "last_attempt_at": "2026-12-12T14:49:50+00:00"
 }
