@@ -34,3 +34,55 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{
 @media(max-width:1000px){.ai-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.ai-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-chart-grid{grid-template-columns:1fr}.ai-controls{grid-template-columns:1fr}}
 @media(max-width:460px){.ai-flow{grid-template-columns:1fr}.ai-step{padding:11px}.ai-chart-grid>div{padding:7px}}
+
+
+/* Watermelon Book course */
+.ai-course-intro{margin-bottom:14px}
+.ai-course-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 20px}
+.ai-course-meta>div{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.ai-course-meta b{font-size:18px;color:var(--blue)}
+.ai-course-meta span{font-size:11px;color:var(--muted)}
+.ai-course-progress{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.ai-course-progress-track{height:9px;flex:1;overflow:hidden;border-radius:99px;background:#e9edf4}
+.ai-course-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:var(--blue);transition:width .2s ease}
+#aiCourseProgressCount{font-size:12px;color:var(--muted);white-space:nowrap}
+.ai-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.ai-course-chapter{min-width:0}
+.ai-course-chapter.hidden{display:none}
+.ai-course-chapter-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ai-chapter-number{font-size:11px;font-weight:750;color:var(--blue);background:#eef3ff;border-radius:6px;padding:4px 7px}
+.ai-course-chapter-head .hint{margin-left:auto}
+.ai-course-chapter h3{margin:5px 0 8px}
+.ai-course-goal{font-size:12px;color:var(--muted);line-height:1.65}
+.ai-course-details{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+.ai-course-details>summary{color:var(--blue);font-size:12px;line-height:1.5}
+.ai-course-block{margin:12px 0}
+.ai-course-block h4,.ai-course-exercise h4{font-size:12px;margin:0 0 7px;color:var(--ink)}
+.ai-course-block ul{margin:0;padding-left:19px}
+.ai-course-block li{font-size:12px;line-height:1.7;color:var(--muted);margin:4px 0}
+.ai-formula{padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#f8faff}
+.ai-formula b{display:block;font-size:12px;margin-bottom:5px}
+.ai-formula code{display:block;white-space:normal;overflow-wrap:anywhere;padding:8px;border-radius:6px;background:#edf2fa;color:#1d355d;font-size:12px}
+.ai-formula p{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.65}
+.ai-course-exercise{padding:11px 12px;margin:12px 0;border-left:3px solid #d69a36;background:#fffaf0;border-radius:6px}
+.ai-course-exercise p,.ai-course-mastery p,.ai-course-pitfall{font-size:12px;line-height:1.7;margin:0;color:var(--muted)}
+.ai-course-mastery{padding:10px 12px;border-radius:7px;background:#f0f7f4;margin:10px 0}
+.ai-course-mastery b{display:block;font-size:12px;margin-bottom:5px;color:#21634b}
+.ai-course-pitfall{padding-top:4px}
+.ai-course-complete{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink)}
+.ai-course-complete input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.ai-course-weeks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ai-week h3{margin:8px 0 5px}
+.ai-week p,.ai-week li,.ai-bridge-card p,.ai-resource-card p{font-size:12px;line-height:1.65;color:var(--muted)}
+.ai-week .ai-course-block{margin:8px 0}
+.ai-week .ai-course-block ul{padding-left:18px}
+.ai-week-deliverable{padding-top:8px;border-top:1px solid var(--line)}
+.ai-week-deliverable b{color:var(--ink)}
+.ai-bridge-card,.ai-resource-card{align-self:start}
+.ai-bridge-card .tag,.ai-resource-card .tag{display:inline-block;margin-bottom:6px}
+.ai-course-search{margin-bottom:12px}
+.ai-course-search input{flex:1;min-width:180px}
+.ai-course-search select{min-width:180px}
+@media(max-width:1000px){.ai-course-weeks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.ai-course-grid{grid-template-columns:1fr}.ai-course-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ai-course-weeks{grid-template-columns:1fr}.ai-course-meta>div{padding:10px}.ai-course-search{align-items:stretch}.ai-course-search input,.ai-course-search select{width:100%;min-width:0}}
