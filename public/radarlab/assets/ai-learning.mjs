@@ -101,6 +101,101 @@ function renderPapers(data){
     card.append(links);root.append(card);
   }
 }
+function appendList(parent,title,items){
+  const wrap=el('div',undefined,'ai-course-block');
+  wrap.append(el('h4',title));
+  const ul=el('ul');for(const item of items||[])ul.append(el('li',item));
+  wrap.append(ul);parent.append(wrap);
+}
+function renderCourse(data){
+  const prereq=document.getElementById('aiPrerequisites'),grid=document.getElementById('aiCourseGrid'),weeks=document.getElementById('aiCourseWeeks'),bridge=document.getElementById('aiDeepLearningBridge'),resources=document.getElementById('aiCourseResources');
+  if(!grid)return;
+  prereq?.replaceChildren();grid.replaceChildren();weeks?.replaceChildren();bridge?.replaceChildren();resources?.replaceChildren();
+  for(const p of data.prerequisites||[]){
+    const card=el('article',undefined,'card ai-prereq');card.append(el('h3',p.title),el('p',p.detail));prereq?.append(card);
+  }
+  for(const chapter of data.chapters||[]){
+    const card=el('article',undefined,'card ai-course-chapter');
+    card.dataset.number=String(chapter.n);
+    card.dataset.priority=chapter.priority||'';
+    card.dataset.key=[chapter.title,chapter.goal,chapter.concepts.join(' '),chapter.formulas.map(x=>x.name+' '+x.eq+' '+x.explain).join(' '),chapter.radar.join(' '),chapter.exercise].join(' ').toLowerCase();
+    const head=el('div',undefined,'ai-course-chapter-head');
+    head.append(el('span','第 '+chapter.n+' 章','ai-chapter-number'));
+    head.append(el('span',chapter.priority||'','tag'));
+    head.append(el('span',chapter.time||'','hint'));
+    card.append(head,el('h3',chapter.title),el('p',chapter.goal,'ai-course-goal'));
+    const detail=el('details',undefined,'ai-course-details');
+    detail.append(el('summary','展开本章讲义：知识点、公式、雷达应用和练习'));
+    appendList(detail,'本章要学会什么',chapter.concepts);
+    const formulaWrap=el('div',undefined,'ai-course-block');formulaWrap.append(el('h4','关键公式与理解'));
+    for(const f of chapter.formulas||[]){
+      const item=el('div',undefined,'ai-formula');
+      item.append(el('b',f.name),el('code',f.eq),el('p',f.explain));
+      formulaWrap.append(item);
+    }
+    detail.append(formulaWrap);
+    appendList(detail,'联系毫米波雷达：可以怎样用',chapter.radar);
+    const exercise=el('div',undefined,'ai-course-exercise');exercise.append(el('h4','课后自测'),el('p',chapter.exercise));detail.append(exercise);
+    const mastery=el('div',undefined,'ai-course-mastery');mastery.append(el('b','本章掌握标准'),el('p',chapter.mastery));detail.append(mastery);
+    const pitfall=el('p','容易踩的坑：'+chapter.pitfall,'ai-course-pitfall');detail.append(pitfall);
+    card.append(detail);
+    const complete=el('label',undefined,'ai-course-complete');
+    const checkbox=el('input');checkbox.type='checkbox';checkbox.dataset.aiChapter=String(chapter.n);
+    complete.append(checkbox,el('span','我已经掌握本章内容'));card.append(complete);
+    grid.append(card);
+  }
+  for(const w of data.weeks||[]){
+    const card=el('article',undefined,'card ai-week');
+    card.append(el('span',w.week,'tag green'),el('h3',w.title),el('p','学习章节：'+w.chapters));
+    appendList(card,'本周任务',w.tasks);
+    const out=el('p',undefined,'ai-week-deliverable');out.append(el('b','本周产出：'),document.createTextNode(w.deliverable));card.append(out);weeks?.append(card);
+  }
+  for(const b of data.bridge||[]){
+    const card=el('article',undefined,'card ai-bridge-card');
+    card.append(el('span',b.name,'tag'),el('p',b.what),el('p','雷达应用：'+b.radar),el('p','学习时机：'+b.after));bridge?.append(card);
+  }
+  for(const r of data.resources||[]){
+    const card=el('article',undefined,'card ai-resource-card');
+    card.append(el('span',r.kind,'tag'),el('h3',r.title),el('p',r.detail));
+    const links=el('div',undefined,'links');const a=el('a','打开学习资源 ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);card.append(links);resources?.append(card);
+  }
+  const note=document.getElementById('aiCourseNote');
+  if(note)note.textContent=data.meta?.note||'课程讲义为原创学习辅助材料。';
+}
+function setupCourseProgress(){
+  const key='radarlab-ai-course-chapters-v1',boxes=[...document.querySelectorAll('[data-ai-chapter]')];
+  let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}');}catch{}
+  const refresh=()=>{
+    let done=0;
+    boxes.forEach(box=>{box.checked=!!saved[box.dataset.aiChapter];if(box.checked)done++;});
+    const total=boxes.length,pct=total?done/total*100:0;
+    const label=document.getElementById('aiCourseProgress');
+    const count=document.getElementById('aiCourseProgressCount');
+    const bar=document.getElementById('aiCourseProgressBar');
+    if(label)label.textContent='已掌握 '+done+' / '+total+' 章';
+    if(count)count.textContent=done+' / '+total+' 章';
+    if(bar)bar.style.width=pct+'%';
+  };
+  boxes.forEach(box=>box.addEventListener('change',()=>{
+    saved[box.dataset.aiChapter]=box.checked;
+    try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
+    refresh();
+  }));
+  refresh();
+  const search=document.getElementById('aiCourseSearch'),filter=document.getElementById('aiCourseFilter');
+  const apply=()=>{
+    const q=(search?.value||'').trim().toLowerCase(),mode=filter?.value||'all';let count=0;
+    document.querySelectorAll('.ai-course-chapter').forEach(card=>{
+      const n=Number(card.dataset.number),priority=card.dataset.priority;
+      const matches=(!q||card.dataset.key.includes(q))&&(mode==='all'||(mode==='core'&&n<=10)||(mode==='advanced'&&n>=11)||(mode==='priority'&&['基础必学','核心重点','重要'].includes(priority)));
+      card.classList.toggle('hidden',!matches);if(matches)count++;
+    });
+    const stat=document.getElementById('aiCourseProgress');
+    if(stat&&q)stat.textContent='搜索结果 '+count+' 章 · 已掌握 '+boxes.filter(x=>x.checked).length+' 章';
+    else refresh();
+  };
+  search?.addEventListener('input',apply);filter?.addEventListener('change',apply);
+}
 export function setupAIDemo(){
   const noise=document.getElementById('aiNoise'),samples=document.getElementById('aiSamples'),epochs=document.getElementById('aiEpochs'),run=document.getElementById('aiTrain');
   if(!noise||!samples||!epochs||!run)return;
@@ -127,5 +222,6 @@ export function setupAILearning(){
   const apply=()=>{const q=(search?.value||'').trim().toLowerCase(),priority=filter?.value||'';let count=0;document.querySelectorAll('.ai-paper').forEach(card=>{const show=(!q||card.dataset.key.includes(q))&&(!priority||card.dataset.priority===priority);card.classList.toggle('hidden',!show);if(show)count++;});const label=document.getElementById('aiPaperCount');if(label)label.textContent='当前显示 '+count+' 篇';};
   search?.addEventListener('input',apply);filter?.addEventListener('change',apply);
   fetch('./data/ai-reading.json').then(r=>{if(!r.ok)throw Error('AI reading list unavailable');return r.json();}).then(data=>{renderPapers(data);apply();}).catch(()=>{const root=document.getElementById('aiPaperGrid');if(root)root.textContent='AI 论文列表暂时无法加载，请刷新页面或查看仓库中的 data/ai-reading.json。';});
+  fetch('./data/ai-course.json').then(r=>{if(!r.ok)throw Error('AI course unavailable');return r.json();}).then(data=>{renderCourse(data);setupCourseProgress();}).catch(()=>{const root=document.getElementById('aiCourseGrid');if(root)root.textContent='西瓜书课程讲义暂时无法加载，请刷新页面或查看 data/ai-course.json。';});
   setupAIDemo();
 }
