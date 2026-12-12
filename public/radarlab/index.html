@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c32">
-<meta name="description" content="RadarLab：毫米波雷达 SLAM、机器学习与深度学习科研学习平台，涵盖西瓜书学习路线、AI+Radar论文、交互式神经网络和雷达实验。">
-<title>RadarLab · 毫米波雷达 SLAM + AI 学习中心</title>
+<meta name="description" content="SJTU-RadarLab：毫米波雷达 SLAM、机器学习与深度学习科研学习平台，涵盖西瓜书学习路线、AI+Radar论文、交互式神经网络和雷达实验。">
+<title>SJTU-RadarLab · 毫米波雷达 SLAM + AI 学习中心</title>
 <link rel="stylesheet" href="./assets/radarlab.css">
 <link rel="stylesheet" href="./assets/workspace.css">
 </head>
@@ -13,12 +13,14 @@
 <a href="#main" class="skip-link">跳至主要内容</a>
 <div class="shell">
 <aside>
-  <div class="brand"><div class="mark">R</div>RadarLab</div>
+  <div class="brand"><div class="mark">R</div><span>SJTU-RadarLab</span></div>
   <div class="sub">MILLIMETER-WAVE RADAR · SLAM RESEARCH HUB</div>
   <nav class="nav" aria-label="主导航">
     <div class="navlabel">WORKSPACE</div>
     <button class="active" data-tab="overview"><span>⌂</span>总览</button>
     <button data-tab="roadmap"><span>◫</span>学习路线</button>
+    <button data-tab="radarcourse"><span>▣</span>雷达专业课程</button>
+    <button data-tab="review"><span>✓</span>刷题与错题本</button>
     <button data-tab="ai"><span>✦</span>AI + 雷达</button>
     <button data-tab="papers"><span>▤</span>论文库</button>
     <button data-tab="datasets"><span>▦</span>数据集</button>
@@ -27,14 +29,14 @@
     <button data-tab="teaching"><span>∿</span>交互教学</button>
     <button data-tab="glossary"><span>Ａ</span>术语速查</button>
   </nav>
-  <div class="asidefoot">PERSONAL RESEARCH HUB<br>聚焦室内毫米波雷达定位与建图</div>
+  <div class="asidefoot">PERSONAL RESEARCH HUB<br>个人科研学习平台 · 非学校官方实验室</div>
 </aside>
 <main id="main">
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top">
     <div>
       <div class="eyebrow">RADAR RESEARCH WORKSPACE</div>
-      <h1>毫米波雷达 SLAM 学习中心</h1>
+      <h1>SJTU-RadarLab</h1>
       <div class="lead">从 FMCW 雷达信号处理出发，逐步理解雷达里程计、室内定位建图、多普勒约束与多传感器融合。内容围绕前视 MIMO 毫米波雷达的实际研究需求组织。</div>
     </div>
     <div class="actions">
@@ -50,6 +52,11 @@
   </div>
 
   <section id="overview" class="section active">
+    <div class="sectionhead"><h2>个人学习工作台</h2><span class="hint">进度来自当前浏览器，不含示例数据</span></div>
+    <div class="stats hub-stats"><div class="stat"><b id="hubRadarProgress">—</b><small>雷达课程</small></div><div class="stat"><b id="hubAIProgress">—</b><small>西瓜书</small></div><div class="stat"><b id="hubTermProgress">—</b><small>已掌握术语</small></div><div class="stat"><b id="hubReviewCount">—</b><small>待复习题目</small></div></div>
+    <div class="card"><h3>继续学习</h3><p id="hubNext">正在读取课程…</p><button class="btn primary" id="hubContinue">继续雷达课程</button><a class="btn" href="#ai">机器学习</a> <a class="btn" href="#review">知识自测</a><p id="hubStatus" role="status"></p></div>
+    <div class="sectionhead"><h2>全站知识搜索</h2></div>
+    <div class="searchrow"><input id="hubSearch" type="search" placeholder="例如 CFAR、AoA、神经网络、ICP" aria-label="全站知识搜索"></div><div id="hubResults" class="links" aria-live="polite"></div>
     <div class="sectionhead"><h2>研究地图</h2><span class="hint">从可复现的基础问题开始</span></div>
     <div class="grid">
       <article class="card"><span class="tag green">基础层</span><h3>雷达数据与信号处理</h3><p>ADC、Range FFT、Doppler FFT、AoA、CFAR、点云、距离-角度热力图。先弄清楚每一类输出究竟保留了哪些环境信息。</p></article>
@@ -92,6 +99,15 @@
     </div>
   </section>
 
+  <section id="radarcourse" class="section">
+    <div class="sectionhead"><h2>雷达原理与信号处理 · 14章</h2><span class="hint">从物理信号到SLAM与AI</span></div><div class="callout"><b>学习方法</b><p>先理解物理模型和公式，再做计算题、仿真实验和真实采集。每章为原创入门讲义，不代替完整教材和TI技术文档。</p><div class="links"><a href="#teaching">交互实验室</a><a href="#glossary">术语库</a><a href="#review">知识自测</a><a href="https://www.ti.com/en-us/design-development/educational-resources/video/series/mmwave-training-series" target="_blank" rel="noopener noreferrer">TI 官方课程</a></div></div>
+    <div id="radarCourseGrid" class="ai-course-grid"><p>正在加载课程…</p></div>
+  </section>
+  <section id="review" class="section">
+    <div class="sectionhead"><h2>知识自测与错题本</h2><span class="hint">雷达14题 + 机器学习16题</span></div>
+    <div class="callout"><b>博士专业基础训练</b><p>先独立口述或写下答案，再打开参考答案，自行标记掌握或待复习。系统不会自动判断开放题，也不会上传答案。</p></div>
+    <label><input id="hubReviewOnly" type="checkbox"> 仅查看待复习题目</label><article id="hubQuiz" class="card"><p>正在加载题库…</p></article>
+  </section>
   <section id="ai" class="section">
     <div class="sectionhead"><h2>AI + 毫米波雷达：从机器学习到科研应用</h2><span class="hint">按“基础 → 网络 → 雷达任务 → 实验验证”循序学习</span></div>
     <div class="callout"><b>先建立一个正确的研究观念</b><p>AI 不应为了“提高准确率”而盲目替代 FFT、CFAR、AoA、Doppler 和几何优化。更常见、更容易验证的路线是：保留可靠的物理信号处理，把神经网络放在特征提取、噪声/动态点识别、置信度估计、时序融合或回环识别等薄弱环节，再用传统几何约束和状态估计保证结果合理。</p></div>
@@ -253,6 +269,9 @@
   </section>
 
   <section id="teaching" class="section">
+    <div class="sectionhead"><h2>AoA 与 CFAR 交互实验</h2><span class="hint">理想模型与合成数据</span></div>
+    <div class="grid"><article class="card"><h3>AoA：相位差与到达角</h3><p>理想远场均匀线阵，相邻通道相位差 Δφ=2π(d/λ)sinθ。通过主值观察相位折叠。此实验不是完整MIMO测角算法。</p><label>目标角度（°）<input id="hubAngle" type="range" min="-90" max="90" step="1" value="30"></label><label>阵元间距（波长倍数）<input id="hubSpacing" type="range" min="0.1" max="1.5" step="0.05" value="0.5"></label><p id="hubAoaOut" class="lesson-output"></p></article>
+    <article class="card"><h3>CA-CFAR：自适应检测</h3><p>每侧8个参考单元、2个保护单元；红线为阈值，橙柱为CUT，蓝柱为其他单元。Pfa公式假设独立指数功率噪声；这里使用确定性合成背景，不用于估计实际虚警率。</p><label>log10(Pfa)<input id="hubPfa" type="range" min="-6" max="-1" step="0.5" value="-3"></label><label>目标功率<input id="hubAmp" type="range" min="0" max="25" step="0.5" value="12"></label><p id="hubCfarOut" class="lesson-output"></p><div id="hubCfarChart" class="lesson-output"></div></article></div>
     <article class="card"><h2>Doppler Ego-Motion：二维自身速度</h2><p>静态点满足 vr = −vx cosθ − vy sinθ（远离为正）。模拟 24 个反射点，用普通最小二乘估计自身速度。动态点以红色显示，会偏置估计；本例不使用鲁棒剔除。窄方位分布会使横向速度不可观测。</p>
     <label>真实 vx (m/s)<input id="egoVx" type="number" min="-20" max="20" step="0.1" value="2"></label><label>真实 vy (m/s)<input id="egoVy" type="number" min="-20" max="20" step="0.1" value="1"></label><label>噪声标准差 (m/s)<input id="egoNoise" type="number" min="0" max="2" step="0.05" value="0.1"></label><label>动态目标数<input id="egoDynamic" type="number" min="0" max="12" value="0"></label><label>反射点方位分布<select id="egoGeometry"><option value="wide">−75° 至 75°</option><option value="narrow">−1° 至 1°（近退化）</option><option value="line">全部 0°（退化）</option></select></label><button id="egoRun" class="btn primary" type="button">重新估计</button><p id="egoResult" aria-live="polite"></p><div id="egoPlot" class="lesson-output"></div><div class="tablewrap"><table><thead><tr><th>方位角</th><th>径向速度 m/s</th><th>拟合残差</th><th>类型</th></tr></thead><tbody id="egoPoints"></tbody></table></div></article>
     <div class="sectionhead"><h2>信号处理与 SLAM 交互实验</h2></div>
@@ -401,9 +420,10 @@
     </script>
   </section>
 
-  <footer class="foot">RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
+  <footer class="foot">SJTU-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
 <script type="module" src="./assets/main.mjs"></script>
+<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs";setupLearningHub();</script>
 </body>
 </html>
