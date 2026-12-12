@@ -157,7 +157,7 @@ function renderCourse(data){
   for(const r of data.resources||[]){
     const card=el('article',undefined,'card ai-resource-card');
     card.append(el('span',r.kind,'tag'),el('h3',r.title),el('p',r.detail));
-    const links=el('div',undefined,'links');const a=el('a','打开学习资源 ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);card.append(links);resources?.append(card);
+    const links=el('div',undefined,'links');const a=el('a',(r.linkLabel||'打开学习资源')+' ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);card.append(links);resources?.append(card);
   }
   const note=document.getElementById('aiCourseNote');
   if(note)note.textContent=data.meta?.note||'课程讲义为原创学习辅助材料。';
