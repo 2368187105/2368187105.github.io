@@ -10,14 +10,16 @@ export function setupPapers(store,refresh,announce) {
     const read=el('button','标记已读','readbtn');read.type='button';head.append(read);root.append(head,el('h3',p.title));
     root.append(el('p',`${p.year} · ${p.sensor||'硬件待核对'}`),el('p',p.use||'个人研究条目'));const expanded=el('details');expanded.append(el('summary','输入输出、限制与复现实验'));if(p.venue)expanded.append(el('p',p.venue));
     for(const [label,key]of [['输入输出','io'],['限制','caution'],['最小实验','experiment'],['资源状态','availability']])if(p[key]){const details=el('p');details.append(el('b',label+'：'),document.createTextNode(p[key]));expanded.append(details);}
-    root.append(expanded);const links=el('div',undefined,'links');if(safeURL(p.paper))links.append(link('论文原文 ↗',p.paper));if(safeURL(p.code))links.append(link('代码／项目 ↗',p.code));for(const url of p.links||[])if(url!==p.paper&&url!==p.code&&safeURL(url))links.append(link('补充原始资源 ↗',url));root.append(links);
+    root.append(expanded);
+    if(safeURL(p.paper)){const draft=el('details');draft.append(el('summary','引用草稿（缺失字段请核对原文）'));const bib=el('textarea');bib.readOnly=true;bib.rows=5;const clean=v=>String(v||'').replace(/[{}\\]/g,'');const key=String(p.id||'paper').replace(/[^a-zA-Z0-9_-]/g,'');const url=safeURL(p.paper);const doi=url.startsWith('https://doi.org/')?url.slice(16):'';const year=String(p.year||'').match(/^\d{4}$/)?.[0];bib.value='@misc{'+key+',\n  title = {'+clean(p.title)+'},\n  url = {'+clean(url)+'}'+(year?',\n  year = {'+year+'}':'')+(doi?',\n  doi = {'+clean(doi)+'}':'')+'\n}';draft.append(bib,el('p','仅使用本站现有元数据；作者、正式期刊卷页等缺失时不猜测，引用前须从出版社导出并核对。','hint'));const copy=el('button','复制 BibTeX 草稿','btn');copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(bib.value);announce('已复制引用草稿，请核对正式书目信息。')}catch{bib.focus();bib.select();announce('请手动复制选中的引用草稿。')}};draft.append(copy);root.append(draft);}
+    const links=el('div',undefined,'links');if(safeURL(p.paper))links.append(link('论文原文 ↗',p.paper));if(safeURL(p.code))links.append(link('代码／项目 ↗',p.code));for(const url of p.links||[])if(url!==p.paper&&url!==p.code&&safeURL(url))links.append(link('补充原始资源 ↗',url));root.append(links);
     if(personal){const remove=el('button','删除个人条目','btn');remove.type='button';remove.addEventListener('click',()=>{if(!confirm('删除此个人论文及其阅读笔记？'))return;if(store.update(s=>{s.custom=s.custom.filter(x=>x.id!==p.id);delete s.notes[p.id];delete s.read[p.id];delete s.favorites[p.id];})){renderCustom();refresh();}});root.append(remove);}
     return root;
   }
   function controls(){document.querySelectorAll('.paper').forEach(root=>{
     if(root.querySelector('.favorite'))return;
     const favorite=el('button','收藏','btn favorite');favorite.type='button';root.append(favorite);
-    const label=el('label','阅读笔记');const area=el('textarea');area.rows=3;area.maxLength=30000;area.value=store.get().notes[root.dataset.id]||'';label.append(area);const notes=el('details');notes.append(el('summary','阅读笔记'),label);root.append(notes);
+    const label=el('label','阅读笔记');const area=el('textarea');area.rows=3;area.maxLength=30000;area.value=store.get().notes[root.dataset.id]||'';area.placeholder='研究问题｜硬件与数据｜方法与公式｜评价协议｜主要结果｜局限与可借鉴点';label.append(area);const notes=el('details');notes.append(el('summary','阅读笔记'),label);root.append(notes);
     const save=el('button','保存笔记','btn');save.type='button';save.addEventListener('click',()=>{if(store.update(s=>s.notes[root.dataset.id]=area.value)){document.querySelectorAll('.paper').forEach(c=>{if(c.dataset.id===root.dataset.id&&c!==root)c.querySelector('textarea').value=area.value;});announce('笔记已保存');filter();}});notes.append(save);
   });filter();}
   function renderCustom(){custom.replaceChildren(...store.get().custom.map(p=>card(p,true)));controls();}
