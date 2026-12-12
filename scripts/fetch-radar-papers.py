@@ -20,8 +20,33 @@ OUTPUT = ROOT / "public" / "radarlab" / "data" / "latest-papers.json"
 ATOM = "{http://www.w3.org/2005/Atom}"
 ARXIV = "{http://arxiv.org/schemas/atom}"
 
-SEARCH_QUERY = '((all:radar OR all:mmWave OR all:"millimeter-wave") AND (all:SLAM OR all:odometry OR all:localization OR all:egomotion OR all:"ego-motion" OR all:"radar-inertial" OR all:"scan matching" OR all:"indoor mapping" OR all:"4D imaging"))'
-RESEARCH_TERMS = ('slam','odometry','localization','localisation','egomotion','ego-motion','inertial','scan matching','indoor mapping','3d mapping','4d imaging')
+SEARCH_QUERY = '((all:radar OR all:mmWave OR all:"millimeter-wave" OR all:"millimetre-wave" OR all:FMCW OR all:"RF-based SLAM") AND (all:SLAM OR all:odometry OR all:egomotion OR all:"ego-motion" OR all:"radar-inertial" OR all:"scan matching" OR all:"indoor mapping" OR all:"robot localization" OR all:"place recognition" OR all:"loop closure"))'
+
+def relevance(title, summary=""):
+    """P0: mmWave/4D/FMCW radar motion/SLAM; P1: radar SLAM/odometry;
+    P2: closely related radar robotics. Return None for off-topic papers."""
+    title = title.lower()
+    text = title + " " + summary.lower()
+    sensor = r"\b(?:mmwave|mm-wave|millimet[er]{2}[- ]wave|fmcw|4d radar|4d imaging radar|60 ghz|77 ghz|79 ghz|rf-based slam)\b"
+    direct = r"\b(?:slam|odometry|ego[- ]?motion|ego[- ]?velocity|radar[- ]inertial|scan matching|loop closure|place recognition|simultaneous localization and mapping)\b"
+    radar = bool(re.search(r"\bradar\b", text) or re.search(sensor,text))
+    specific = bool(re.search(sensor,text))
+    if not radar:
+        return None
+    if re.search(r"\b(?:synthetic aperture radar|sar image|sar imagery|remote sensing|satellite|isar|isac|beam tracking|channel estimation|wireless communication|base station)\b",title) and not re.search(direct,title):
+        return None
+    if re.search(direct,title):
+        return "P0" if specific else "P1"
+    if re.search(direct,text) and (re.search(r"\bradar\b",title) or re.search(sensor,title)):
+        return "P0" if specific else "P1"
+    if specific and re.search(r"\b(?:robot|robotics|robotic|indoor|navigation|autonomous vehicle)\b",text) and re.search(r"\b(?:localization|localisation|mapping|pose estimation)\b",title):
+        return "P2"
+    return None
+
+def rank_key(p):
+    priority = p.get("priority") or relevance(p.get("title",""),p.get("summary","")) or "P9"
+    return ({"P0":3,"P1":2,"P2":1}.get(priority,0),p.get("published",""))
+
 
 def classify(text):
     text = text.lower()
@@ -33,7 +58,10 @@ def classify(text):
 def merge_history(previous, papers):
     items = {p['id']:p for p in previous if isinstance(p,dict) and p.get('id')}
     items.update({p['id']:p for p in papers})
-    return sorted(items.values(),key=lambda p:p.get('published',''),reverse=True)[:300]
+    for p in items.values():
+        if 'summary' in p:
+            p['priority'] = relevance(p.get('title',''),p.get('summary','')) or 'P9'
+    return sorted(items.values(),key=rank_key,reverse=True)[:300]
 
 
 def utc_now() -> str:
@@ -66,7 +94,7 @@ def fetch_entries() -> list[dict]:
     })
     request = urllib.request.Request(
         "https://export.arxiv.org/api/query?" + params,
-        headers={"User-Agent": "RadarLabResearchHub/1.0 (academic literature index)"},
+        headers={"User-Agent": "SJTU-RadarLabResearchHub/1.0 (academic literature index)"},
     )
     with urllib.request.urlopen(request, timeout=35) as response:
         xml_data = response.read()
@@ -80,9 +108,8 @@ def fetch_entries() -> list[dict]:
         summary = normalize(entry.findtext(f"{ATOM}summary", default=""))
         searchable = (title + " " + summary).lower()
 
-        if not any(term in searchable for term in ("radar", "mmwave", "millimeter-wave")):
-            continue
-        if not any(term in searchable for term in RESEARCH_TERMS):
+        priority = relevance(title, summary)
+        if not priority:
             continue
 
         id_url = normalize(entry.findtext(f"{ATOM}id", default=""))
@@ -116,13 +143,14 @@ def fetch_entries() -> list[dict]:
             "updated": updated,
             "category": primary_category,
             "research_category": classify(searchable),
+            "priority": priority,
             "categories": categories[:5],
             "summary": summary[:900],
             "url": f"https://arxiv.org/abs/{paper_id}",
             "source": "arXiv",
         })
 
-    results.sort(key=lambda item: item.get("published", ""), reverse=True)
+    results.sort(key=rank_key, reverse=True)
     return results[:30]
 
 
@@ -149,7 +177,7 @@ def main(output=None, fetcher=None) -> int:
             encoding="utf-8",
         )
         OUTPUT.with_suffix(".tmp").replace(OUTPUT)
-        print(f"RadarLab: wrote {len(papers)} arXiv records to {OUTPUT}")
+        print(f"SJTU-RadarLab: wrote {len(papers)} arXiv records to {OUTPUT}")
         return 0
     except Exception as exc:  # Keep the site buildable during upstream outages.
         previous["fetch_status"] = "stale_fallback" if previous.get("papers") else "unavailable"
@@ -160,7 +188,7 @@ def main(output=None, fetcher=None) -> int:
             encoding="utf-8",
         )
         OUTPUT.with_suffix(".tmp").replace(OUTPUT)
-        print(f"RadarLab: arXiv refresh failed; preserving previous feed: {exc}", file=sys.stderr)
+        print(f"SJTU-RadarLab: arXiv refresh failed; preserving previous feed: {exc}", file=sys.stderr)
         return 0
 
 
