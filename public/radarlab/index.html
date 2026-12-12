@@ -9,6 +9,14 @@
 <link rel="stylesheet" href="./assets/radarlab.css?v=20261212-3">
 <link rel="stylesheet" href="./assets/workspace.css?v=20261212-3">
 <link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261212-3">
+<style>
+.nav button.deep-nav{background:#244b79;color:white;font-weight:800;border:1px solid #5079a7}.nav button.deep-nav.active{background:#3264d8;border-color:#8cb0ff}
+.deep-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px;margin:0 0 14px;border-radius:14px;background:linear-gradient(120deg,#152b48,#254e7b);color:white}
+.deep-hero h2{font-size:clamp(23px,3vw,32px);line-height:1.3;margin:4px 0 6px}.deep-hero p{font-size:13px;color:#d5e2f2;margin:0 0 14px}.deep-kicker{font-size:10px;letter-spacing:1px;color:#a7caef;font-weight:800}.deep-count{text-align:center;border-left:1px solid #6984a6;padding-left:22px;flex:none}.deep-count strong{display:block;font-size:40px;line-height:1.1}.deep-count small{font-size:11px;color:#cfdded}
+.deep-entry{display:inline-block;padding:10px 16px;background:white;color:#193b65;border-radius:8px;font-size:14px;font-weight:800}.deep-entry:hover{background:#e4efff;text-decoration:none}
+.deep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}.deep-card{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid #d6e2ef;background:white;border-radius:12px;box-shadow:var(--shadow);color:var(--ink);min-width:0}.deep-card:hover{text-decoration:none;border-color:#3264d8}.deep-number{flex:0 0 42px;height:42px;display:grid;place-items:center;background:#eaf1fa;color:#245b93;border-radius:9px;font-size:20px;font-weight:850}.deep-card h3{font-size:17px;margin:0 0 6px;line-height:1.4}.deep-card p{font-size:12px;color:var(--muted);margin:0 0 8px}.deep-card small{display:block;color:#52627c;font-size:11px}.deep-card strong{display:block;color:#3264d8;font-size:13px;margin-top:10px}
+@media(max-width:850px){.nav button.deep-nav{order:-1}.deep-grid{grid-template-columns:1fr}.deep-hero{padding:18px 15px}.deep-count{padding-left:12px}.deep-count strong{font-size:29px}}@media(max-width:390px){.deep-count{display:none}.deep-card{padding:13px}.deep-card h3{font-size:16px}}
+</style>
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
@@ -19,6 +27,7 @@
   <nav class="nav" aria-label="主导航">
     <div class="navlabel">WORKSPACE</div>
     <button class="active" data-tab="overview"><span>⌂</span>总览</button>
+    <button class="deep-nav" data-tab="deep"><span>▣</span>深度专题</button>
     <button data-tab="roadmap"><span>◫</span>学习路线</button>
     <button data-tab="radarcourse"><span>▣</span>雷达专业课程</button>
     <button data-tab="review"><span>✓</span>刷题与错题本</button>
@@ -39,7 +48,7 @@
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top">
     <div>
-      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.12 v5 · Doppler 深度专题</div>
+      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.12 v6 · 深度专题中心</div>
       <h1>SJTU-RadarLab</h1>
       <div class="lead">一个开放的毫米波雷达 SLAM 学习与科研工作台：从 FMCW 信号处理、机器学习到定位建图，提供论文索引、学习路线、实验工具与研究笔记。持续更新。</div>
     </div>
@@ -48,7 +57,7 @@
       <a class="btn" target="_blank" rel="noopener" href="https://github.com/search?q=millimeter+wave+radar+slam&type=repositories">查找开源代码 ↗</a>
     </div>
   </header>
-  <section id="overview" class="section active">
+  <section id="overview" class="section active"><div class="deep-hero"><div><div class="deep-kicker">DEEP DIVE · 原创专业讲义</div><h2>深度专题</h2><p>从原理推导到代码实验，逐章学透毫米波雷达与 SLAM。</p><a class="deep-entry" href="#deep">进入深度专题 →</a></div><div class="deep-count"><strong>02</strong><small>已编写专题</small></div></div><div class="deep-grid"><a class="deep-card" href="./lessons/fmcw.html"><span class="deep-number">01</span><div><h3>FMCW 原理与距离估计</h3><p>扫频、回波延迟、混频、距离 FFT、采样与分辨率。</p><small>10 小节 · 6 题 · 频谱仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/doppler.html"><span class="deep-number">02</span><div><h3>Doppler FFT 与速度估计</h3><p>跨 Chirp 相位、固定 Range Bin、RD 图、速度模糊、TDM 与自运动。</p><small>11 小节 · 8 题 · RD 仿真</small><strong>开始学习 →</strong></div></a></div>
     <div class="callout"><b>如何使用 SJTU-RadarLab</b><p>初学者从系统课程与术语开始；科研人员可直接查看创新导航、论文库与本地实验工具。公开知识无需登录。个人进度只保存在当前设备，访客看不到其他人的记录。</p><div class="links"><a class="btn" href="#roadmap">学习路线</a><a class="btn" href="#papers">论文索引</a><a class="btn" href="#research">科研创新导航</a><a class="btn" href="#researchTools">科研工具</a></div></div>
     <details class="card" id="personalWorkspace"><summary>我的学习工作台 · 展开个人进度</summary><div class="stats">
     <div class="stat"><b id="readCount">0 / 8</b><small>已读论文（合并重复条目）</small></div>
@@ -103,10 +112,10 @@
     </div>
   </section>
 
+  <section id="deep" class="section"><div class="deep-hero"><div><div class="deep-kicker">DEEP DIVE · 原创专业讲义</div><h2>深度专题学习中心</h2><p>完整推导、原创原理图、交互仿真、官方视频、Python 代码与习题。</p></div><div class="deep-count"><strong>02</strong><small>已编写专题</small></div></div><div class="deep-grid"><a class="deep-card" href="./lessons/fmcw.html"><span class="deep-number">01</span><div><h3>FMCW 原理与距离估计</h3><p>扫频、回波延迟、混频、距离 FFT、采样与分辨率。</p><small>10 小节 · 6 题 · 频谱仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/doppler.html"><span class="deep-number">02</span><div><h3>Doppler FFT 与速度估计</h3><p>跨 Chirp 相位、固定 Range Bin、RD 图、速度模糊、TDM 与自运动。</p><small>11 小节 · 8 题 · RD 仿真</small><strong>开始学习 →</strong></div></a></div><div class="sectionhead"><h2>后续专题路线</h2><span class="hint">尚未发布</span></div><div class="path"><div class="step"><div><b>03 · AoA、MIMO 与虚拟阵列</b><small>计划深化</small></div></div><div class="step"><div><b>04 · CFAR 与目标检测</b><small>计划深化</small></div></div><div class="step"><div><b>05 · Capon 与 MUSIC</b><small>计划深化</small></div></div><div class="step"><div><b>06 · 雷达点云与热力图</b><small>计划深化</small></div></div><div class="step"><div><b>07 · 多径效应与动态点抑制</b><small>计划深化</small></div></div><div class="step"><div><b>08 · 相位处理与生命体征</b><small>计划深化</small></div></div><div class="step"><div><b>09 · ICP、NDT 与雷达里程计</b><small>计划深化</small></div></div><div class="step"><div><b>10 · SLAM 后端与 Radar-IMU 融合</b><small>计划深化</small></div></div></div><div class="links"><a class="btn" href="#radarcourse">返回14章课程概览</a></div></section>
   <section id="radarcourse" class="section">
     <div class="sectionhead"><h2>雷达原理与信号处理 · 14章</h2><span class="hint">从物理信号到SLAM与AI</span></div><div class="callout"><b>学习方法</b><p>先理解物理模型和公式，再做计算题、仿真实验和真实采集。每章为原创入门讲义，不代替完整教材和TI技术文档。</p><div class="links"><a href="#teaching">交互实验室</a><a href="#glossary">术语库</a><a href="#review">知识自测</a><a href="https://www.ti.com/en-us/design-development/educational-resources/video/series/mmwave-training-series" target="_blank" rel="noopener noreferrer">TI 官方课程</a></div></div>
-    <article class="card" style="margin:12px 0 20px"><span class="tag green">深度专题 · 01</span><h3>FMCW 原理与距离估计</h3><p>从传播延迟推导混频与距离 FFT；包含原理图、分步动画、双目标频谱交互、Python 实验、TI 官方视频和六道练习。对应第2–4章，建议先读本专题。</p><div class="links"><a class="btn primary" href="./lessons/fmcw.html">阅读完整专题 ↗</a></div></article>
-    <article class="card" style="margin:12px 0 20px"><span class="tag green">深度专题 · 02</span><h3>Doppler FFT 与速度估计</h3><p>11节完整讲义：跨Chirp相位推导、同距离单元假设、二维RD图、速度折叠、TDM时序及自运动估计。含交互FFT、动画、Python实验、官方视频和8道习题。</p><div class="links"><a class="btn primary" href="./lessons/doppler.html">阅读完整专题 ↗</a></div></article>
+    <div class="deep-hero"><div><div class="deep-kicker">DEEP DIVE · 原创专业讲义</div><h2>深度专题 · 01–02</h2><p>完整的教材式讲义与交互实验。</p><a class="deep-entry" href="#deep">进入深度专题 →</a></div><div class="deep-count"><strong>02</strong><small>已编写专题</small></div></div><div class="deep-grid"><a class="deep-card" href="./lessons/fmcw.html"><span class="deep-number">01</span><div><h3>FMCW 原理与距离估计</h3><p>扫频、回波延迟、混频、距离 FFT、采样与分辨率。</p><small>10 小节 · 6 题 · 频谱仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/doppler.html"><span class="deep-number">02</span><div><h3>Doppler FFT 与速度估计</h3><p>跨 Chirp 相位、固定 Range Bin、RD 图、速度模糊、TDM 与自运动。</p><small>11 小节 · 8 题 · RD 仿真</small><strong>开始学习 →</strong></div></a></div>
     <div id="radarCourseGrid" class="ai-course-grid"><p>正在加载课程…</p></div>
   </section>
   <section id="review" class="section">
