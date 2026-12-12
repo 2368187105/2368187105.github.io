@@ -1,3 +1,4 @@
+import {mathBlock} from './math-render.mjs';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const sigmoid=x=>1/(1+Math.exp(-Math.max(-30,Math.min(30,x))));
 function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
@@ -130,7 +131,7 @@ function renderCourse(data){
     const formulaWrap=el('div',undefined,'ai-course-block');formulaWrap.append(el('h4','关键公式与理解'));
     for(const f of chapter.formulas||[]){
       const item=el('div',undefined,'ai-formula');
-      item.append(el('b',f.name),el('code',f.eq),el('p',f.explain));
+      item.append(el('b',f.name),mathBlock(f.latex,f.eq),el('p',f.explain));
       formulaWrap.append(item);
     }
     detail.append(formulaWrap);
