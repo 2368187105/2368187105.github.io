@@ -1,1 +1,150 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doppler Ego-motion · SJTU-mmWave-RadarLab</title><link rel="stylesheet" href="../assets/vendor/katex.min.css"><link rel="stylesheet" href="../assets/fmcw-lesson.css"></head><body><header class="top"><div><a href="../#radarcourse">SJTU-mmWave-RadarLab / 雷达专业课程</a><span class="version">科研进阶 11 · 原创讲义</span></div></header><main><div class="intro"><p class="eyebrow">RADAR SLAM RESEARCH · 11</p><h1>Doppler Ego-motion 自运动估计</h1><p class="lead">从径向速度投影到三维鲁棒估计、退化与不确定性验证。</p><div class="actions"><a href="#lab">交互实验</a><a href="#monte">统计验证</a><a href="#papers">论文与复现</a></div></div><div class="layout"><nav class="toc"><strong>本课目录</strong><a href="#intro">01 一帧雷达数据能估计什么？</a><a href="#projection">02 距离导数与径向速度方程</a><a href="#wls">03 LS与WLS：解方程并估计不确定性</a><a href="#observability">04 二维与三维可观测性</a><a href="#robust">05 RANSAC与Huber鲁棒拟合</a><a href="#alias">06 速度折叠与符号检查</a><a href="#lab">07 交互实验：2D/3D速度、异常点与置信椭圆</a><a href="#monte">08 300次统计试验：协方差可信吗？</a><a href="#integration">09 速度因子、外参与积分</a><a href="#papers">10 论文与复现路线</a><a href="#practice">11 AWR6843AOP实验计划</a><a href="#exercise">12 习题与答案</a><a href="#resources">13 代码、视频与下一篇</a></nav><article><section id="intro"><p class="eyebrow">SECTION 01</p><h2>一帧雷达数据能估计什么？</h2><p>传统配准依赖前后帧的几何对应，而Doppler Ego-motion直接利用同一帧多个静态散射点的径向速度与方向。它估计雷达原点瞬时平移速度，不直接得到绝对位置或完整六自由度位姿。机器人旋转、世界坐标转换和积分还需要姿态与外参信息。</p><figure><svg viewBox="0 0 680 245" role="img" aria-label="多个静态点对同一个速度提供不同投影"><g fill="#34679f"><circle cx="100" cy="65" r="8"/><circle cx="345" cy="25" r="8"/><circle cx="565" cy="90" r="8"/></g><g stroke="#9db3d1" stroke-dasharray="5 4" stroke-width="2"><path d="M340 200L100 65M340 200L345 25M340 200L565 90"/></g><path d="M340 200l45 -110m-12 10 12-10 2 15" fill="none" stroke="#17836c" stroke-width="3"/><rect x="328" y="190" width="24" height="20" rx="4" fill="#344f70"/><text x="340" y="233" text-anchor="middle">雷达</text><text x="400" y="125">自身速度 v</text><text x="100" y="50" text-anchor="middle">静态点1</text><text x="345" y="12" text-anchor="middle">静态点2</text><text x="565" y="76" text-anchor="middle">静态点3</text></svg><figcaption>图1｜不同方向提供不同速度投影。</figcaption></figure></section><section id="projection"><p class="eyebrow">SECTION 02</p><h2>距离导数与径向速度方程</h2><p>设相对位置p、距离r=||p||、方向u=p/r，目标和雷达速度分别为v_t和v_r，均在同一坐标系表达。远离为正。</p><div class="equation" data-tex="\dot r=\frac{p^T\dot p}{\|p\|}=u^T(v_t-v_r)">range rate</div><p>在旋转雷达坐标中还有−ω×p项，但u与该项正交，所以绕雷达原点纯旋转不直接产生距离变化。静态目标满足：</p><div class="equation" data-tex="d_i=-u_i^Tv_r+n_i">static Doppler model</div><div class="equation" data-tex="u_i=[\cos\epsilon_i\sin\theta_i,\ \cos\epsilon_i\cos\theta_i,\ \sin\epsilon_i]^T">x right, y forward, z up</div><p>方位角从前向y轴起算，俯仰向上。正前方d=−1m/s，右前45°的d=−0.919m/s，求得v_y=1、v_x≈0.3m/s。不能直接平均径向速度。</p></section><section id="wls"><p class="eyebrow">SECTION 03</p><h2>LS与WLS：解方程并估计不确定性</h2><p>将各方向逐行堆叠成A，令b=−d。若每点径向噪声独立且方差已知，W=diag(1/σᵢ²)。</p><div class="equation" data-tex="\hat v=\arg\min_v\|W^{1/2}(Av-b)\|^2">weighted least squares</div><div class="equation" data-tex="\hat v=(A^TWA)^{-1}A^TWb,\qquad\Sigma_v=(A^TWA)^{-1}">conditional covariance</div><p>闭式解要求满秩；实际优先使用QR/SVD。本课JavaScript采用小维度对称特征分解并检查秩，Python采用SVD。协方差条件于正确静态模型、准确方向、独立已知噪声。SNR不是天然逆方差；需独立采集标定。AoA误差使A也含噪，可做一阶传播或误差变量建模。</p></section><section id="observability"><p class="eyebrow">SECTION 04</p><h2>二维与三维可观测性</h2><div class="equation" data-tex="H=A^TWA,\qquad\kappa(W^{1/2}A)=\sqrt{\lambda_{\max}(H)/\lambda_{\min}(H)}">condition number</div><p>正前方所有点即使数量再多，也无法估计侧向速度。窄方位导致侧向方差变大；3D点全在水平面时垂直速度完全不可辨。条件数描述相对病态，不代表绝对精度。最小特征值决定最弱约束。将垂直速度设为零是地面机器人先验，而不是观测证明。</p><figure><svg viewBox="0 0 680 200"><g stroke="#9db3d1" fill="none"><path d="M165 170L56.746824526945176 107.49999999999999"/><path d="M165 170L93.30294545611925 67.60599446387603"/><path d="M165 170L165 45"/><path d="M165 170L236.69705454388077 67.60599446387603"/><path d="M165 170L273.25317547305485 107.49999999999999"/><path d="M510 170L499.1055321565427 45.47566273853181"/><path d="M510 170L505.6375629121874 45.076146622613024"/><path d="M510 170L510 45"/><path d="M510 170L514.3624370878126 45.076146622613024"/><path d="M510 170L520.8944678434573 45.47566273853181"/></g><ellipse cx="165" cy="170" rx="18" ry="10" fill="#a7cfc3" stroke="#17836c"/><ellipse cx="510" cy="170" rx="100" ry="10" fill="#e8c7a5" stroke="#b85e24"/><text x="165" y="193" text-anchor="middle">宽视场：双向约束</text><text x="510" y="193" text-anchor="middle">窄视场：侧向不确定性大</text></svg><figcaption>图2｜方向覆盖与水平速度不确定性的概念示意。</figcaption></figure></section><section id="robust"><p class="eyebrow">SECTION 05</p><h2>RANSAC与Huber鲁棒拟合</h2><p>RANSAC抽取D个非退化方向、建立候选速度、统计标准化残差内点，再加权重估。假设独立随机采样、静态比例w、最小样本大小s、至少一次全静态采样概率p：</p><div class="equation" data-tex="N\ge\frac{\log(1-p)}{\log(1-w^s)}">sample budget</div><p>w=0.6、s=3、p=0.99时至少19次。这只是抽中全静态样本概率，不是正确求解概率。Huber IRLS以WLS初值、按min(1,δ/|e/σ|)调整权重。二者都可能被占多数的同向动态群体欺骗。模型残差小不代表真实静态。</p></section><section id="alias"><p class="eyebrow">SECTION 06</p><h2>速度折叠与符号检查</h2><div class="equation" data-tex="d_{\rm true}=d_{\rm meas}+2kv_{\max},\quad k\in\mathbb Z">velocity ambiguity</div><p>折叠使真实静态点偏离线性模型。实际v_max取决于同TX慢时间间隔和设备配置，应核对输出是否已经解模糊。IMU预测、多PRF或多假设可帮助选择整数，但预测错误也可能造成误解模糊。本实验仅展示折叠的失败模式。</p></section><section id="lab"><p class="eyebrow">SECTION 07</p><h2>交互实验：2D/3D速度、异常点与置信椭圆</h2><p>100个合成散射点，真值(0.35,1.15,0.2)m/s，二维省略z。独立高斯噪声标准差交替为σ和2σ；动态点拥有同向运动扰动。标签仅用于评价。比较LS、WLS、Huber、RANSAC（250次固定种子采样）。</p><div class="controls"><label>维度<select id="dim"><option value="2">二维</option><option value="3">三维</option></select></label><label>方位半视场（°）<output id="azV"></output><input id="az" type="range" min="2" max="85" value="55"></label><label>俯仰半视场（°）<output id="elV"></output><input id="el" type="range" min="0" max="45" value="15"></label><label>动态比例<output id="dynV"></output><input id="dyn" type="range" min="0" max=".8" step=".05" value=".2"></label><label>基础噪声(m/s)<output id="noiseV"></output><input id="noise" type="range" min=".02" max=".25" step=".01" value=".06"></label><label>标准化内点门限<output id="gateV"></output><input id="gate" type="range" min="1" max="5" step=".25" value="2.5"></label><label>速度折叠<select id="alias"><option value="0">关闭</option><option value=".8">±0.8 m/s</option><option value="1.5">±1.5 m/s</option></select></label><label>展示方法<select id="method"><option>LS</option><option>WLS</option><option>Huber</option><option selected>RANSAC</option></select></label></div><figure><svg id="profile" viewBox="0 0 680 300"></svg><figcaption>蓝/橙：静态/动态真值类别；空心：残差超过门限。灰线：真值水平切片；绿线：估计水平切片。三维实际计算使用各点俯仰角。</figcaption></figure><figure><svg id="ellipse" viewBox="0 0 680 270"></svg><figcaption>水平边缘95%条件椭圆（χ²₂≈5.991）。鲁棒方法仅显示冻结权重后的近似协方差，不能解释为完整后验置信区间。</figcaption></figure><div class="tablewrap"><table><thead><tr><th>方法</th><th>估计速度(m/s)</th><th>误差范数</th><th>条件数</th><th>静态保留 / 动态拒绝</th></tr></thead><tbody id="results"></tbody></table></div><p id="stats" class="readout"></p><button id="download" type="button">导出观测CSV</button><p>依次收窄方位、将3D俯仰置0、增加动态比例至80%、开启折叠。记录退化和失败，而不是只截图成功例子。</p></section><section id="monte"><p class="eyebrow">SECTION 08</p><h2>300次统计试验：协方差可信吗？</h2><p>固定同一组方向和噪声标准差，反复生成300组独立噪声。比较纯静态和30%同向动态污染下WLS水平95%椭圆的覆盖率，模型及权重保持不变。不进行折叠。若当前选择3D且俯仰为0，报告秩不足。有限样本覆盖率不必等于95%，此实验不是硬件验证。</p><button id="mc" type="button">运行300次重复试验</button><p id="mcResult" aria-live="polite"></p></section><section id="integration"><p class="eyebrow">SECTION 09</p><h2>速度因子、外参与积分</h2><p>雷达原点速度不等于IMU原点速度。已知雷达到机体旋转R_BR、杆臂r_BR、机体角速度ω_B、机体到世界旋转R_WB：</p><div class="equation" data-tex="v_B^W=R_{WB}(R_{BR}v_R^R-\omega_B\times r_{BR})">lever arm correction</div><p>将世界速度按时间积分得相对位置，姿态误差、偏置和时间同步误差仍会积累。滤波或因子图中使用速度残差与合理协方差，退化时拒绝或仅约束可观方向。单帧速度和跨帧配准互补，但共享数据的误差可能相关，不应重复计权。</p></section><section id="papers"><p class="eyebrow">SECTION 10</p><h2>论文与复现路线</h2><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11510964/" target="_blank" rel="noopener">DGRO</a>：速度约束、鲁棒估计和陀螺仪融合。<a href="https://github.com/christopherdoer/reve" target="_blank" rel="noopener">REVE开源项目</a>：3D雷达自速度估计。<a href="https://arxiv.org/search/?query=RAVE+radar+velocity+estimation&amp;searchtype=all" target="_blank" rel="noopener">RAVE论文检索</a>：比较异常值处理与零速检测。<a href="https://doi.org/10.3389/frsip.2023.1198205" target="_blank" rel="noopener">4DEgo</a>：学习式热力图运动估计。</p><p>复现前核对传感器、数据字段、时间戳、坐标、真值、许可证与评价协议。网页没有复现这些论文的真实实验。</p></section><section id="practice"><p class="eyebrow">SECTION 11</p><h2>AWR6843AOP实验计划</h2><p>先静置检查Doppler偏差与单位；再用外部位置真值或标定平台开展已知速度直线运动，逐步扩展到侧移、斜移、转弯及有人活动。保存帧号、时间戳、坐标、径向速度、SNR、配置及同步真值。若UART点云已包含速度和方向，可先做点级估计，无需原始ADC；但必须核对具体固件的静态过滤与速度定义。</p><p>固定采集批次做LS/WLS/RANSAC消融，再研究角度不确定性、自适应权重及雷达IMU融合。按独立场景划分训练测试，报告速度分轴RMSE、偏差、失败率、耗时、条件数和积分轨迹误差。</p></section><section id="exercise"><p class="eyebrow">SECTION 12</p><h2>习题与答案</h2><details><summary>1. 一个正前方静态点能否估计侧向速度？</summary><p>不能，只提供一个投影约束。</p></details><details><summary>2. 三个共面方向能否估计任意三维速度？</summary><p>不能，秩不足。</p></details><details><summary>3. 为什么不能直接平均Doppler？</summary><p>方向不同，对同一速度的投影不同。</p></details><details><summary>4. WLS权重如何确定？</summary><p>独立已知方差模型下使用逆方差。</p></details><details><summary>5. 条件数小一定高精度吗？</summary><p>不一定，还需绝对信息量和模型正确。</p></details><details><summary>6. 动态多数时RANSAC是否可靠？</summary><p>可能选择错误运动群体。</p></details><details><summary>7. 折叠速度是否满足原静态模型？</summary><p>一般不满足，需处理模糊。</p></details><details><summary>8. 纯旋转能否由单雷达瞬时径向速度独立恢复？</summary><p>绕自身原点纯旋转不可直接观测。</p></details><details><summary>9. 置信椭圆如何验证？</summary><p>使用独立真值和重复试验检查覆盖率。</p></details><details><summary>10. 为什么转弯时需要杆臂修正？</summary><p>不同传感器原点的线速度受角速度与杆臂影响。</p></details></section><section id="resources"><p class="eyebrow">SECTION 13</p><h2>代码、视频与下一篇</h2><p><a href="./ego_velocity_demo.py" download>下载Python实验</a>：NumPy加权SVD、Huber与RANSAC，随机样本不同于网页。<a href="https://www.ti.com/en-us/design-development/educational-resources/video/series/mmwave-training-series">TI培训系列</a>：速度与角度估计模块。<a href="https://www.ipb.uni-bonn.de/msr2-2021/index.html">波恩大学移动感知课程</a>：配准与鲁棒估计；外链播放情况未验证。</p><p><a href="./slam-backend.html">上一课</a> · <a href="./heatmap-mapping.html">下一课：热力图配准与稠密建图</a> · <a href="../#radarcourse">返回雷达课程</a></p></section></article></div></main><footer>SJTU-mmWave-RadarLab · 个人科研学习平台，非学校官方实验室。合成实验非硬件验证。</footer><script type="module" src="../assets/ego-velocity-lesson.mjs"></script></body></html>
+<!doctype html>
+<html lang="zh-CN" class="ego-page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec">
+  <title>墙没动，为什么雷达测到了速度？——Doppler Ego-motion 自运动估计</title>
+  <meta name="description" content="从室内毫米波雷达回波理解多普勒自运动估计，交互比较二维、三维速度拟合、鲁棒方法、观测退化与不确定性。">
+  <link rel="stylesheet" href="../assets/vendor/katex.min.css">
+  <link rel="stylesheet" href="../assets/fmcw-lesson.css?v=ego-textbook-1">
+</head>
+<body class="ego-textbook">
+  <a class="skip-lesson" href="#lesson-content">跳至课程正文</a>
+  <header class="top"><div><a href="../#radarcourse">SJTU-mmWave-RadarLab <span aria-hidden="true">/</span> 雷达专业课程</a><span class="version">科研进阶 · 第 11 课</span></div></header>
+  <progress id="readingProgress" max="100" value="0" aria-label="本课阅读进度"></progress>
+  <main>
+    <div class="layout">
+      <aside class="chapter-rail" aria-label="章节导航">
+        <button class="toc-toggle" id="chapterToggle" type="button" aria-controls="lessonToc" aria-expanded="true" hidden>收起目录</button>
+        <nav class="toc" id="lessonToc" aria-label="本课目录">
+          <a href="#intro">墙没动，雷达在动</a>
+          <a href="#projection">从回波到速度方程</a>
+          <a href="#wls">最小二乘与不确定性</a>
+          <a href="#lab">交互实验</a>
+          <a href="#monte">重复试验与覆盖率</a>
+          <a href="#integration">速度因子与室内定位</a>
+          <a href="#practice">实际采集方案</a>
+          <a href="#observability">失败案例与可观测性</a>
+          <a href="#robust">RANSAC 与 Huber</a>
+          <a href="#alias">速度折叠与符号</a>
+          <a href="#summary">本节总结</a>
+          <a href="#exercise">习题与答案</a>
+          <a href="#papers">论文与复现</a>
+          <a href="#resources">代码与课程链接</a>
+        </nav>
+      </aside>
+      <article id="lesson-content" tabindex="-1">
+        <div class="intro">
+          <h1>墙没动，为什么雷达测到了速度？<span>——Doppler Ego-motion 自运动估计</span></h1>
+          <p class="lead">用室内走廊的静态回波，理解雷达如何估计自己的速度，再用二维、三维实验验证噪声、动态点和几何退化造成的误差。</p>
+          <div class="actions"><a href="#lab">运行交互实验</a><a href="#monte">查看统计验证</a><a href="#papers">查阅论文与复现</a></div>
+        </div>
+      <section id="intro">
+<h2>01　墙没动，雷达在动</h2>
+<p>设想推着一辆装有雷达的小车沿室内走廊直行。前方墙面一直在原处，雷达与墙面的距离却在缩短。如果约定远离为正，墙面上的静态散射点就可能给出负的径向速度。</p>
+<p>雷达测到的是沿视线的相对速度。正前方的点几乎能看见全部前进分量，斜侧方的点只能看见一部分。把来自不同方向的观测放在一起，就可以反过来估计雷达自身的平移速度。</p><figure class="study-figure">
+<svg viewBox="0 0 640 400" role="img" aria-labelledby="scene-title">
+  <title id="scene-title">室内走廊俯视图：向前移动的雷达与三个墙面静态散射点</title>
+  <defs><marker id="scene-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="context-stroke"/></marker></defs>
+  <path d="M70 338V54H570V338" fill="none" stroke="#a5ab9f" stroke-width="6"/>
+  <text x="320" y="92" text-anchor="middle">静止墙面</text>
+  <path d="M297 312L70 167M297 312L297 54M297 312L570 117" fill="none" stroke="#638093" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M297 312H447M297 312V185" fill="none" stroke="#6a756d" stroke-width="1.5" marker-end="url(#scene-arrow)"/>
+  <path d="M302 307V200" fill="none" stroke="#245a46" stroke-width="4" marker-end="url(#scene-arrow)"/>
+  <path d="M297 252A60 60 0 0 1 346 277" fill="none" stroke="#a36a3f" stroke-width="2"/>
+  <text x="336" y="250" fill="#9c552b">θ</text><text x="314" y="197" fill="#245a46">前进速度 v</text><text x="452" y="319">+x 右</text>
+  <text x="254" y="222" text-anchor="end">+y 前</text><text x="429" y="191" fill="#36657c">视线 u</text>
+  <g fill="#36657c"><circle cx="70" cy="167" r="7"/><circle cx="297" cy="54" r="7"/><circle cx="570" cy="117" r="7"/></g>
+  <text x="84" y="158">A</text><text x="297" y="42" text-anchor="middle">B</text><text x="550" y="107">C</text>
+  <rect x="282" y="302" width="30" height="20" rx="2" fill="#245a46"/><text x="297" y="352" text-anchor="middle">雷达原点</text>
+</svg>
+<figcaption><strong>图 1</strong>　从走廊上方看，A、B、C 是固定的散射点。虚线是视线，绿箭头是雷达速度。朝 B 前进时，雷达与 B 的距离减小。斜向的 C 则只测到速度在它那条视线上的分量。示意图无长度比例。</figcaption></figure>
+<p>传统配准依赖前后帧的几何对应，Doppler 自运动估计可用同一帧的静态散射点。这里求的是<strong>雷达原点的瞬时平移速度</strong>。若需要位姿、世界系轨迹或另一个传感器原点的速度，还要结合姿态、外参和时间积分。</p>
+      </section>
+
+      <section id="projection">
+<h2>02　从回波写出速度方程</h2><h3>先看信号怎么进入方程</h3><figure class="study-figure">
+<svg viewBox="0 0 640 368" role="img" aria-labelledby="flow-title">
+  <title id="flow-title">FMCW处理从原始回波，经距离和多普勒处理生成点级径向速度与方位，再估计雷达速度</title>
+  <defs><marker id="flow-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#477561"/></marker></defs>
+  <g fill="#f5f7f3" stroke="#aab8a8"><rect x="26" y="28" width="255" height="125" rx="5"/><rect x="359" y="28" width="255" height="125" rx="5"/><rect x="359" y="216" width="255" height="125" rx="5"/><rect x="26" y="216" width="255" height="125" rx="5"/></g>
+  <g fill="none" stroke="#477561" stroke-width="2.5" marker-end="url(#flow-arrow)"><path d="M291 90h56"/><path d="M487 163v42"/><path d="M349 279h-56"/></g>
+  <g text-anchor="middle"><text x="153" y="64">1  回波与 ADC 采样</text><text x="153" y="126" class="figure-small">接收各 chirp 的混频信号</text><path d="M88 91q12-22 24 0t24 0t24 0t24 0t24 0" fill="none" stroke="#36657c" stroke-width="2"/>
+  <text x="486" y="64">2  距离／Doppler FFT</text><text x="486" y="126" class="figure-small">快时间分距离，慢时间分速度</text><path d="M424 105h116M444 105V92m20 13V75m20 30V87m20 18V94" fill="none" stroke="#36657c" stroke-width="2"/>
+  <text x="486" y="256">3  检测、测角和速度换算</text><text x="486" y="294" class="figure-small">每点给出方向 u 与径向速度 d</text><text x="486" y="321" class="figure-small">u 无量纲，d 的单位为 m/s</text>
+  <text x="153" y="256">4  拟合雷达的平移速度</text><text x="153" y="294" class="figure-small">由多点恢复二维或三维 v</text><text x="153" y="321" class="figure-small">检查异常点和可观测性</text></g>
+</svg><figcaption><strong>图 2</strong>　从 FMCW 回波到点级自运动估计。实际雷达可由固件提供第 3 步的点云，本课交互实验从该步的合成方向和径向速度开始。</figcaption></figure><h3>对距离求时间导数</h3><p>设相对位置p、距离r=||p||、方向u=p/r，目标和雷达速度分别为v_t和v_r，均在同一坐标系表达。远离为正。</p><div class="equation" data-tex="\dot r=\frac{p^T\dot p}{\|p\|}=u^T(v_t-v_r)">range rate</div><p>在旋转雷达坐标中还有−ω×p项，但u与该项正交，所以绕雷达原点纯旋转不直接产生距离变化。静态目标满足：</p><div class="equation" data-tex="d_i=-u_i^Tv_r+n_i">static Doppler model</div><div class="equation" data-tex="u_i=[\cos\epsilon_i\sin\theta_i,\ \cos\epsilon_i\cos\theta_i,\ \sin\epsilon_i]^T">x right, y forward, z up</div><p>方位角从前向 <i>y</i> 轴起算，向右为正，俯仰向上。两条视线上的数值是两个不同投影，直接平均会丢失方向信息。</p>
+<div class="tablewrap" aria-label="方程变量和单位"><table><thead><tr><th scope="col">符号</th><th scope="col">物理含义</th><th scope="col">单位</th></tr></thead><tbody>
+<tr><td><i>p</i>、<i>r</i></td><td>目标相对位置向量、雷达到目标的距离</td><td>m</td></tr>
+<tr><td><i>u</i><sub>i</sub></td><td>从雷达指向第 i 个散射点的单位向量</td><td>无量纲</td></tr>
+<tr><td><i>d</i><sub>i</sub>、<i>n</i><sub>i</sub></td><td>径向速度观测、观测噪声</td><td>m/s</td></tr>
+<tr><td><i>v</i><sub>t</sub>、<i>v</i><sub>r</sub></td><td>同一坐标系下的目标速度、雷达速度</td><td>m/s</td></tr>
+<tr><td>θ、ε</td><td>方位角、俯仰角</td><td>图和输入用 °，三角运算用 rad</td></tr>
+</tbody></table></div>
+<aside class="worked"><h3>例题　用两条视线算出两个速度分量</h3><p>正前方静态点测得 −1.000 m/s，因此 <i>v</i><sub>y</sub> = 1.000 m/s。右前 45° 的静态点测得 −0.919 m/s，把已知的前向分量代入：</p>
+<div class="equation" data-tex="v_x=0.919\sqrt{2}-1.000\approx0.300\,\mathrm{m/s}">vₓ = 0.919√2 − 1.000 ≈ 0.300 m/s</div>
+<p>雷达向右约 0.300 m/s，同时向前 1.000 m/s。实际采集通常有更多点，可以用最小二乘汇总这些约束。</p></aside>
+      </section>
+
+      <section id="wls">
+<h2>03　把多条观测合成一个速度</h2><p>将各方向逐行堆叠成A，令b=−d。若每点径向噪声独立且方差已知，W=diag(1/σᵢ²)。</p><div class="equation" data-tex="\hat v=\arg\min_v\|W^{1/2}(Av-b)\|^2">weighted least squares</div><div class="equation" data-tex="\hat v=(A^TWA)^{-1}A^TWb,\qquad\Sigma_v=(A^TWA)^{-1}">conditional covariance</div><p>闭式解要求满秩；实际优先使用QR/SVD。本课JavaScript采用小维度对称特征分解并检查秩，Python采用SVD。协方差条件于正确静态模型、准确方向、独立已知噪声。SNR不是天然逆方差；需独立采集标定。AoA误差使A也含噪，可做一阶传播或误差变量建模。</p>
+      </section>
+
+      <section id="lab">
+<h2>04　交互实验</h2><p>100个合成散射点，真值(0.35,1.15,0.2)m/s，二维省略z。独立高斯噪声标准差交替为σ和2σ；动态点拥有同向运动扰动。标签仅用于评价。比较LS、WLS、Huber、RANSAC（250次固定种子采样）。</p><div class="experiment-inputs"><fieldset><legend>观测几何</legend><div class="control-fields"><label>维度<select id="dim"><option value="2">二维</option><option value="3">三维</option></select></label><label>方位半视场（°）<output id="azV"></output><input id="az" type="range" min="2" max="85" value="55"></label><label>俯仰半视场（°）<output id="elV"></output><input id="el" type="range" min="0" max="45" value="15"></label></div></fieldset><fieldset><legend>噪声和动态点</legend><div class="control-fields"><label>动态散射点比例<output id="dynV"></output><input id="dyn" type="range" min="0" max=".8" step=".05" value=".2"></label><label>基础噪声（m/s）<output id="noiseV"></output><input id="noise" type="range" min=".02" max=".25" step=".01" value=".06"></label><label>速度折叠<select id="alias"><option value="0">关闭</option><option value=".8">±0.8 m/s</option><option value="1.5">±1.5 m/s</option></select></label></div></fieldset><fieldset><legend>拟合与显示</legend><div class="control-fields"><label>展示方法<select id="method"><option>LS</option><option>WLS</option><option>Huber</option><option selected>RANSAC</option></select></label><label>标准化内点门限<output id="gateV"></output><input id="gate" type="range" min="1" max="5" step=".25" value="2.5"></label></div></fieldset></div><p id="stats" class="readout" aria-live="polite"></p>
+<div class="lab-figures">
+<figure class="study-figure" id="fit-figure"><svg id="profile" role="img" aria-label="径向速度与方位角拟合图" viewBox="0 0 680 310"></svg><figcaption><strong>图 3</strong>　横轴为方位角，纵轴为径向速度。实线和灰色虚线分别由估计值和真值生成。三维点保留自身的俯仰观测，曲线取 0° 俯仰切片。</figcaption></figure>
+<figure class="study-figure" id="residual-figure"><svg id="residual" role="img" aria-label="标准化残差与方位角" viewBox="0 0 680 280"></svg><figcaption><strong>图 4</strong>　标准化残差为 (d + uᵀv̂)/σ，无量纲。虚线是门限。空心点表示超出门限，蓝色和铜色表示仿真中的静态和动态标签。</figcaption></figure>
+<figure class="study-figure" id="coverage-figure"><svg id="coverage" role="img" aria-label="方位角与俯仰角观测覆盖图" viewBox="0 0 680 280"></svg><figcaption><strong>图 5</strong>　每个圆点是一条观测方向。二维点的俯仰恒为 0°。在三维中，俯仰全为零时，垂直速度失去约束。</figcaption></figure>
+<figure class="study-figure" id="ellipse-figure"><svg id="ellipse" role="img" aria-label="水平速度95%条件椭圆" viewBox="0 0 680 330"></svg><figcaption><strong>图 6</strong>　水平速度的 95% 条件椭圆（χ²₂ ≈ 5.991）。横纵轴采用相同的 m/s 比例尺。鲁棒方法的椭圆使用冻结权重后的近似协方差，仅供条件不确定性参考。</figcaption></figure>
+</div><div class="aside-note"><h3>怎样读这组结果？</h3><p id="labConclusion" aria-live="polite"></p></div>
+<div class="tablewrap"><table><thead><tr><th>方法</th><th>估计速度(m/s)</th><th>误差范数（m/s）</th><th>条件数</th><th>静态保留 / 动态拒绝</th></tr></thead><tbody id="results"></tbody></table></div><button id="download" type="button">导出观测CSV</button><p>建议一次只改变一个条件：先收窄方位，再尝试三维且俯仰为 0°，最后增加动态比例或开启速度折叠。每次记录速度误差、残差、条件数和失败情况。</p>
+      </section>
+
+      <section id="monte">
+<h2>05　重复试验与覆盖率</h2><p>固定同一组方向和噪声标准差，反复生成300组独立噪声。比较纯静态和30%同向动态污染下WLS水平95%椭圆的覆盖率，模型及权重保持不变。不进行折叠。若当前选择3D且俯仰为0，报告秩不足。有限样本覆盖率不必等于95%，此实验不是硬件验证。</p><button id="mc" type="button">运行300次重复试验</button><p id="mcResult" aria-live="polite"></p>
+      </section>
+
+      <section id="integration">
+<h2>06　从速度因子到室内定位</h2><p>雷达原点速度不等于IMU原点速度。已知雷达到机体旋转R_BR、杆臂r_BR、机体角速度ω_B、机体到世界旋转R_WB：</p><div class="equation" data-tex="v_B^W=R_{WB}(R_{BR}v_R^R-\omega_B\times r_{BR})">lever arm correction</div><p>将世界速度按时间积分得相对位置，姿态误差、偏置和时间同步误差仍会积累。滤波或因子图中使用速度残差与合理协方差，退化时拒绝或仅约束可观方向。单帧速度和跨帧配准互补，但共享数据的误差可能相关，不应重复计权。</p>
+      </section>
+
+      <section id="practice">
+<h2>AWR6843AOP 采集方案</h2><p>先静置检查Doppler偏差与单位；再用外部位置真值或标定平台开展已知速度直线运动，逐步扩展到侧移、斜移、转弯及有人活动。保存帧号、时间戳、坐标、径向速度、SNR、配置及同步真值。若UART点云已包含速度和方向，可先做点级估计，无需原始ADC；但必须核对具体固件的静态过滤与速度定义。</p><p>固定采集批次做LS/WLS/RANSAC消融，再研究角度不确定性、自适应权重及雷达IMU融合。按独立场景划分训练测试，报告速度分轴RMSE、偏差、失败率、耗时、条件数和积分轨迹误差。</p>
+      </section>
+
+      <section id="observability">
+<h2>07　失败案例与可观测性</h2><div class="equation" data-tex="H=A^TWA,\qquad\kappa(W^{1/2}A)=\sqrt{\lambda_{\max}(H)/\lambda_{\min}(H)}">condition number</div><p>正前方所有点即使数量再多，也无法估计侧向速度。窄方位导致侧向方差变大；3D点全在水平面时垂直速度完全不可辨。条件数描述相对病态，不代表绝对精度。最小特征值决定最弱约束。将垂直速度设为零是地面机器人先验，而不是观测证明。</p><p class="aside-note">在交互实验中把三维俯仰设为 0°，再对照宽角度的估计。窄角度时，即使拟合残差很小，横向速度也可能偏离真值。可从<a href="#coverage-figure">角度覆盖图</a>和<a href="#ellipse-figure">条件椭圆</a>检查是哪一方向缺少观测。</p>
+      </section>
+
+      <section id="robust">
+<h2>动态点太多时会发生什么？</h2><p>RANSAC抽取D个非退化方向、建立候选速度、统计标准化残差内点，再加权重估。假设独立随机采样、静态比例w、最小样本大小s、至少一次全静态采样概率p：</p><div class="equation" data-tex="N\ge\frac{\log(1-p)}{\log(1-w^s)}">sample budget</div><p>w=0.6、s=3、p=0.99时至少19次。这只是抽中全静态样本概率，不是正确求解概率。Huber IRLS以WLS初值、按min(1,δ/|e/σ|)调整权重。二者都可能被占多数的同向动态群体欺骗。模型残差小不代表真实静态。</p>
+      </section>
+
+      <section id="alias">
+<h2>速度折叠与符号检查</h2><div class="equation" data-tex="d_{\rm true}=d_{\rm meas}+2kv_{\max},\quad k\in\mathbb Z">velocity ambiguity</div><p>折叠使真实静态点偏离线性模型。实际v_max取决于同TX慢时间间隔和设备配置，应核对输出是否已经解模糊。IMU预测、多PRF或多假设可帮助选择整数，但预测错误也可能造成误解模糊。本实验仅展示折叠的失败模式。</p>
+      </section>
+
+      <section id="summary">
+<h2>08　本节总结</h2><ol class="takeaways"><li>静态点的径向速度是雷达速度在视线上的负投影。</li><li>测得许多点只是起点。估计几个速度分量，就要有能约束这些分量的方向覆盖。</li><li>同时检查速度误差、残差、条件数与不确定性。小残差可能伴随偏差或退化。</li><li>在真实系统中核对速度符号、时间对齐和杆臂，使用独立真值检查误差与覆盖率。</li></ol>
+      </section>
+
+      <section id="exercise">
+<h2>习题与答案</h2><details><summary>1. 一个正前方静态点能否估计侧向速度？</summary><p>不能，只提供一个投影约束。</p></details><details><summary>2. 三个共面方向能否估计任意三维速度？</summary><p>不能，秩不足。</p></details><details><summary>3. 为什么不能直接平均Doppler？</summary><p>方向不同，对同一速度的投影不同。</p></details><details><summary>4. WLS权重如何确定？</summary><p>独立已知方差模型下使用逆方差。</p></details><details><summary>5. 条件数小一定高精度吗？</summary><p>不一定，还需绝对信息量和模型正确。</p></details><details><summary>6. 动态多数时RANSAC是否可靠？</summary><p>可能选择错误运动群体。</p></details><details><summary>7. 折叠速度是否满足原静态模型？</summary><p>一般不满足，需处理模糊。</p></details><details><summary>8. 纯旋转能否由单雷达瞬时径向速度独立恢复？</summary><p>绕自身原点纯旋转不可直接观测。</p></details><details><summary>9. 置信椭圆如何验证？</summary><p>使用独立真值和重复试验检查覆盖率。</p></details><details><summary>10. 为什么转弯时需要杆臂修正？</summary><p>不同传感器原点的线速度受角速度与杆臂影响。</p></details>
+      </section>
+
+      <section id="papers">
+<h2>论文与复现路线</h2><p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11510964/" target="_blank" rel="noopener">DGRO</a>：速度约束、鲁棒估计和陀螺仪融合。<a href="https://github.com/christopherdoer/reve" target="_blank" rel="noopener">REVE开源项目</a>：3D雷达自速度估计。<a href="https://arxiv.org/search/?query=RAVE+radar+velocity+estimation&amp;searchtype=all" target="_blank" rel="noopener">RAVE论文检索</a>：比较异常值处理与零速检测。<a href="https://doi.org/10.3389/frsip.2023.1198205" target="_blank" rel="noopener">4DEgo</a>：学习式热力图运动估计。</p><p>复现前核对传感器、数据字段、时间戳、坐标、真值、许可证与评价协议。网页没有复现这些论文的真实实验。</p>
+      </section>
+
+      <section id="resources">
+<h2>代码与课程链接</h2><p><a href="./ego_velocity_demo.py" download>下载Python实验</a>：NumPy加权SVD、Huber与RANSAC，随机样本不同于网页。<a href="https://www.ti.com/en-us/design-development/educational-resources/video/series/mmwave-training-series">TI培训系列</a>：速度与角度估计模块。<a href="https://www.ipb.uni-bonn.de/msr2-2021/index.html">波恩大学移动感知课程</a>：配准与鲁棒估计；外链播放情况未验证。</p><p><a href="./slam-backend.html">上一课</a> · <a href="./heatmap-mapping.html">下一课：热力图配准与稠密建图</a> · <a href="../#radarcourse">返回雷达课程</a></p>
+      </section>
+      </article>
+    </div>
+  </main>
+  <footer>SJTU-mmWave-RadarLab · 个人科研学习平台 · 课程实验使用合成数据</footer>
+  <script type="module" src="../assets/ego-velocity-lesson.mjs?v=ego-textbook-1"></script>
+</body>
+</html>
