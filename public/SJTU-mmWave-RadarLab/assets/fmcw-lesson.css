@@ -950,4 +950,28 @@ article,section,figure,.tablewrap,.controls,.controls>*{min-width:0;max-width:10
   }
 }
 
+/* Keep every lesson diagram inside the phone viewport; enlarge SVG labels to compensate for the smaller viewBox. */
+@media (max-width: 600px) {
+  .ego-textbook .study-figure > svg,
+  .ego-textbook .lab-figures .study-figure > svg {
+    min-width: 0;
+  }
+
+  .ego-textbook .study-figure svg text {
+    font-size: 26px;
+  }
+
+  .ego-textbook .study-figure svg text.figure-small {
+    font-size: 22px;
+  }
+
+  .ego-textbook .study-figure svg text.chart-text {
+    font-size: 16px;
+  }
+
+  .ego-textbook .study-figure svg text.chart-title {
+    font-size: 18px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) { .ego-page { scroll-behavior: auto; } }
