@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+  <symbol id="roadmap" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
+  <symbol id="radarcourse" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14"/></symbol>
+  <symbol id="review" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="m9 13 2 2 4-5"/></symbol>
+  <symbol id="ai" viewBox="0 0 24 24"><path d="M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5"/></symbol>
+  <symbol id="papers" viewBox="0 0 24 24"><path d="M4 4v16m4-16v16m4-15v15m3-15 5 14M3 7h6m2 10h2"/></symbol>
+  <symbol id="research" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="m16.5 7.5-3 6-6 3 3-6z"/></symbol>
+  <symbol id="researchTools" viewBox="0 0 24 24"><path d="M14 4a6 6 0 0 0-3 7L3.7 18.3a2 2 0 0 0 3 3L14 14a6 6 0 0 0 7-7l-4 4-4-4 4-4Z"/></symbol>
+  <symbol id="outputs" viewBox="0 0 24 24"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6M8 16l4-1L21 6l-3-3-9 9zM16 5l3 3"/></symbol>
+  <symbol id="datasets" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.3"/><path d="M3.5 5.5v13a8.5 3.3 0 0 0 17 0v-13m-17 6.5a8.5 3.3 0 0 0 17 0"/></symbol>
+  <symbol id="hardware" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3M9 9h6v6H9z"/></symbol>
+  <symbol id="experiments" viewBox="0 0 24 24"><path d="M9 3h6M10 3v7L4 19q-1 2 1.5 2h13q2.5 0 1.5-2l-6-9V3M7 15q2-1.8 5 0t5 0"/></symbol>
+  <symbol id="teaching" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-12 2 3h3"/></symbol>
+  <symbol id="glossary" viewBox="0 0 24 24"><path d="M6 3h13v14H6a2 2 0 0 0 0 4h13M4 19V5q0-2 2-2M10 3v7l2-1.5 2 1.5V3"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="m6 18 12-12M7 6h11v11"/></symbol>
+  <symbol id="progress" viewBox="0 0 24 24"><path d="M3 3v17h18M8 15v-4m5 4V5m5 10V8"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.6"/><circle cx="19" cy="18" r="2.6"/><path d="M7.6 6H17a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9.4"/></symbol>
+  <symbol id="fusion" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10 7 6 15m8-8 4 8M8 18h8"/></symbol>
+</svg>
