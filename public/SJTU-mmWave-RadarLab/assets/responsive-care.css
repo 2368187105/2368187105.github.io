@@ -1,7 +1,7 @@
 
 /* Responsive media and table containment. All scrolling stays inside its panel. */
 html,body{max-width:100%;overflow-wrap:break-word}
-main,.shell>main,.section,.layout,.layout>article,article,section,.card,.panel,.tablewrap,.controls,.controls>*,.ai-chart-grid>*,.deep-card>div,.resource>*,.sectionhead>*{min-width:0;max-width:100%}
+.shell>main,.section,.layout,.layout>article,article,section,.card,.panel,.tablewrap,.controls,.controls>*,.ai-chart-grid>*,.deep-card>div,.resource>*,.sectionhead>*{min-width:0;max-width:100%}
 .tablewrap{display:block;max-width:100%;width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:auto}
 table{min-width:0;max-width:100%;width:100%;table-layout:auto}
 .tablewrap table{max-width:none;min-width:0}

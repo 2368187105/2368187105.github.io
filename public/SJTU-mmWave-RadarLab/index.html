@@ -3,54 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101c32">
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="SJTU-mmWave-RadarLab：毫米波雷达 SLAM、机器学习与深度学习科研学习平台，涵盖西瓜书学习路线、AI+Radar论文、交互式神经网络和雷达实验。">
 <title>SJTU-mmWave-RadarLab · 毫米波雷达 SLAM + AI 学习中心</title>
 <link rel="canonical" href="https://2368187105.github.io/SJTU-mmWave-RadarLab/">
-<link rel="stylesheet" href="./assets/radarlab.css?v=20261213-24">
-<link rel="stylesheet" href="./assets/workspace.css?v=20261213-24">
-<link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261213-24">
-<style>
-.nav button.deep-nav{background:#244b79;color:white;font-weight:800;border:1px solid #5079a7}.nav button.deep-nav.active{background:#3264d8;border-color:#8cb0ff}
-.deep-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px;margin:0 0 14px;border-radius:14px;background:linear-gradient(120deg,#152b48,#254e7b);color:white}
-.deep-hero h2{font-size:clamp(23px,3vw,32px);line-height:1.3;margin:4px 0 6px}.deep-hero p{font-size:13px;color:#d5e2f2;margin:0 0 14px}.deep-kicker{font-size:10px;letter-spacing:1px;color:#a7caef;font-weight:800}.deep-count{text-align:center;border-left:1px solid #6984a6;padding-left:22px;flex:none}.deep-count strong{display:block;font-size:40px;line-height:1.1}.deep-count small{font-size:11px;color:#cfdded}
-.deep-entry{display:inline-block;padding:10px 16px;background:white;color:#193b65;border-radius:8px;font-size:14px;font-weight:800}.deep-entry:hover{background:#e4efff;text-decoration:none}
-.deep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}.deep-card{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid #d6e2ef;background:white;border-radius:12px;box-shadow:var(--shadow);color:var(--ink);min-width:0}.deep-card:hover{text-decoration:none;border-color:#3264d8}.deep-number{flex:0 0 42px;height:42px;display:grid;place-items:center;background:#eaf1fa;color:#245b93;border-radius:9px;font-size:20px;font-weight:850}.deep-card h3{font-size:17px;margin:0 0 6px;line-height:1.4}.deep-card p{font-size:12px;color:var(--muted);margin:0 0 8px}.deep-card small{display:block;color:#52627c;font-size:11px}.deep-card strong{display:block;color:#3264d8;font-size:13px;margin-top:10px}
-@media(max-width:850px){.nav button.deep-nav{order:-1}.deep-grid{grid-template-columns:1fr}.deep-hero{padding:18px 15px}.deep-count{padding-left:12px}.deep-count strong{font-size:29px}}@media(max-width:390px){.deep-count{display:none}.deep-card{padding:13px}.deep-card h3{font-size:16px}}
-</style>
+<link rel="stylesheet" href="./assets/radarlab.css?v=20261215-26">
+<link rel="stylesheet" href="./assets/workspace.css?v=20261215-26">
+<link rel="stylesheet" href="./assets/vendor/katex.min.css?v=20261215-26">
+<link rel="icon" href="./assets/radar.svg">
+<link rel="stylesheet" href="./assets/study.css?v=26">
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
 <div class="shell">
 <aside>
-  <div class="brand"><div class="mark">R</div><span>SJTU-mmWave-RadarLab</span></div>
-  <div class="sub">MILLIMETER-WAVE RADAR · SLAM RESEARCH HUB</div>
+  <div class="brand"><img width="28" height="28" alt="" src="./assets/radar.svg"><span>SJTU-mmWave-RadarLab</span></div>
+  <div class="sub">个人科研学习平台 · 非学校官方实验室</div>
   <nav class="nav" aria-label="主导航">
-    <div class="navlabel">WORKSPACE</div>
+    <div class="navlabel">学习</div>
     <button class="active" data-tab="overview"><span>⌂</span>总览</button>
     <button data-tab="roadmap"><span>◫</span>学习路线</button>
     <button data-tab="radarcourse"><span>▣</span>雷达专业课程</button>
     <button data-tab="review"><span>✓</span>刷题与错题本</button>
     <button data-tab="ai"><span>✦</span>AI + 雷达</button>
-    <button data-tab="papers"><span>▤</span>论文库</button>
+    <div class="navlabel">科研</div><button data-tab="papers"><span>▤</span>论文库</button>
     <button data-tab="research"><span>◎</span>科研创新导航</button>
     <button data-tab="researchTools"><span>∑</span>科研工具</button>
     <button data-tab="outputs"><span>▧</span>科研产出</button>
     <button data-tab="datasets"><span>▦</span>数据集</button>
     <button data-tab="hardware"><span>⌁</span>硬件与代码</button>
     <button data-tab="experiments"><span>◉</span>实验计划</button>
-    <button data-tab="teaching"><span>∿</span>交互教学</button>
+    <div class="navlabel">练习与速查</div><button data-tab="teaching"><span>∿</span>交互教学</button>
     <button data-tab="glossary"><span>Ａ</span>术语速查</button>
   </nav>
-  <div class="asidefoot">PERSONAL RESEARCH HUB<br>个人科研学习平台 · 非学校官方实验室</div>
+  <div class="asidefoot">进度与笔记保存在当前浏览器</div>
 </aside>
 <main id="main">
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top">
     <div>
-      <div class="eyebrow">RADAR RESEARCH WORKSPACE · 2026.12.13 v25 · 品牌与网址更新</div>
+      <div class="eyebrow">毫米波雷达  /  SLAM  /  智能感知</div>
       <h1>SJTU-mmWave-RadarLab</h1>
-      <div class="lead">一个开放的毫米波雷达 SLAM 学习与科研工作台：从 FMCW 信号处理、机器学习到定位建图，提供论文索引、学习路线、实验工具与研究笔记。持续更新。</div>
+      <div class="lead">沿着回波处理、目标检测和定位建图这条路线，学习雷达原理，验证算法，记录复现实验。</div>
     </div>
     <div class="actions">
       <a class="btn primary" target="_blank" rel="noopener" href="https://scholar.google.com/scholar?q=millimeter+wave+radar+SLAM+odometry">检索最新论文 ↗</a>
@@ -58,7 +52,12 @@
     </div>
   </header>
   <section id="overview" class="section active">
-    <div class="callout"><b>如何使用 SJTU-mmWave-RadarLab</b><p>初学者从系统课程与术语开始；科研人员可直接查看创新导航、论文库与本地实验工具。公开知识无需登录。个人进度只保存在当前设备，访客看不到其他人的记录。</p><div class="links"><a class="btn" href="#roadmap">学习路线</a><a class="btn" href="#papers">论文索引</a><a class="btn" href="#research">科研创新导航</a><a class="btn" href="#researchTools">科研工具</a></div></div>
+    <div class="start-paths">
+      <a href="#radarcourse"><b>雷达专业课程 →</b>从 FMCW 到机器人主动感知，按顺序阅读 18 篇专题。</a>
+      <a href="#teaching/icp"><b>交互教学 →</b>配准两帧点云，看看残差为何会误导你。</a>
+      <a href="#experiments"><b>实验工作簿 →</b>关联论文，记录采集条件、参数和失败原因。</a>
+    </div>
+    <p class="privacy">公开内容无需登录。个人进度和实验记录保存在当前浏览器，请定期备份，附件需单独保存。</p>
     <details class="card" id="personalWorkspace"><summary>我的学习工作台 · 展开个人进度</summary><div class="stats">
     <div class="stat"><b id="readCount">0 / 8</b><small>已读论文（合并重复条目）</small></div>
     <div class="stat"><b>8</b><small>公开数据集入口</small></div>
@@ -113,7 +112,9 @@
   </section>
 
   <section id="radarcourse" class="section">
-    <div class="deep-hero" id="deep-lessons"><div><div class="deep-kicker">DEEP DIVE · 教材式专业学习</div><h2>深度专题</h2><p>完整推导、原理图、交互仿真、视频与 Python 实验。点击下方专题卡片开始学习。</p></div><div class="deep-count"><strong>18</strong><small>已发布专题</small></div></div><div class="deep-grid"><a class="deep-card" href="./lessons/fmcw.html"><span class="deep-number">01</span><div><h3>FMCW 原理与距离估计</h3><p>扫频、回波延迟、混频、距离 FFT、采样与分辨率。</p><small>10 小节 · 6 题 · 频谱仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/doppler.html"><span class="deep-number">02</span><div><h3>Doppler FFT 与速度估计</h3><p>跨 Chirp 相位、固定 Range Bin、RD 图、速度模糊、TDM 与自运动。</p><small>11 小节 · 8 题 · RD 仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/aoa.html"><span class="deep-number">03</span><div><h3>AoA、MIMO 与虚拟阵列</h3><p>相位差推导、空间FFT、栅瓣、真实AWR6843AOP阵列与TDM运动补偿。</p><small>12 小节 · 8 题 · 空间谱及虚拟阵列仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/cfar.html"><span class="deep-number">04</span><div><h3>CFAR 与目标检测</h3><p>恒虚警推导、四种检测器公平比较、二维CFAR、统计验证与SLAM消融。</p><small>12 小节 · 10 题 · 四算法与二维检测实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/capon-music.html"><span class="deep-number">05</span><div><h3>Capon 与 MUSIC 测角</h3><p>协方差、MVDR推导、噪声子空间、相干多径与三种测角算法对照。</p><small>12 小节 · 9 题 · 三算法空间谱与特征值实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/radar-maps.html"><span class="deep-number">06</span><div><h3>雷达点云与热力图</h3><p>ADC、Radar Cube、RD、RA、XY反射图与点云；完整信号处理实验及SLAM对照。</p><small>12 小节 · 10 题 · 四种数据表示与CSV导出</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/multipath.html"><span class="deep-number">07</span><div><h3>多径效应与动态点抑制</h3><p>镜像传播、相干叠加、Doppler残差、鲁棒估计与跨帧一致性。</p><small>12 小节 · 9 题 · 三组交互实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/vital-signs.html"><span class="deep-number">08</span><div><h3>相位处理与生命体征</h3><p>IQ、解缠、呼吸谐波、多bin质量与椅背检测。</p><small>12 小节 · 10 题 · 多bin频谱与CSV导出</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/registration.html"><span class="deep-number">09</span><div><h3>ICP、NDT 与雷达里程计</h3><p>刚体变换、最近邻、分布匹配、ZNCC、退化与位姿评价。</p><small>12 小节 · 10 题 · 配准迭代与热力图搜索</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/slam-backend.html"><span class="deep-number">10</span><div><h3>SLAM 后端与 Radar-IMU 融合</h3><p>IMU传播、EKF/ESKF、预积分、因子图、回环及系统实验。</p><small>13 小节 · 10 题 · 融合与位置图优化实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/ego-velocity.html"><span class="deep-number">11</span><div><h3>Doppler Ego-motion 自运动估计</h3><p>二维/三维速度、WLS、RANSAC、Huber、可观测性与统计验证。</p><small>13 小节 · 10 题 · 鲁棒估计及覆盖率实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/heatmap-mapping.html"><span class="deep-number">12</span><div><h3>雷达热力图配准与稠密建图</h3><p>有效掩码、SE(2)搜索、亚网格细化、多解与多帧地图融合。</p><small>13 小节 · 10 题 · 配准及反射地图实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/multimodal.html"><span class="deep-number">13</span><div><h3>雷达、视觉与IMU多模态融合</h3><p>投影、时空标定、跨模态关联、松紧耦合与异步融合。</p><small>14 小节 · 10 题 · 投影与传感器退化实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/reproduction.html"><span class="deep-number">14</span><div><h3>Radar SLAM 数据集与论文复现</h3><p>数据选型、格式解析、轨迹评价与复现记录。</p><small>13 小节 · 10 题 · 本地CSV评估与模板</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/radar-features.html"><span class="deep-number">15</span><div><h3>深度学习雷达特征提取</h3><p>CNN、PointNet、Attention、时序匹配与真实训练实验。</p><small>13 小节 · 10 题 · 浏览器CNN训练与PyTorch代码</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/superresolution.html"><span class="deep-number">16</span><div><h3>毫米波雷达超分辨成像</h3><p>带宽、虚拟孔径、相干后向投影、位姿误差与学习式重建。</p><small>12 小节 · 10 题 · 双目标与相干成像实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/autonomous-slam.html"><span class="deep-number">17</span><div><h3>室内移动机器人自主SLAM</h3><p>占据地图、局部定位、A*、Frontier探索与动态障碍。</p><small>13 小节 · 10 题 · 自主探索仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/active-vital.html"><span class="deep-number">18</span><div><h3>机器人主动感知与生命体征监测</h3><p>观测位姿、路径选择、多Bin IQ、质量反馈与科研验证。</p><small>13 小节 · 10 题 · 位姿与生命体征实验</small><strong>开始学习 →</strong></div></a></div>
+    <div class="deep-hero" id="deep-lessons"><div><div class="deep-kicker">雷达专业课程</div><h2>深度专题</h2><p>选择一课阅读推导、运行仿真，或下载配套的 Python 示例。</p></div><div class="deep-count"><strong>18</strong><small>已发布专题</small></div></div><div class="course-filter" role="group" aria-label="筛选专题">
+    <button aria-pressed="true" data-group="0">全部专题</button><button aria-pressed="false" data-group="1">信号处理与检测</button><button aria-pressed="false" data-group="2">定位建图与融合</button><button aria-pressed="false" data-group="3">深度学习与应用</button></div>
+    <div class="deep-grid"><a class="deep-card" href="./lessons/fmcw.html"><span class="deep-number">01</span><div><h3>FMCW 原理与距离估计</h3><p>扫频、回波延迟、混频、距离 FFT、采样与分辨率。</p><small>10 小节 · 6 题 · 频谱仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/doppler.html"><span class="deep-number">02</span><div><h3>Doppler FFT 与速度估计</h3><p>跨 Chirp 相位、固定 Range Bin、RD 图、速度模糊、TDM 与自运动。</p><small>11 小节 · 8 题 · RD 仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/aoa.html"><span class="deep-number">03</span><div><h3>AoA、MIMO 与虚拟阵列</h3><p>相位差推导、空间FFT、栅瓣、真实AWR6843AOP阵列与TDM运动补偿。</p><small>12 小节 · 8 题 · 空间谱及虚拟阵列仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/cfar.html"><span class="deep-number">04</span><div><h3>CFAR 与目标检测</h3><p>恒虚警推导、四种检测器公平比较、二维CFAR、统计验证与SLAM消融。</p><small>12 小节 · 10 题 · 四算法与二维检测实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/capon-music.html"><span class="deep-number">05</span><div><h3>Capon 与 MUSIC 测角</h3><p>协方差、MVDR推导、噪声子空间、相干多径与三种测角算法对照。</p><small>12 小节 · 9 题 · 三算法空间谱与特征值实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/radar-maps.html"><span class="deep-number">06</span><div><h3>雷达点云与热力图</h3><p>ADC、Radar Cube、RD、RA、XY反射图与点云；完整信号处理实验及SLAM对照。</p><small>12 小节 · 10 题 · 四种数据表示与CSV导出</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/multipath.html"><span class="deep-number">07</span><div><h3>多径效应与动态点抑制</h3><p>镜像传播、相干叠加、Doppler残差、鲁棒估计与跨帧一致性。</p><small>12 小节 · 9 题 · 三组交互实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/vital-signs.html"><span class="deep-number">08</span><div><h3>相位处理与生命体征</h3><p>IQ、解缠、呼吸谐波、多bin质量与椅背检测。</p><small>12 小节 · 10 题 · 多bin频谱与CSV导出</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/registration.html"><span class="deep-number">09</span><div><h3>ICP、NDT 与雷达里程计</h3><p>刚体变换、最近邻、分布匹配、ZNCC、退化与位姿评价。</p><small>12 小节 · 10 题 · 配准迭代与热力图搜索</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/slam-backend.html"><span class="deep-number">10</span><div><h3>SLAM 后端与 Radar-IMU 融合</h3><p>IMU传播、EKF/ESKF、预积分、因子图、回环及系统实验。</p><small>13 小节 · 10 题 · 融合与位置图优化实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/ego-velocity.html"><span class="deep-number">11</span><div><h3>Doppler Ego-motion 自运动估计</h3><p>二维/三维速度、WLS、RANSAC、Huber、可观测性与统计验证。</p><small>13 小节 · 10 题 · 鲁棒估计及覆盖率实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/heatmap-mapping.html"><span class="deep-number">12</span><div><h3>雷达热力图配准与稠密建图</h3><p>有效掩码、SE(2)搜索、亚网格细化、多解与多帧地图融合。</p><small>13 小节 · 10 题 · 配准及反射地图实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/multimodal.html"><span class="deep-number">13</span><div><h3>雷达、视觉与IMU多模态融合</h3><p>投影、时空标定、跨模态关联、松紧耦合与异步融合。</p><small>14 小节 · 10 题 · 投影与传感器退化实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/reproduction.html"><span class="deep-number">14</span><div><h3>Radar SLAM 数据集与论文复现</h3><p>数据选型、格式解析、轨迹评价与复现记录。</p><small>13 小节 · 10 题 · 本地CSV评估与模板</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/radar-features.html"><span class="deep-number">15</span><div><h3>深度学习雷达特征提取</h3><p>CNN、PointNet、Attention、时序匹配与真实训练实验。</p><small>13 小节 · 10 题 · 浏览器CNN训练与PyTorch代码</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/superresolution.html"><span class="deep-number">16</span><div><h3>毫米波雷达超分辨成像</h3><p>带宽、虚拟孔径、相干后向投影、位姿误差与学习式重建。</p><small>12 小节 · 10 题 · 双目标与相干成像实验</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/autonomous-slam.html"><span class="deep-number">17</span><div><h3>室内移动机器人自主SLAM</h3><p>占据地图、局部定位、A*、Frontier探索与动态障碍。</p><small>13 小节 · 10 题 · 自主探索仿真</small><strong>开始学习 →</strong></div></a><a class="deep-card" href="./lessons/active-vital.html"><span class="deep-number">18</span><div><h3>机器人主动感知与生命体征监测</h3><p>观测位姿、路径选择、多Bin IQ、质量反馈与科研验证。</p><small>13 小节 · 10 题 · 位姿与生命体征实验</small><strong>开始学习 →</strong></div></a></div>
     <div id="radarVideoLibrary" class="video-library"></div>
     <div class="sectionhead"><h2>14章基础课程概览</h2><span class="hint">深度专题与基础讲义相互补充</span></div>
     <div class="callout"><b>学习方法</b><p>先理解物理模型和公式，再做计算题、仿真实验和真实采集。每章为原创入门讲义，不代替完整教材和TI技术文档。</p><div class="links"><a href="#teaching">交互实验室</a><a href="#glossary">术语库</a><a href="#review">知识自测</a><a href="https://www.ti.com/en-us/design-development/educational-resources/video/series/mmwave-training-series" target="_blank" rel="noopener noreferrer">TI 官方课程</a></div></div>
@@ -317,21 +318,68 @@
   </section>
 
   <section id="teaching" class="section">
-    <div class="sectionhead"><h2>AoA 与 CFAR 交互实验</h2><span class="hint">理想模型与合成数据</span></div>
-    <div class="grid"><article class="card"><h3>AoA：相位差与到达角</h3><p>理想远场均匀线阵，相邻通道相位差 Δφ=2π(d/λ)sinθ。通过主值观察相位折叠。此实验不是完整MIMO测角算法。</p><label>目标角度（°）<input id="hubAngle" type="range" min="-90" max="90" step="1" value="30"></label><label>阵元间距（波长倍数）<input id="hubSpacing" type="range" min="0.1" max="1.5" step="0.05" value="0.5"></label><p id="hubAoaOut" class="lesson-output"></p></article>
-    <article class="card"><h3>CA-CFAR：自适应检测</h3><p>每侧8个参考单元、2个保护单元；红线为阈值，橙柱为CUT，蓝柱为其他单元。Pfa公式假设独立指数功率噪声；这里使用确定性合成背景，不用于估计实际虚警率。</p><label>log10(Pfa)<input id="hubPfa" type="range" min="-6" max="-1" step="0.5" value="-3"></label><label>目标功率<input id="hubAmp" type="range" min="0" max="25" step="0.5" value="12"></label><p id="hubCfarOut" class="lesson-output"></p><div id="hubCfarChart" class="lesson-output"></div></article></div>
-    <article class="card"><h2>Doppler Ego-Motion：二维自身速度</h2><p>静态点满足 vr = −vx cosθ − vy sinθ（远离为正）。模拟 24 个反射点，用普通最小二乘估计自身速度。动态点以红色显示，会偏置估计；本例不使用鲁棒剔除。窄方位分布会使横向速度不可观测。</p>
-    <label>真实 vx (m/s)<input id="egoVx" type="number" min="-20" max="20" step="0.1" value="2"></label><label>真实 vy (m/s)<input id="egoVy" type="number" min="-20" max="20" step="0.1" value="1"></label><label>噪声标准差 (m/s)<input id="egoNoise" type="number" min="0" max="2" step="0.05" value="0.1"></label><label>动态目标数<input id="egoDynamic" type="number" min="0" max="12" value="0"></label><label>反射点方位分布<select id="egoGeometry"><option value="wide">−75° 至 75°</option><option value="narrow">−1° 至 1°（近退化）</option><option value="line">全部 0°（退化）</option></select></label><button id="egoRun" class="btn primary" type="button">重新估计</button><p id="egoResult" aria-live="polite"></p><div id="egoPlot" class="lesson-output"></div><div class="tablewrap"><table><thead><tr><th>方位角</th><th>径向速度 m/s</th><th>拟合残差</th><th>类型</th></tr></thead><tbody id="egoPoints"></tbody></table></div></article>
-    <div class="sectionhead"><h2>信号处理与 SLAM 交互实验</h2></div>
-    <div class="callout"><b>浏览器实际计算的合成数据教学</b><p>这里运行离散傅里叶变换与二维点到点 ICP，帮助理解公式与算法。未连接真实雷达，不构成科研性能评测；不包含运动补偿、CFAR、回环或完整 SLAM。</p></div>
-    <article class="card"><h3>1 · FMCW 距离 FFT</h3><p>实数拍频信号，256 个样本覆盖 40 μs 完整 chirp，采样率 6.4 MHz。fb = 2(B/T)R/c，FFT 分辨率 ΔR = c/(2B)。加入固定的小幅干扰，观测栅格误差。</p>
-      <label>距离（1–18 m）<input id="rangeDistance" type="range" min="1" max="18" step="0.1" value="5"></label><label>带宽（0.2–1 GHz）<input id="rangeBandwidth" type="range" min="0.2" max="1" step="0.1" value="1"></label>
-      <p id="rangeResult" class="lesson-output" aria-live="polite"></p><div id="rangeChart" class="lesson-output"></div></article>
-    <article class="card"><h3>2 · 慢时间 Doppler FFT</h3><p>60 GHz、64 个 chirp、相邻 chirp 间隔 100 μs；使用复数慢时间信号区分正负速度。fd = 2v/λ；这里约定正速度产生正相位增长，只表示径向速度。</p>
-      <label>径向速度（−10–10 m/s）<input id="dopplerVelocity" type="range" min="-10" max="10" step="0.1" value="2"></label><p id="dopplerResult" class="lesson-output" aria-live="polite"></p><div id="dopplerChart" class="lesson-output"></div></article>
-    <article class="card"><h3>3 · 二维点到点 ICP 单步配准</h3><p>绿色为参考点，蓝色为有扰动的观测。每步重新寻找最近邻，闭式计算平移与旋转，再变换蓝色点。视场缺失、重复结构和错误初值可能导致局部最优；残差低并不保证真实轨迹正确。</p>
-      <label>最大匹配距离（米）<input id="icpGate" type="number" min="0.05" max="5" step="0.05" value="2"></label><div class="links"><button id="icpStep" class="btn primary" type="button">单步迭代</button><button id="icpReset" class="btn" type="button">重置</button></div><p id="icpResult" aria-live="polite">初始扰动 +6°、(+0.6,−0.3) m。</p><div id="icpChart" class="lesson-output"></div></article>
-  </section>
+    <div class="deep-kicker">交互教学 · 合成数据</div>
+    <h2>从距离谱到点云配准</h2>
+    <p>选择一个问题，在浏览器中计算并对照结果。以下实验未连接真实雷达，数据不会写入实验工作簿。</p>
+    <nav class="lab-nav" aria-label="选择交互实验">
+      <a data-lab="range" href="#teaching/range">距离 FFT</a>
+      <a data-lab="doppler" href="#teaching/doppler">速度 FFT</a>
+      <a data-lab="aoa" href="#teaching/aoa">AoA 测角</a>
+      <a data-lab="cfar" href="#teaching/cfar">CFAR 检测</a>
+      <a data-lab="ego" href="#teaching/ego">自运动估计</a>
+      <a data-lab="icp" href="#teaching/icp">ICP 配准</a>
+    </nav>
+    <article class="card" id="lab-range" hidden>
+      <h3>目标在移动，为什么距离读数会跳格？</h3>
+      <p>用一段实数拍频信号模拟单个反射体。带宽固定在 1 GHz，将距离从 5.0 m 缓慢推到 5.3 m，观察峰值所在的格子。再把带宽减半，比较读数的最小步长。</p>
+      <div class="lab-controls"><label>距离（1–18 m）<input id="rangeDistance" type="range" min="1" max="18" step="0.1" value="5"></label><label>带宽（0.2–1 GHz）<input id="rangeBandwidth" type="range" min="0.2" max="1" step="0.1" value="1"></label>
+      </div><p id="rangeResult" class="lesson-output" aria-live="polite"></p><div id="rangeChart" class="lesson-output"></div>
+      <p>固定 40 μs 扫频时间，拍频 fᵦ = 2(B/T)R/c。以 6.4 MHz 采 256 点，加入固定小幅干扰。直接取峰时只能选离散频点，完整扫频下网格间距为 c/(2B)。真实测距还受噪声和峰值插值影响。</p>
+      <a href="./lessons/fmcw.html#lab">跟着四组参数分辨两个目标 →</a>
+    </article>
+    <article class="card" id="lab-doppler" hidden>
+      <h3>目标换个方向运动，峰会移到哪里？</h3>
+      <p>在同一个距离单元中观察 64 个 chirp。把速度从 +2 m/s 调到 0，再调到 −2 m/s，对照峰与零速刻度的相对位置。</p>
+      <div class="lab-controls"><label>径向速度（−10–10 m/s）<input id="dopplerVelocity" type="range" min="-10" max="10" step="0.1" value="2"></label></div><p id="dopplerResult" class="lesson-output" aria-live="polite"></p><div id="dopplerChart" class="lesson-output"></div>
+      <p>这里正速度对应相位增长，复数慢时间信号保留旋转方向。载频 60 GHz，相邻 chirp 间隔 100 μs，fᴅ = 2v/λ。峰只给出径向分量，横向运动也可能测得接近零速。</p>
+      <a href="./lessons/doppler.html">阅读慢时间采样与速度模糊 →</a>
+    </article>
+    <article class="card" id="lab-aoa" hidden>
+      <h3>为什么不同方向会测到相同相位差？</h3>
+      <p>模拟远场平面波入射到均匀线阵。先设 60°，将阵元间距从 0.5λ 增至 1λ。观察理论相位差何时超过 π，以及主值何时跳到负数。</p>
+      <div class="lab-controls"><label>目标角度（°）<input id="hubAngle" type="range" min="-90" max="90" step="1" value="30"></label><label>阵元间距（波长倍数）<input id="hubSpacing" type="range" min="0.1" max="1.5" step="0.05" value="0.5"></label></div><p id="hubAoaOut" class="lesson-output"></p>
+      <p>相邻阵元相位差为 Δφ = 2π(d/λ)sinθ。接收机只能直接分辨相差不到一圈的相位，整圈差异会折回同一个主值。实际测角还要检查阵元坐标和通道标定。</p>
+      <a href="./lessons/aoa.html">查看阵列方向图与栅瓣 →</a>
+    </article>
+    <article class="card" id="lab-cfar" hidden>
+      <h3>同一个回波，为什么有时能通过检测？</h3>
+      <p>在 65 个距离单元中，检验编号 32 的橙色柱（CUT）。先将功率从 12 调到 16，看它能否超过红线。再保持功率为 16，把 log₁₀(Pfa) 从 −3 调到 −5。</p>
+      <div class="lab-controls"><label>虚警概率的常用对数 log₁₀(Pfa)<input id="hubPfa" type="range" min="-6" max="-1" step="0.5" value="-3"></label><label>待测单元功率<input id="hubAmp" type="range" min="0" max="25" step="0.5" value="12"></label></div><p id="hubCfarOut" class="lesson-output"></p><div id="hubCfarChart" class="lesson-output"></div>
+      <p>两侧各跳过 2 个灰色保护单元，避免目标能量泄漏抬高背景估计。取两侧各 8 个绿色参考单元的平均功率，乘以系数 α，得到该处门限。目标虚警概率越低，要求越严格。</p>
+      <p>α = 16(Pfa<sup>−1/16</sup> − 1) 假设独立的指数分布噪声功率。此处背景固定，不能据此统计实测虚警率。边缘缺少完整窗口，因此红线只画在有效区域。</p>
+      <a href="./lessons/cfar.html#lab">进入 CFAR 专题实验 →</a>
+    </article>
+    <article class="card" id="lab-ego" hidden>
+      <h3>只看正前方，能估计横向速度吗？</h3>
+      <p>模拟 24 个反射点，保持速度和噪声不变。把方位分布由宽改窄，点击“重新估计”，比较横向误差与条件数。最后试试全部 0°。</p>
+      <div class="lab-controls"><label>真实 vx (m/s)<input id="egoVx" type="number" min="-20" max="20" step="0.1" value="2"></label><label>真实 vy (m/s)<input id="egoVy" type="number" min="-20" max="20" step="0.1" value="1"></label><label>噪声标准差 (m/s)<input id="egoNoise" type="number" min="0" max="2" step="0.05" value="0.1"></label><label>动态目标数<input id="egoDynamic" type="number" min="0" max="12" value="0"></label><label>反射点方位分布<select id="egoGeometry"><option value="wide">−75° 至 75°</option><option value="narrow">−1° 至 1°（近退化）</option><option value="line">全部 0°（退化）</option></select></label><button id="egoRun" class="btn primary" type="button">重新估计</button></div><p id="egoResult" aria-live="polite"></p><div id="egoPlot" class="lesson-output"></div><details><summary>查看 24 个反射点和拟合残差</summary><div class="tablewrap"><table><thead><tr><th>方位角</th><th>径向速度 m/s</th><th>拟合残差</th><th>类型</th></tr></thead><tbody id="egoPoints"></tbody></table></div></details>
+      <p>静态点满足 vᵣ = −vₓ cosθ − vᵧ sinθ，远离为正。正前方的 sinθ 为零，横向分量缺少约束。回到宽视场，增加红色动态点，检查普通最小二乘受到了多少干扰。本例没有剔除动态点。</p>
+      <a href="./lessons/ego-velocity.html#lab">比较鲁棒估计方法 →</a>
+    </article>
+    <article class="card" id="lab-icp" hidden>
+      <h3>两帧点云的匹配残差变小，位姿就对了吗？</h3>
+      <p>机器人从两个位置观察同一组散射点。先看蓝色观测点连向哪个绿色参考圆环，再点“单步迭代”。比较两种误差后，换到重复走廊再试一次。</p>
+      <div class="lab-controls"><label>合成场景<select id="icpScene"><option value="room">房间 · 小幅偏移</option><option value="corridor">走廊 · 重复结构</option></select></label>
+      <label>最大匹配距离（米）<input id="icpGate" type="number" min="0.05" max="5" step="0.05" value="2"></label></div><div class="links"><button id="icpStep" class="btn primary" type="button">单步迭代</button><button id="icpReset" class="btn" type="button">重置</button></div><p id="icpResult" aria-live="polite"></p><div class="icp-view"><div id="icpChart" class="lesson-output"></div>
+      <p id="icpInsight"></p></div>
+      <details><summary>这一步的旋转和平移怎么算？</summary>
+      <p>每个蓝点在门限内选距离最近的参考点，允许多个观测选中同一点。分别减去两组匹配点的质心，得到 p′、q′。累计二维叉积和点积，取 Δψ = atan2(Σ p′×q′, Σ p′·q′)。先旋转，再用 Δt = q̄ − R(Δψ)p̄ 对齐质心。</p>
+      <p>表中每行用本轮固定的匹配对计算更新前后的均方根误差（RMSE）。图上显示重新搜索后的下一轮配对。真值误差用全部点与原始同编号参考点计算，只用于核验，求解时看不到编号。</p></details>
+      <div class="tablewrap"><table><thead><tr><th>轮次</th><th>匹配数</th><th>更新前 → 后 RMSE / m</th><th>Δψ / °</th><th>Δx / m</th><th>Δy / m</th></tr></thead><tbody id="icpHistory"></tbody></table></div>
+      <p>在真实走廊中，重复立柱可能让最近邻对应错位。可用独立测量的位姿或其他传感器核验。本例只做二维点到点配准，不包含完整的 SLAM 后端。</p>
+      <a href="./lessons/registration.html">继续学习 ICP 与雷达里程计 →</a>
+    </article>
+</section>
 
   <section id="glossary" class="section">
     <div class="sectionhead"><h2>雷达与 AI 术语库</h2><span class="hint" id="glossaryCount" aria-live="polite">118 个术语条目</span></div>
@@ -471,8 +519,8 @@
   <footer class="foot">SJTU-mmWave-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script type="module" src="./assets/main.mjs?v=20261213-24"></script>
-<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261213-24";setupLearningHub();</script>
-<script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261213-24";setupResearchWorkbench();</script>
+<script type="module" src="./assets/main.mjs?v=20261215-26"></script>
+<script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261215-26";setupLearningHub();</script>
+<script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261215-26";setupResearchWorkbench();</script>
 </body>
 </html>

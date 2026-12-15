@@ -1,4 +1,4 @@
-import './layout-care.mjs?v=24';
+import './layout-care.mjs?v=26';
 let engine;
 export function mathBlock(latex,fallback=''){
  const node=document.createElement('div');node.className='math-display';node.textContent=fallback||latex;

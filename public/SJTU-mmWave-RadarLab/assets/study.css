@@ -1,0 +1,106 @@
+:root {
+  --bg:#fff; --ink:#202f3b; --muted:#536779; --line:#dce4e7;
+  --blue:#09685f; --blue2:#e6f3f0; --shadow:none; --nav:#f5f8f8; --nav2:#e2f0ed;
+}
+body { font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.7 }
+html { scroll-behavior:auto }
+body .shell { max-width:1350px; grid-template-columns:252px minmax(0,1fr) }
+aside { color:var(--ink); border-right:1px solid var(--line); padding:22px 15px }
+.brand { font-size:15px; letter-spacing:0; gap:7px; margin-inline:4px }
+.sub, .asidefoot { color:var(--muted); font-size:11px; letter-spacing:0; margin:6px 5px 15px; border-color:var(--line) }
+.navlabel { color:#607482; font-size:12px; margin:17px 12px 6px }
+.nav button { color:#344d5c; padding:7px 12px; border-radius:4px; margin:1px 0 }
+.nav button span { color:var(--blue); font-size:15px; width:28px }
+.nav button.active, .nav button:hover { background:var(--nav2); color:var(--blue) }
+.nav button.active { font-weight:650 }
+main { padding-top:34px }
+.top { align-items:center; padding-bottom:22px; border-bottom:1px solid var(--line) }
+main:has(.section.active:not(#overview)) > .top { display:none }
+.top h1 { font-size:28px; margin:9px 0 }
+.top .actions { flex:none }
+.top .actions a { background:white; color:var(--blue); border-color:var(--line) }
+.btn, .stat, .card, .panel, .step, .term, .callout, .tablewrap, .feedcard, .searchrow input { border-radius:6px }
+.btn:hover { transform:none; border-color:var(--blue) }
+.card p, .step small, .term span, .links a, .callout p, .newsitem p { font-size:13px }
+.card h3 { font-size:15px }
+.hint, .tag { font-size:12px }
+.tag { color:var(--blue); border-radius:4px }
+.callout { border:0; border-left:3px solid var(--blue); background:var(--nav); border-radius:0 }
+.start-paths { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:24px }
+.start-paths a { display:block; color:var(--muted); font-size:13px }
+.start-paths b { display:block; color:var(--blue); font-size:16px; margin-bottom:4px }
+.privacy { font-size:12px; color:var(--muted); margin:17px 0 }
+#personalWorkspace { background:var(--nav); border:0; padding:12px 15px }
+.sectionhead h2 { font-size:18px }
+#overview .grid, .deep-grid { gap:0 30px }
+#overview .grid > .card, .deep-card { border:0; border-top:1px solid var(--line); padding:16px 0; border-radius:0 }
+.deep-hero { display:flex; justify-content:space-between; align-items:center; gap:18px }
+.deep-kicker { color:var(--blue); font-size:12px; letter-spacing:.7px; font-weight:650 }
+.deep-hero h2, #teaching > h2 { margin:5px 0; line-height:1.4; font-size:26px }
+.deep-hero p, #teaching > p { color:var(--muted); margin:5px 0 12px }
+.deep-count { text-align:center; flex:none; color:var(--muted) }
+.deep-count strong { display:block; font-size:25px; line-height:1.1; color:var(--blue) }
+.deep-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:28px }
+.deep-card:not([hidden]) { display:flex; align-items:flex-start; gap:12px; color:var(--ink); min-width:0 }
+.deep-card:hover { text-decoration:none; background:var(--nav) }
+.deep-number { color:var(--blue); font:600 14px/1.8 Consolas, monospace }
+.deep-card h3 { font-size:16px; margin:0 0 4px; line-height:1.5 }
+.deep-card p { margin:0 0 5px; color:var(--muted); font-size:13px }
+.deep-card small { font-size:12px; color:var(--muted) }
+.deep-card strong { margin-left:10px; color:var(--blue); font-size:12px }
+.course-filter, .lab-nav { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 17px }
+.course-filter button,.lab-nav a { border:1px solid var(--line); border-radius:5px; background:white; padding:7px 13px; font-size:13px; color:var(--ink); text-align:center }
+.course-filter [aria-pressed=true],.lab-nav [aria-current] { color:white; background:var(--blue); border-color:var(--blue) }
+#teaching { max-width:840px }
+#teaching article { padding:18px 0; border-radius:0; border:0; border-top:1px solid var(--line) }
+#teaching h3 { font-size:20px; color:var(--ink); margin-bottom:10px }
+#teaching p { font-size:14px; line-height:1.8; margin:8px 0 12px }
+.lab-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:10px 20px; align-items:end; padding:12px 16px; background:var(--nav); border-radius:5px }
+.lab-controls label { margin:0; font-size:13px }
+.lab-controls input, .lab-controls select { padding:7px; margin-top:4px; border-radius:4px }
+.lab-controls label input[type=range] { padding:0; min-height:26px; accent-color:var(--blue) }
+#teaching p:is(.lesson-output,#egoResult,#icpResult) { font-size:14px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums }
+#teaching .lesson-output svg { border:0; margin:auto; max-width:720px }
+#teaching .lesson-output svg text { font-size:13px; fill:#364f5e }
+#teaching .media-tools { justify-content:flex-end; margin:0 }
+#teaching details { padding:10px 0 }
+#teaching summary { cursor:pointer; color:var(--blue); font-weight:600 }
+#teaching .tablewrap { margin:10px 0 16px }
+#teaching th { font-size:12px }
+#teaching .lab-controls + .links { align-items:center }
+#icpInsight, #hubCfarOut { border-left:3px solid var(--blue); padding:7px 12px; background:var(--nav) }
+@media(max-width:1080px) {
+  .top { flex-direction:column; align-items:start; gap:8px }
+  .deep-grid { grid-template-columns:1fr }
+}
+@media(max-width:850px) {
+  body .shell { grid-template-columns:minmax(0,1fr) }
+  aside { padding:11px 13px 0; border-right:0; border-bottom:1px solid var(--line) }
+  .nav { margin-top:6px }
+  .nav button { padding:7px 10px; min-height:40px }
+  .nav button span { width:21px }
+  main { padding:20px 16px }
+  .top { padding-bottom:14px; margin-bottom:14px }
+  .top h1,.deep-hero h2,#teaching > h2 { font-size:22px }
+  .deep-hero p,#teaching > p { font-size:13px }
+  #teaching h3 { font-size:18px }
+  .start-paths { grid-template-columns:1fr; gap:12px; margin-top:12px }
+  .start-paths b { margin:0; font-size:15px }
+}
+@media(max-width:560px) {
+  .deep-count { display:none }
+  .course-filter,.lab-nav { display:grid; grid-template-columns:1fr 1fr }
+  .lab-nav { grid-template-columns:repeat(3,1fr) }
+  .course-filter button,.lab-nav a { padding:8px 2px }
+  .deep-card h3 { font-size:15px }
+  .lab-controls { padding:10px 12px; grid-template-columns:minmax(0,1fr) }
+  .btn { white-space:normal }
+}
+
+.brand { font-size:14px; letter-spacing:-.25px }
+.section { scroll-margin-top:145px }
+@media(min-width: 900px) {
+  .icp-view { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(185px,1fr); align-items:center; gap:22px }
+  .icp-view > * { min-width:0 }
+  #teaching .icp-view svg text { font-size:15px }
+}

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {icpExample} from '../public/SJTU-mmWave-RadarLab/assets/algorithms.mjs';
 import {normalize,createStore,safeURL} from '../public/SJTU-mmWave-RadarLab/assets/store.mjs';
 import {rangeLesson,dopplerLesson,transform,icpStep} from '../public/SJTU-mmWave-RadarLab/assets/algorithms.mjs';
 import {mergePapers,paperMetadata} from '../public/SJTU-mmWave-RadarLab/assets/research.mjs';
@@ -97,4 +99,35 @@ test('active vital formulas and resources',async()=>{const {default:katex}=await
 
 test('responsive layout and curated video resources cover all deep lessons',async()=>{const {videoResources}=await import('../public/SJTU-mmWave-RadarLab/assets/video-resources.mjs');const {videoMatches}=await import('../public/SJTU-mmWave-RadarLab/assets/layout-care.mjs');const h=fs.readFileSync('public/SJTU-mmWave-RadarLab/index.html','utf8');assert.ok(h.includes('id="radarVideoLibrary"')&&h.includes('id="aiVideoLibrary"'));assert.equal(new Set(videoResources.map(v=>v.id)).size,videoResources.length);assert.ok(videoResources.length>=25);for(const v of videoResources)assert.ok(safeURL(v.url)&&v.title&&v.source);const course=h.slice(h.indexOf('<section id="radarcourse"'),h.indexOf('<section id="review"'));for(const [,p]of course.matchAll(/class="deep-card" href="\.\/lessons\/([^"]+)\.html"/g))assert.ok(videoMatches(p).length>0,p);assert.ok(fs.readFileSync('public/SJTU-mmWave-RadarLab/assets/math-render.mjs','utf8').includes('layout-care.mjs'));assert.ok(fs.readFileSync('public/SJTU-mmWave-RadarLab/assets/responsive-care.css','utf8').includes('overflow-x:auto'));});
 
-test('renamed site has canonical path, preserved storage and old page redirects',()=>{const root='public/SJTU-mmWave-RadarLab/';const html=fs.readFileSync(root+'index.html','utf8');assert.ok(html.includes('<title>SJTU-mmWave-RadarLab'));assert.ok(html.includes('https://2368187105.github.io/SJTU-mmWave-RadarLab/'));assert.ok(fs.readFileSync(root+'assets/store.mjs','utf8').includes("'radarlab-v1'"));assert.ok(fs.readFileSync(root+'assets/files.mjs','utf8').includes("'radarlab-files'"));for(const legacy of ['public/radarlab/','public/SJTU-MmWave-RadarLab/']){const old=fs.readFileSync(legacy+'index.html','utf8');assert.ok(old.includes('location.replace("/SJTU-mmWave-RadarLab/"+location.search+location.hash)'));for(const file of fs.readdirSync(root+'lessons').filter(p=>p.endsWith('.html'))){assert.ok(fs.readFileSync(root+'lessons/'+file,'utf8').includes('SJTU-mmWave-RadarLab'));assert.ok(fs.readFileSync(legacy+'lessons/'+file,'utf8').includes('/SJTU-mmWave-RadarLab/lessons/'+file));}}});
+// On case-insensitive filesystems the old and new site paths resolve to the same
+// file. Inspect the exact legacy blobs in the Git index there. CI tests both on disk.
+function readRedirect(path){
+  if(path.startsWith('public/SJTU-MmWave-') &&
+     fs.realpathSync.native(path)===fs.realpathSync.native(path.replace('SJTU-MmWave-','SJTU-mmWave-'))){
+    return execFileSync('git',['show',':'+path],{encoding:'utf8'});
+  }
+  return fs.readFileSync(path,'utf8');
+}
+test('renamed site has canonical path, preserved storage and old page redirects',()=>{const root='public/SJTU-mmWave-RadarLab/';const html=fs.readFileSync(root+'index.html','utf8');assert.ok(html.includes('<title>SJTU-mmWave-RadarLab'));assert.ok(html.includes('https://2368187105.github.io/SJTU-mmWave-RadarLab/'));assert.ok(fs.readFileSync(root+'assets/store.mjs','utf8').includes("'radarlab-v1'"));assert.ok(fs.readFileSync(root+'assets/files.mjs','utf8').includes("'radarlab-files'"));for(const legacy of ['public/radarlab/','public/SJTU-MmWave-RadarLab/']){const old=readRedirect(legacy+'index.html');assert.ok(old.includes('location.replace("/SJTU-mmWave-RadarLab/"+location.search+location.hash)'));for(const file of fs.readdirSync(root+'lessons').filter(p=>p.endsWith('.html'))){assert.ok(fs.readFileSync(root+'lessons/'+file,'utf8').includes('SJTU-mmWave-RadarLab'));assert.ok(readRedirect(legacy+'lessons/'+file).includes('/SJTU-mmWave-RadarLab/lessons/'+file));}}});
+
+test('ICP can have zero residual and a two-metre position error in a repetitive corridor',()=>{
+  const {source,target}=icpExample(true);
+  const r=icpStep(source,target,1);
+  assert.equal(r.matches,9);
+  assert.ok(r.before>0 && r.rmse<1e-10);
+  for(const [i,[x,y]] of r.points.entries()){
+    assert.ok(Math.abs(x-target[i][0]-2)<1e-10);
+    assert.ok(Math.abs(y-target[i][1])<1e-10);
+  }
+});
+test('FMCW guided example keeps the same samples when padding, then resolves two nearby peaks',async()=>{
+  const {fmcwSpectrum}=await import('../public/SJTU-mmWave-RadarLab/assets/fmcw-lesson.mjs');
+  const a=fmcwSpectrum(1,6,256), b=fmcwSpectrum(1,6,1024), c=fmcwSpectrum(4,6,1024);
+  assert.equal(a.resolution,b.resolution);
+  assert.equal(a.grid,4*b.grid);
+  assert.equal(b.resolution,4*c.resolution);
+  a.spectrum.forEach((p,i)=>assert.ok(Math.abs(p.m-b.spectrum[4*i].m)<1e-8));
+  function peaks(r){return r.spectrum.filter((p,i,s)=>p.r>.9&&p.r<1.2&&p.db>-6&&p.m>s[i-1].m&&p.m>s[i+1].m);}
+  assert.equal(peaks(b).length,1);
+  assert.equal(peaks(c).length,2);
+});

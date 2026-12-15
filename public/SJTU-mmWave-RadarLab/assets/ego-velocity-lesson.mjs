@@ -162,63 +162,11 @@ function drawExperimentPlots(elements, data, fitResult, config) {
   dotLegend(ellipse, 186, 347, colors.estimate, '估计中心');
 }
 
-function setupReading() {
-  const toggle = document.getElementById('chapterToggle');
-  const toc = document.getElementById('lessonToc');
-  const progress = document.getElementById('readingProgress');
-  const article = document.getElementById('lesson-content');
-  const narrow = window.matchMedia('(max-width: 950px)');
-  const setOpen = open => {
-    toc.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? '收起本课目录' : '展开本课目录';
-  };
-  toggle.hidden = false;
-  setOpen(!narrow.matches);
-  narrow.addEventListener('change', () => setOpen(!narrow.matches));
-  toggle.addEventListener('click', () => setOpen(toc.hidden));
-  toc.addEventListener('click', event => {
-    const link = event.target.closest('a[href^="#"]');
-    if (!link || !narrow.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-    if (!heading) return;
-    setOpen(false);
-    // The browser updates the hash and scrolls after the collapsed menu is laid out.
-    if (event.detail === 0) toggle.focus({preventScroll: true});
-  });
-
-  function updateReading() {
-    const rect = article.getBoundingClientRect();
-    const articleStart = rect.top + window.scrollY;
-    const scrollLength = Math.max(1, rect.height - window.innerHeight + 34);
-    progress.value = Math.max(0, Math.min(100, 100 * (window.scrollY - articleStart + 24) / scrollLength));
-    const sections = [...article.querySelectorAll(':scope > section')];
-    const activationLine = narrow.matches ? 120 : 105;
-    const current = sections.filter(section => section.getBoundingClientRect().top <= activationLine).at(-1) ?? sections[0];
-    for (const link of toc.querySelectorAll('a')) {
-      if (link.hash === `#${current.id}`) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
-  }
-  let pending = false;
-  const schedule = () => {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(() => { pending = false; updateReading(); });
-  };
-  window.addEventListener('scroll', schedule, {passive: true});
-  window.addEventListener('resize', schedule);
-  window.addEventListener('hashchange', schedule);
-  new ResizeObserver(schedule).observe(article);
-  updateReading();
-}
-
 function init() {
-  const byId = id => document.getElementById(id);
+  const byId = id => document.getElementById(id === 'alias' ? 'aliasLab' : id);
   for (const element of document.querySelectorAll('[data-tex]')) {
     element.replaceWith(mathBlock(element.dataset.tex, element.textContent));
   }
-  setupReading();
   const elements = Object.fromEntries(['profile', 'residual', 'coverage', 'ellipse'].map(id => [id, byId(id)]));
   const fields = ['dim', 'az', 'el', 'dyn', 'noise', 'gate', 'alias'];
   const methods = byId('method');

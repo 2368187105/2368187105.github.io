@@ -1,3 +1,4 @@
+import {plotPower} from './charts.mjs';
 import {mathBlock} from './math-render.mjs';
 const KEY='radarlab-learning-v1';
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
@@ -5,7 +6,7 @@ export function caCfar(power,index,training=8,guard=2,pfa=.001){
  if(!(pfa>0&&pfa<1)||training<1||guard<0||index-training-guard<0||index+training+guard>=power.length)return null;
  let sum=0;for(let j=guard+1;j<=guard+training;j++)sum+=power[index-j]+power[index+j];
  const N=training*2,alpha=N*(Math.pow(pfa,-1/N)-1),threshold=alpha*sum/N;
- return {threshold,detected:power[index]>threshold};
+ return {mean:sum/N,alpha,threshold,detected:power[index]>threshold};
 }
 export function aoaPhase(degrees,spacing=.5){return 2*Math.PI*spacing*Math.sin(degrees*Math.PI/180)}
 export function setupLearningHub(){
@@ -33,6 +34,20 @@ export function setupLearningHub(){
  refresh();
  const angle=document.getElementById('hubAngle'),spacing=document.getElementById('hubSpacing'),pfa=document.getElementById('hubPfa'),amp=document.getElementById('hubAmp');
  function drawAoA(){const a=+angle.value,d=+spacing.value,phi=aoaPhase(a,d),wrapped=Math.atan2(Math.sin(phi),Math.cos(phi));document.getElementById('hubAoaOut').textContent='角度 '+a+'° · 阵元间距 '+d.toFixed(2)+'λ · 理论相位差 '+phi.toFixed(3)+' rad · 主值 '+wrapped.toFixed(3)+' rad'+(d>.5?' · 注意：整个视场可能出现空间混叠':'');}
- function drawCfar(){const values=Array.from({length:65},(_,i)=>.4+((i*37%23)/23)*1.6+(i>=40?1.5:0));values[32]=+amp.value;values[49]+=8;const p=10**(+pfa.value),r=caCfar(values,32,8,2,p);const chart=document.getElementById('hubCfarChart');chart.replaceChildren();const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 650 220');svg.setAttribute('role','img');svg.setAttribute('aria-label','合成CFAR功率与自适应阈值');let max=Math.max(...values,...values.map((v,i)=>caCfar(values,i,8,2,p)?.threshold||0),1);const y=v=>190-170*v/max;const add=(tag,attrs)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));svg.append(n);return n};values.forEach((v,i)=>add('rect',{x:20+i*9.4,y:y(v),width:6,height:190-y(v),fill:i===32?'#d97706':'#3264d8'}));const points=values.map((v,i)=>[i,caCfar(values,i,8,2,p)]).filter(([i,r])=>r).map(([i,r])=>(23+i*9.4)+','+y(r.threshold)).join(' ');add('polyline',{points,fill:'none',stroke:'#b42318','stroke-width':2});chart.append(svg);document.getElementById('hubCfarOut').textContent='CUT 功率 '+values[32].toFixed(2)+' · 阈值 '+r.threshold.toFixed(2)+' · '+(r.detected?'检测到候选目标':'未通过检测')+' · Pfa='+p.toExponential(1);}
+ function drawCfar(){
+   const values=Array.from({length:65},(_,i)=>.4+((i*37%23)/23)*1.6+(i>=40?1.5:0));
+   values[32]=+amp.value;
+   values[49]+=8;
+   const p=10**(+pfa.value);
+   const estimates=values.map((_,i)=>caCfar(values,i,8,2,p));
+   const r=estimates[32];
+   plotPower(values,estimates.map(e=>e?.threshold??null));
+   document.getElementById('hubCfarOut').textContent =
+     '参考均值 '+r.mean.toFixed(2)+' × 系数 '+r.alpha.toFixed(2)+' ≈ 门限 '+r.threshold.toFixed(2)
+     +'。CUT 功率 '+values[32].toFixed(2)+(r.detected?' 超过门限，检测到候选目标。':' 未超过门限。')
+     +'log₁₀(Pfa) = '+pfa.value+'，Pfa = '+p.toExponential(1)+'。';
+ }
+ matchMedia('(max-width: 600px)').addEventListener('change',drawCfar);
+
  [angle,spacing].forEach(x=>x.addEventListener('input',drawAoA));[pfa,amp].forEach(x=>x.addEventListener('input',drawCfar));drawAoA();drawCfar();
 }
