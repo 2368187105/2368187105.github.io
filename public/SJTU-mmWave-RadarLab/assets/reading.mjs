@@ -30,8 +30,10 @@ export function setupReading() {
     const rect = article.getBoundingClientRect();
     const ratio = (24 - rect.top) / Math.max(1, rect.height - innerHeight + 24);
     progress.value = Math.max(0, Math.min(100, ratio * 100));
-    const item = ratio >= 1 ? entries.at(-1) :
-      entries.findLast(e => e.section.getBoundingClientRect().top <= 112) || entries[0];
+    // Several short final sections can share the same scroll position.
+    const item = ratio >= 1
+      ? entries.find(e => e.link.hash === location.hash && e.section.getBoundingClientRect().top >= -1) || entries.at(-1)
+      : entries.findLast(e => e.section.getBoundingClientRect().top <= 112) || entries[0];
     if (item === current) return;
     current?.link.removeAttribute('aria-current');
     current = item;
@@ -68,6 +70,7 @@ export function setupReading() {
   update();
   setLayout();
   window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('hashchange', schedule);
   window.addEventListener('resize', schedule);
   new ResizeObserver(schedule).observe(article);
 }

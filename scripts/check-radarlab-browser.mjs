@@ -34,9 +34,28 @@ try{
         }
         if(!document.querySelector('.toc a[aria-current]')) problems.push('no active chapter');
         if(document.querySelector('article .math-display:not(:has(.katex))')) problems.push('formula fallback');
+        for(const figure of document.querySelectorAll('article figure')){
+          if(!figure.getClientRects().length) continue;
+          const frame=figure.getBoundingClientRect();
+          const plot=figure.querySelector(':scope > :is(svg,canvas,img)')?.getBoundingClientRect();
+          const zoom=figure.querySelector('.media-tools button')?.getBoundingClientRect();
+          const caption=figure.querySelector('figcaption')?.getBoundingClientRect();
+          if(!plot||!zoom){problems.push('missing plot or zoom control'); continue;}
+          if(zoom.bottom>frame.bottom+1||zoom.right>frame.right+1||zoom.top<plot.bottom-1)
+            problems.push('zoom control outside figure footer');
+          if(caption&&(caption.top<plot.bottom-1||caption.bottom>frame.bottom+1||caption.right>zoom.left+1))
+            problems.push('misaligned figure caption');
+        }
         return problems;
       });
       for(const issue of issues) failures.push(label+' '+issue);
+      if(topic==='ego-velocity'){
+        for(const hash of ['#papers','#resources','#courseVideos','#projection']){
+          if(width<=900) await page.click('#chapterToggle');
+          await page.click('#lessonToc a[href="'+hash+'"]');
+          await page.waitForFunction(target=>document.querySelector('#lessonToc [aria-current]')?.hash===target,hash,{timeout:4000});
+        }
+      }
       if(topic==='radar-maps'||topic==='heatmap-mapping'){
         const plots=await page.locator('canvas').evaluateAll(cs=>cs.map(c=>{
           const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
