@@ -1596,6 +1596,6 @@
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-16T11:13:43+00:00",
-  "error": "HTTP Error 429: Too Many Requests"
+  "last_attempt_at": "2026-12-17T04:56:23+00:00",
+  "error": "The read operation timed out"
 }
