@@ -1,7 +1,7 @@
 {
   "source": "arXiv API",
-  "updated_at": "2026-12-16T07:37:16+00:00",
-  "fetch_status": "stale_fallback",
+  "updated_at": "2026-12-17T09:52:36+00:00",
+  "fetch_status": "success",
   "note": "自动检索结果为预印本线索；请打开原文核对相关性、版本与同行评审状态。",
   "papers": [
     {
@@ -1596,6 +1596,5 @@
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-17T04:56:23+00:00",
-  "error": "The read operation timed out"
+  "last_attempt_at": "2026-12-17T09:52:36+00:00"
 }
