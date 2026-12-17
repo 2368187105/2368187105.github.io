@@ -1,0 +1,121 @@
+[
+  {
+    "id": "radarslam",
+    "title": "RadarSLAM: A Robust SLAM System for All Weather Conditions",
+    "venue": "Hong et al. · IJRR 2022。经典扫描雷达 SLAM 系统，涉及雷达图像特征、运动估计、回环检测和后端优化。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "扫描雷达",
+    "use": "Hong et al. · IJRR 2022。经典扫描雷达 SLAM 系统，涉及雷达图像特征、运动估计、回环检测和后端优化。",
+    "paper": "https://doi.org/10.1177/02783649221080483",
+    "code": "https://github.com/ziyanghong/Radar-SLAM",
+    "links": [
+      "https://doi.org/10.1177/02783649221080483",
+      "https://github.com/ziyanghong/Radar-SLAM"
+    ]
+  },
+  {
+    "id": "oxford",
+    "title": "Oxford Radar RobotCar Dataset",
+    "venue": "Barnes et al. · ICRA 2020。理解极坐标雷达扫描、时间戳、数据解析与里程计真值。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "扫描雷达",
+    "use": "Barnes et al. · ICRA 2020。理解极坐标雷达扫描、时间戳、数据解析与里程计真值。",
+    "paper": "https://arxiv.org/abs/1909.01300",
+    "code": "https://oxford-robotics-institute.github.io/radar-robotcar-dataset/documentation",
+    "links": [
+      "https://arxiv.org/abs/1909.01300",
+      "https://oxford-robotics-institute.github.io/radar-robotcar-dataset/documentation",
+      "https://github.com/oxford-robotics-institute/radar-robotcar-dataset-sdk"
+    ]
+  },
+  {
+    "id": "cmu",
+    "title": "Indoor Localization and Mapping with 4D mmWave Imaging Radar",
+    "venue": "CMU · 2024。与你的室内研究场景高度相关，关注成像雷达观测、定位建图和传感器融合。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "毫米波成像雷达",
+    "use": "CMU · 2024。与你的室内研究场景高度相关，关注成像雷达观测、定位建图和传感器融合。",
+    "paper": "https://publications.ri.cmu.edu/indoor-localization-and-mapping-with-4d-mmwave-imaging-radar",
+    "code": "",
+    "links": [
+      "https://publications.ri.cmu.edu/indoor-localization-and-mapping-with-4d-mmwave-imaging-radar"
+    ]
+  },
+  {
+    "id": "panoradar",
+    "title": "PanoRadar · Enabling Visual Recognition at RF",
+    "venue": "MobiCom 2024。旋转式毫米波 RF 成像系统，重点是深度估计、语义分割与目标检测；不是直接面向 SLAM 的论文。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "毫米波成像雷达",
+    "use": "MobiCom 2024。旋转式毫米波 RF 成像系统，重点是深度估计、语义分割与目标检测；不是直接面向 SLAM 的论文。",
+    "paper": "https://waves.seas.upenn.edu/projects/panoradar/",
+    "code": "https://github.com/penn-waves-lab/PanoRadar",
+    "links": [
+      "https://waves.seas.upenn.edu/projects/panoradar/",
+      "https://github.com/penn-waves-lab/PanoRadar",
+      "https://huggingface.co/datasets/pennwaveslab/PanoRadar-Dataset"
+    ]
+  },
+  {
+    "id": "dopplerslam",
+    "title": "Doppler-SLAM",
+    "venue": "RA-L 2025。关注多普勒辅助状态估计、动态环境 scan matching 和雷达惯性/激光惯性 SLAM。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "毫米波成像雷达",
+    "use": "RA-L 2025。关注多普勒辅助状态估计、动态环境 scan matching 和雷达惯性/激光惯性 SLAM。",
+    "paper": "https://ieeexplore.ieee.org/abstract/document/11108284",
+    "code": "",
+    "links": [
+      "https://ieeexplore.ieee.org/abstract/document/11108284"
+    ]
+  },
+  {
+    "id": "cartoradar",
+    "title": "CartoRadar · RF-Based 3D SLAM",
+    "venue": "MobiCom 2025。学习式 RF 成像与 3D SLAM，包含定位、地图重建及公开评价数据；其旋转式雷达硬件与前视 MIMO 雷达有差别。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "毫米波成像雷达",
+    "use": "MobiCom 2025。学习式 RF 成像与 3D SLAM，包含定位、地图重建及公开评价数据；其旋转式雷达硬件与前视 MIMO 雷达有差别。",
+    "paper": "https://waves.seas.upenn.edu/projects/cartoradar/",
+    "code": "https://github.com/penn-waves-lab/CartoRadar",
+    "links": [
+      "https://waves.seas.upenn.edu/projects/cartoradar/",
+      "https://github.com/penn-waves-lab/CartoRadar"
+    ]
+  },
+  {
+    "id": "holoradar",
+    "title": "HoloRadar · Non-Line-of-Sight 3D Reconstruction",
+    "venue": "NeurIPS 2025。利用多次反射 RF 信号重建视线外几何，适合理解室内多径感知，不应与常规 SLAM 混为一谈。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "毫米波成像雷达",
+    "use": "NeurIPS 2025。利用多次反射 RF 信号重建视线外几何，适合理解室内多径感知，不应与常规 SLAM 混为一谈。",
+    "paper": "https://waves.seas.upenn.edu/projects/holoradar/",
+    "code": "",
+    "links": [
+      "https://waves.seas.upenn.edu/projects/holoradar/"
+    ]
+  },
+  {
+    "id": "doprio",
+    "title": "DopRIO",
+    "venue": "Robotics and Autonomous Systems · 2026。Doppler 点优化、逐点不确定性与紧耦合 IESKF 雷达惯性里程计。",
+    "priority": "P1",
+    "area": "定位与建图",
+    "sensor": "毫米波成像雷达",
+    "use": "Robotics and Autonomous Systems · 2026。Doppler 点优化、逐点不确定性与紧耦合 IESKF 雷达惯性里程计。",
+    "paper": "https://doi.org/10.1016/j.robot.2026.105598",
+    "code": "https://github.com/chengrui7/DopRIO",
+    "links": [
+      "https://doi.org/10.1016/j.robot.2026.105598",
+      "https://github.com/chengrui7/DopRIO"
+    ]
+  }
+]

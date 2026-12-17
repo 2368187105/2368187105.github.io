@@ -1,0 +1,92 @@
+#deskCalc {
+  container-type:inline-size; min-width:0; border:1px solid #d5e0e8; border-radius:12px;
+  background:white; color:#183246; padding:18px 20px; box-shadow:var(--card-shadow);
+  display:flex; flex-direction:column; gap:12px; scroll-margin-top:90px;
+  font-size:13px; line-height:1.5; font-variant-numeric:tabular-nums;
+}
+#deskCalc button, #deskCalc a {
+  display:inline-flex; justify-content:center; align-items:center; gap:6px;
+  padding:0; margin:0; font:inherit; font-size:12px; font-weight:600;
+  background:transparent; border:0; color:#096e64; cursor:pointer; text-decoration:none
+}
+#deskCalc button:focus-visible, #deskCalc a:focus-visible { outline:2px solid #127c71; outline-offset:2px }
+#deskCalc .calc-head, #deskCalc .calc-foot { display:flex; align-items:center; justify-content:space-between; gap:10px }
+#deskCalc .calc-head h2 { display:flex; align-items:center; gap:9px; margin:0; font-size:18px; font-weight:700; color:#163145; line-height:1.45 }
+#deskCalc h2 .ui-icon { color:#097b70; width:21px; height:21px }
+#deskCalc .calc-copy { font-size:12px; padding:4px 9px; border:1px solid #c8dbdc; border-radius:7px; font-weight:600 }
+#deskCalc .calc-copy .ui-icon, #deskCalc .calc-foot .ui-icon { width:15px; height:15px }
+#deskCalc .calc-copy:disabled { opacity:.55; cursor:default }
+#deskCalc .calc-picker { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:3px; border-radius:8px; background:#edf3f6 }
+#deskCalc .calc-picker button { color:#456073; font-size:13px; font-weight:600; height:31px; border-radius:6px }
+#deskCalc .calc-picker button:hover { color:#096b61; background:#f9fcfd }
+#deskCalc .calc-picker button[aria-pressed=true] { background:#096f66; color:white; box-shadow:0 1px 3px #03514918 }
+#deskCalc .calc-fields, #deskCalc .calc-preset { display:flex; align-items:end; gap:12px }
+#deskCalc .calc-fields label { display:block; margin:0; flex:1; min-width:0; font-size:12.5px; color:#385466 }
+#deskCalc .calc-fields label > span {
+  display:flex; align-items:center; gap:4px; background:white; padding:0 9px; height:36px;
+  font-size:12px; border:1px solid #cbdbe3; border-radius:7px; margin-top:4px; color:#597182
+}
+#deskCalc .calc-fields label > span:focus-within { border-color:#188477; box-shadow:0 0 0 2px #1488771a }
+#deskCalc .calc-fields label > span:has(input[aria-invalid=true]) { border-color:#b6522a }
+#deskCalc .calc-fields input[type=number] {
+  font:600 15px/1.4 "Segoe UI",sans-serif; width:100%; min-width:0; margin:0; padding:0;
+  border:0; background:transparent; color:#173446; outline:0; height:100%
+}
+#deskCalc .calc-preset { flex:1.85; gap:6px }
+#deskCalc .calc-preset button {
+  flex:1; min-width:0; height:36px; border:1px solid #d6e1e8; background:white;
+  border-radius:7px; color:#3c5668; font-weight:600; font-size:13px; gap:4px
+}
+#deskCalc .calc-preset span { font-size:11px; font-weight:400 }
+#deskCalc .calc-copy:enabled:hover, #deskCalc .calc-preset button:hover, #deskCalc .calc-preset button[aria-pressed=true] {
+  border-color:#8ac6bd; color:#08665c; background:#eaf8f4
+}
+#deskCalc .calc-result {
+  flex:1; display:flex; gap:10px; align-items:center; justify-content:space-between;
+  padding:8px 14px 8px 17px; border-radius:9px; min-height:113px;
+  background:linear-gradient(105deg,#e9f8f4,#f2f8f9); color:#385b62;
+}
+#deskCalc .calc-main { flex:none; font-size:12px }
+#deskCalc .calc-main strong { display:block; font-size:29px; line-height:1.25; color:#075f58; letter-spacing:-.7px }
+#deskCalc .calc-main small { font-size:15px; font-weight:600; letter-spacing:0 }
+#deskCalc .calc-formula { margin-top:3px; font-size:14px; line-height:1.4; color:#315861 }
+#deskCalc .calc-formula sup { font-size:.78em; line-height:0 }
+#deskCalc .calc-result svg { display:block; min-width:0; width:53%; max-width:256px; height:auto; overflow:visible }
+#deskCalc .calc-result svg text { fill:#476876; font:11px "Segoe UI",sans-serif }
+#deskCalc .calc-foot { font-size:12px; color:#556c7c; line-height:1.55 }
+#deskCalc .calc-foot a { flex:none; gap:3px; font-weight:600 }
+#deskCalc .calc-foot a:hover { text-decoration:underline }
+@container (max-width:480px) {
+  #deskCalc .calc-preset span { display:none }
+  #deskCalc .calc-fields { gap:7px }
+  #deskCalc .calc-picker button { font-size:12px; height:34px }
+  #deskCalc .calc-result { min-height:99px; padding:10px 12px; gap:6px }
+  #deskCalc .calc-result svg text { font-size:12px }
+  #deskCalc .calc-main strong { font-size:26px }
+  #deskCalc .calc-formula { font-size:13px }
+  #deskCalc .calc-main { font-size:11.5px }
+  #deskCalc .calc-fields label { font-size:12px }
+  #deskCalc .calc-fields label > span { padding-inline:6px; gap:2px; height:38px }
+  #deskCalc .calc-fields input[type=number] { font-size:16px; appearance:textfield }
+  #deskCalc .calc-fields input::-webkit-inner-spin-button { appearance:none }
+  #deskCalc .calc-fields label:nth-child(2):not(:last-child) { flex:1.18 }
+  #deskCalc .calc-foot { font-size:11.5px }
+}
+@container (max-width:384px) {
+  #deskCalc .calc-main:has(.calc-formula + div) ~ svg { display:none }
+  #deskCalc .calc-result svg { width:58% }
+  #deskCalc .calc-result svg text { font-size:13px }
+  #deskCalc .calc-head h2 { font-size:16px; gap:6px }
+  #deskCalc .calc-head .calc-copy { min-height:32px }
+  #deskCalc .calc-preset { flex:1.6; gap:4px }
+}
+@container (max-width:308px) {
+  #deskCalc .calc-result svg { display:none }
+  #deskCalc .calc-result { min-height:91px }
+  #deskCalc .calc-fields label { font-size:11px }
+  #deskCalc .calc-picker button { font-size:11.5px }
+  #deskCalc .calc-head h2 { font-size:15px }
+}
+@media(max-width:670px) {
+  #deskCalc { padding:13px; gap:10px }
+}

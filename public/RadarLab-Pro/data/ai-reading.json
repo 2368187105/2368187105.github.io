@@ -1,0 +1,179 @@
+{
+  "title": "AI + 毫米波雷达精选论文",
+  "updated_at": "2026-12-12",
+  "note": "按学习价值和任务相关性精选；请以原文核对硬件、数据集、评价指标与正式发表状态。",
+  "papers": [
+    {
+      "id": "ai-survey-fmcw-odo",
+      "title": "Survey of Deep Learning-Based Methods for FMCW Radar Odometry and Ego-Localization",
+      "year": 2024,
+      "venue": "Applied Sciences 14(6), 2267 · Review",
+      "priority": "P0",
+      "task": "雷达里程计与定位综述",
+      "model": "CNN / U-Net / PointNet / LSTM / GRU / Attention / NetVLAD",
+      "input": "旋转雷达极坐标/笛卡尔图、汽车雷达点云、雷达与其他传感器融合",
+      "method": "系统梳理深度学习用于雷达里程计、地点识别、回环和多传感器融合的方法，并比较不同雷达形态与数据表示。",
+      "lesson": "先读这篇建立领域地图。重点看表格中每种方法使用什么雷达表示、数据集、网络结构和任务。",
+      "caution": "综述重点涉及自动驾驶和旋转雷达；论文方法不能不经验证直接迁移到 AWR6843AOP。",
+      "paper": "https://doi.org/10.3390/app14062267",
+      "links": [
+        "https://www.mdpi.com/2076-3417/14/6/2267"
+      ]
+    },
+    {
+      "id": "ai-milliego",
+      "title": "milliEgo: Single-chip mmWave Radar Aided Egomotion Estimation via Deep Sensor Fusion",
+      "year": 2020,
+      "venue": "ACM SenSys 2020",
+      "priority": "P0",
+      "task": "深度学习雷达里程计与融合",
+      "model": "Deep Neural Network / Mixed Attention",
+      "input": "单芯片毫米波雷达观测 + IMU（并研究视觉等额外传感器融合）",
+      "method": "设计网络估计雷达相对运动，并使用 mixed attention 进行深度传感器融合。",
+      "lesson": "研究网络如何把稀疏毫米波观测映射到相对位姿，以及如何把雷达与 IMU 的互补信息融合。",
+      "caution": "研究使用的雷达、数据组织和运动自由度与 AWR6843AOP 当前采集配置需逐项核对；不要只比较论文报告的漂移百分比。",
+      "paper": "https://arxiv.org/abs/2006.02266",
+      "links": [
+        "https://doi.org/10.1145/3384419.3430776"
+      ]
+    },
+    {
+      "id": "ai-panoradar",
+      "title": "Enabling Visual Recognition at Radio Frequency (PanoRadar)",
+      "year": 2024,
+      "venue": "ACM MobiCom 2024",
+      "priority": "P1",
+      "task": "RF 成像增强与语义识别",
+      "model": "Machine Learning / 2D CNN",
+      "input": "旋转式单芯片毫米波雷达形成的 RF range image / 3D 表示",
+      "method": "结合信号处理与机器学习，利用跨维度结构先验增强高度分辨率，并开展表面法向估计、语义分割和目标检测。",
+      "lesson": "学习如何把雷达物理结构先验转化为网络可学习的特征，以及如何用跨建筑测试检查泛化。",
+      "caution": "使用旋转雷达与合成孔径成像，不能把其高分辨率结果视为固定前视 3TX/4RX AWR6843AOP 的直接性能。",
+      "paper": "https://arxiv.org/abs/2405.19516",
+      "links": [
+        "https://waves.seas.upenn.edu/projects/panoradar/",
+        "https://github.com/penn-waves-lab/PanoRadar"
+      ]
+    },
+    {
+      "id": "ai-cartoradar",
+      "title": "CartoRadar: RF-Based 3D SLAM Rivaling Vision Approaches",
+      "year": 2025,
+      "venue": "ACM MobiCom 2025 · Best Artifact Award",
+      "priority": "P0",
+      "task": "学习式 RF 成像 + 不确定性感知 SLAM",
+      "model": "Learning-based RF imaging + uncertainty quantification + probabilistic implicit occupancy field",
+      "input": "旋转式毫米波雷达原始 RF 信号，输出带不确定性的 range images",
+      "method": "先从 RF 信号生成距离图和像素级不确定性，再在 SLAM 建图时利用不确定性加权；地图端使用概率式隐式占据场。",
+      "lesson": "非常值得学习的混合式路线：AI 负责感知表征，概率不确定性负责判断哪些观测可信，SLAM 后端利用置信度进行建图。",
+      "caution": "系统使用旋转雷达和专用采集/成像流程；训练与推理细节、算力和数据要求需查看论文及代码，不能直接套用到 AWR 点云。",
+      "paper": "https://waves.seas.upenn.edu/projects/cartoradar/",
+      "code": "https://github.com/penn-waves-lab/CartoRadar",
+      "links": []
+    },
+    {
+      "id": "ai-radarocc",
+      "title": "RadarOcc: Robust 3D Occupancy Prediction with 4D Imaging Radar",
+      "year": 2024,
+      "venue": "NeurIPS 2024",
+      "priority": "P1",
+      "task": "4D 雷达三维占据预测",
+      "model": "Doppler-bin descriptors + range-wise self-attention + 3D occupancy decoder",
+      "input": "稠密 4D radar tensor，而非仅使用稀疏点云",
+      "method": "利用多普勒描述子、旁瓣感知稀疏化和距离维注意力处理高维雷达张量，输出三维占据预测。",
+      "lesson": "学习如何保留点云阈值检测前的雷达信息，并通过注意力机制提取空间关系。",
+      "caution": "这是 4D 成像雷达占据预测，不是 SLAM；所需张量、天线阵列和数据规模与 AWR6843AOP 的常规点云输出差异很大。",
+      "paper": "https://arxiv.org/abs/2405.14014",
+      "links": [
+        "https://papers.nips.cc/paper/2024/hash/b81d83165e3145a2e7d33bb5e33ea913-Abstract-Conference.html"
+      ]
+    },
+    {
+      "id": "ai-heatmap-odo-2026",
+      "title": "Robust 4D Radar Odometry With Heatmap Feature Encoding and Spatiotemporal Attention Network",
+      "year": 2026,
+      "venue": "Journal of Field Robotics · First published 22 July 2026",
+      "priority": "P0",
+      "task": "原始 ADC 驱动的学习式雷达里程计",
+      "model": "Spatial self-attention + inter-frame cross-attention",
+      "input": "4D 雷达原始 ADC，经保真编码形成结构化热力图",
+      "method": "用帧内自注意力提取空间特征，用帧间交叉注意力建模连续观测的时间关系，端到端估计里程计。",
+      "lesson": "研究如何把原始雷达信号整理为网络输入，以及如何用时间注意力学习相邻帧运动关系。",
+      "caution": "基于 4D 雷达和 CoLoRadar 数据；AWR6843AOP 只有 3TX/4RX，不能默认有相同的 4D 张量与角分辨率。",
+      "paper": "https://doi.org/10.1002/rob.70264",
+      "code": "https://github.com/MoYuGit/Deep_Radar_Odometry",
+      "links": [
+        "https://doi.org/10.21227/hk83-9e62"
+      ]
+    },
+    {
+      "id": "ai-mmwave-review",
+      "title": "A Survey of mmWave Radar-Based Sensing in Autonomous Vehicles, Smart Homes and Industry",
+      "year": 2025,
+      "venue": "IEEE Communications Surveys & Tutorials 27(1)",
+      "priority": "P1",
+      "task": "毫米波雷达 + 机器学习应用总览",
+      "model": "传统信号处理与多类机器学习/深度学习方法",
+      "input": "FMCW 雷达信号、点云、热力图及多模态数据",
+      "method": "综述毫米波雷达信号处理、机器学习方法和自动驾驶、智能家居、人体感知、生命体征、定位建图等应用。",
+      "lesson": "帮助你把 AI 雷达研究放进智能家居、机器人与生命体征监测的整体版图。",
+      "caution": "综述覆盖任务很广，读时要区分感知分类、定位建图与生命体征估计的不同目标函数。",
+      "paper": "https://doi.org/10.1109/COMST.2024.3409556",
+      "links": [
+        "https://ieeexplore.ieee.org/abstract/document/10554983"
+      ]
+    },
+    {
+      "id": "ai-dl-radar-review",
+      "title": "Deep-Learning for Radar: A Survey",
+      "year": 2021,
+      "venue": "IEEE Access 9, 141800–141818",
+      "priority": "P2",
+      "task": "雷达深度学习方法基础综述",
+      "model": "CNN / LSTM / 深度分类与特征学习",
+      "input": "雷达波形、HRRP、Doppler signatures、SAR 图像及杂波数据",
+      "method": "从雷达波形、目标识别、杂波/干扰识别与抑制等角度梳理深度学习方法，同时讨论数据量和对抗样本等限制。",
+      "lesson": "补充雷达领域使用深度学习的常见范式与工程局限。",
+      "caution": "范围不仅限于毫米波 FMCW，也不专门针对 SLAM。",
+      "paper": "https://doi.org/10.1109/ACCESS.2021.3119561",
+      "links": [
+        "https://xplorestaging.ieee.org/document/9568916"
+      ]
+    },
+    {
+      "id": "ai-mmwave-signals-review",
+      "title": "Application of Deep Learning on Millimeter-Wave Radar Signals: A Review",
+      "year": 2021,
+      "venue": "Sensors 21(6), 1951",
+      "priority": "P1",
+      "task": "毫米波信号表示与深度学习",
+      "model": "CNN / 深度分类 / 多传感器融合",
+      "input": "ADC、Range-Doppler、Range-Angle、点云与时频表示",
+      "method": "按雷达信号表示梳理检测、分类及雷达-视觉融合的深度学习方法。",
+      "lesson": "适合用来理解不同雷达数据表示如何转换为神经网络的输入张量。",
+      "caution": "论文较早，作为基础入门，不应当作当前最新方法的完整清单。",
+      "paper": "https://doi.org/10.3390/s21061951",
+      "links": [
+        "https://www.mdpi.com/1424-8220/21/6/1951"
+      ]
+    },
+    {
+      "id": "ai-radarize-baseline",
+      "title": "Radarize: Enhancing Radar SLAM with Generalizable Doppler-Based Odometry",
+      "year": 2024,
+      "venue": "ACM MobiSys 2024 · 传统方法对照",
+      "priority": "P0",
+      "task": "无神经网络的雷达原生 SLAM 基线",
+      "model": "Doppler-based odometry + multipath artifact suppression",
+      "input": "单芯片毫米波雷达多普勒观测",
+      "method": "使用多普勒流估计运动，并抑制多径伪影，构建仅依赖毫米波雷达的 SLAM 系统。",
+      "lesson": "它不是深度学习论文，但应作为 AI 增强方案的强基线：先证明 AI 比可靠的雷达物理模型和传统算法增加了什么。",
+      "caution": "论文硬件、场景和采集平台与 AWR6843AOP 项目不同，需关注可迁移算法而不是直接复制数值。",
+      "paper": "https://radarize.github.io/",
+      "code": "https://github.com/ConnectedSystemsLab/radarize_ae",
+      "links": [
+        "https://doi.org/10.1145/3643832.3661871"
+      ]
+    }
+  ]
+}

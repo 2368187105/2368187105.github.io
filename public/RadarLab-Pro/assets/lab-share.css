@@ -1,0 +1,57 @@
+#labShare {
+  margin: -5px 0 14px;
+  font: 13px/1.65 var(--ui, "Segoe UI", "Microsoft YaHei", sans-serif);
+  color: #345063;
+}
+#labShare .ls-bar, #labShare .ls-actions, #labShare .ls-import {
+  display: flex; align-items: center; gap: 8px;
+}
+#labShare button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 34px; font: inherit; font-weight: 600; white-space: nowrap;
+  padding: 5px 12px; cursor: pointer; color: #08695f; background: white;
+  border: 1px solid #c4dcd9; border-radius: 7px;
+}
+#labShare button:hover, #labShare button[aria-expanded="true"] {
+  background: #e3f4f1; border-color: #85bcb5;
+}
+#labShare #labSave, #labShare #labRestore {
+  background: #087269; color: white; border-color: #087269;
+}
+#labShare #labSave:hover, #labShare #labRestore:hover { background: #055851 }
+#labShare #labToggle { margin-left: auto; border-color: transparent; padding-inline: 8px }
+#labToggle::after {
+  content: ""; width: 6px; height: 6px; border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
+}
+#labToggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg) }
+#labShare :is(button, textarea):focus-visible { outline: 2px solid #127b72; outline-offset: 2px }
+#labStatus:not(:empty) { margin-top: 7px; color: #08695f; font-size: 12px }
+#labStatus.ls-warning { color: #9e4119 }
+#labRecords { background: white; border: 1px solid #d6e3eb; border-radius: 10px; margin-top: 10px; padding: 12px }
+#labPaste {
+  font: inherit; border: 1px solid #c9dce5; border-radius: 6px; padding: 6px 10px;
+  background: #fbfdfe; color: inherit; resize: vertical; flex: 1; min-width: 0;
+}
+#labComparison { margin: 10px 0; font-variant-numeric: tabular-nums }
+#labShare .ls-row {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center;
+  gap: 12px; padding: 10px; border-bottom: 1px solid #d6e3eb; overflow-wrap: anywhere;
+}
+#labShare .ls-row:first-child { background: #eff8f6; border-radius: 6px; border: none }
+#labShare .ls-row strong { color: #08695f; font-size: 12px; font-weight: 600 }
+#labShare .ls-row b { display: block; color: #183448; margin-bottom: 2px }
+#labShare .ls-actions button { padding-inline: 9px; font-size: 12px }
+#labShare .ls-actions button:last-child { color: #536a7c; border-color: transparent }
+#labShare .ls-note { color: #526b7c; font-size: 12px }
+@media (max-width: 650px) {
+  #labShare .ls-bar { gap: 5px }
+  #labShare .ls-bar button { padding-inline: 8px; min-height: 38px }
+  #labShare #labToggle { padding-inline: 3px }
+  #labShare .ls-row { grid-template-columns: minmax(0,1fr) auto; gap: 5px; padding: 8px }
+  #labShare .ls-row > div:not(.ls-actions) { grid-column: 1/-1; grid-row: 2 }
+  #labRecords { padding: 9px }
+}
+@media (max-width: 365px) {
+  #labShare .ls-bar button { padding-inline: 5px; font-size: 12px }
+}

@@ -1,0 +1,97 @@
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.6}label{display:block;margin:10px 0;color:var(--muted);font-size:12px}label input:not([type=checkbox]),textarea,select{display:block;width:100%;max-width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}textarea{resize:vertical}input[type=file]{white-space:normal}.card label{margin-top:14px}.paper .favorite{margin-top:12px}.searchrow select{width:auto;min-width:100px}.btn{min-height:40px}summary{cursor:pointer;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:8px;background:var(--bg);font-size:12px}.card p,.card h3,.links,.callout{overflow-wrap:anywhere}#experimentList{margin-top:16px}#workspaceStatus{position:sticky;top:8px;z-index:3}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #0d8791;outline-offset:3px}.lesson-output{font-variant-numeric:tabular-nums}.lesson-output svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:white}.lesson-output svg text{font-size:12px;fill:#17243b}.lesson-output table{min-width:0}.lesson-output td,.lesson-output th{padding:6px}.skip-link{position:absolute;top:-80px;left:10px;background:white;padding:10px;z-index:5}.skip-link:focus{top:10px}
+@media(max-width:460px){.searchrow{flex-direction:column}.searchrow select{width:100%}.paperhead{align-items:flex-start;flex-wrap:wrap}.btn{white-space:normal}.links>*{max-width:100%}main{padding-left:12px;padding-right:12px}.card{padding:12px}.nav button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.paper{align-self:start}.paper details{margin:10px 0}.paper details>summary{color:var(--blue)}#curveControls .searchrow{flex-wrap:wrap;align-items:end}#curveControls label{min-width:100px;flex:1}#curveControls span{flex-basis:100%;overflow-wrap:anywhere}#curvePlot p{margin:4px 0}#teaching>.card{margin-bottom:16px}
+
+
+.ai-roadmap{display:grid;gap:10px}
+.ai-step{display:flex;gap:13px;align-items:flex-start;margin:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.ai-step>input{width:18px;height:18px;flex:0 0 auto;margin:4px 0 0;accent-color:var(--blue)}
+.ai-step>div{min-width:0}
+.ai-step b{display:block;margin:3px 0 5px;color:var(--ink)}
+.ai-step p{margin:0 0 6px;color:var(--muted);font-size:12px}
+.ai-step small{display:block;color:#52627c;font-size:11px}
+.ai-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.ai-flow-card{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:104px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.ai-flow-card b{font-size:12px}
+.ai-flow-card span{font-size:11px;color:var(--muted)}
+.ai-flow-focus{border-color:#9bb7ff;background:#f0f5ff}
+.ai-demo{margin-bottom:16px}
+.ai-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ai-controls label{margin:8px 0;color:var(--ink);font-size:12px}
+.ai-controls label b{float:right;color:var(--blue);font-variant-numeric:tabular-nums}
+.ai-controls input[type=range]{display:block;width:100%;margin-top:8px;padding:0;border:0;accent-color:var(--blue)}
+.ai-chart-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:14px}
+.ai-chart-grid>div{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ai-chart-grid>div>b{display:block;margin-bottom:7px;font-size:12px}
+.ai-chart-grid canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:7px;background:#fff}
+.ai-paper{align-self:start}.ai-paper.hidden{display:none}
+.ai-paper details{margin:10px 0}
+.ai-paper details>summary{color:var(--blue)}
+.ai-paper .hint{font-size:10px;text-align:right}
+#aiPaperGrid{margin-top:10px}
+#aiMetrics{margin:12px 0;padding:10px 12px;border-radius:9px;background:#f0f5ff;color:#243c68}
+@media(max-width:1000px){.ai-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.ai-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-chart-grid{grid-template-columns:1fr}.ai-controls{grid-template-columns:1fr}}
+@media(max-width:460px){.ai-flow{grid-template-columns:1fr}.ai-step{padding:11px}.ai-chart-grid>div{padding:7px}}
+
+
+/* Watermelon Book course */
+.ai-course-intro{margin-bottom:14px}
+.ai-course-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 20px}
+.ai-course-meta>div{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.ai-course-meta b{font-size:18px;color:var(--blue)}
+.ai-course-meta span{font-size:11px;color:var(--muted)}
+.ai-course-progress{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.ai-course-progress-track{height:9px;flex:1;overflow:hidden;border-radius:99px;background:#e9edf4}
+.ai-course-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:var(--blue);transition:width .2s ease}
+#aiCourseProgressCount{font-size:12px;color:var(--muted);white-space:nowrap}
+.ai-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.ai-course-chapter{min-width:0}
+.ai-course-chapter.hidden{display:none}
+.ai-course-chapter-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ai-chapter-number{font-size:11px;font-weight:750;color:var(--blue);background:#eef3ff;border-radius:6px;padding:4px 7px}
+.ai-course-chapter-head .hint{margin-left:auto}
+.ai-course-chapter h3{margin:5px 0 8px}
+.ai-course-goal{font-size:12px;color:var(--muted);line-height:1.65}
+.ai-course-details{margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+.ai-course-details>summary{color:var(--blue);font-size:12px;line-height:1.5}
+.ai-course-block{margin:12px 0}
+.ai-course-block h4,.ai-course-exercise h4{font-size:12px;margin:0 0 7px;color:var(--ink)}
+.ai-course-block ul{margin:0;padding-left:19px}
+.ai-course-block li{font-size:12px;line-height:1.7;color:var(--muted);margin:4px 0}
+.ai-formula{padding:10px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#f8faff}
+.ai-formula b{display:block;font-size:12px;margin-bottom:5px}
+.ai-formula code{display:block;white-space:normal;overflow-wrap:anywhere;padding:8px;border-radius:6px;background:#edf2fa;color:#1d355d;font-size:12px}
+.ai-formula p{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.65}
+.ai-course-exercise{padding:11px 12px;margin:12px 0;border-left:3px solid #d69a36;background:#fffaf0;border-radius:6px}
+.ai-course-exercise p,.ai-course-mastery p,.ai-course-pitfall{font-size:12px;line-height:1.7;margin:0;color:var(--muted)}
+.ai-course-mastery{padding:10px 12px;border-radius:7px;background:#f0f7f4;margin:10px 0}
+.ai-course-mastery b{display:block;font-size:12px;margin-bottom:5px;color:#21634b}
+.ai-course-pitfall{padding-top:4px}
+.ai-course-complete{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink)}
+.ai-course-complete input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.ai-course-weeks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ai-week h3{margin:8px 0 5px}
+.ai-week p,.ai-week li,.ai-bridge-card p,.ai-resource-card p{font-size:12px;line-height:1.65;color:var(--muted)}
+.ai-week .ai-course-block{margin:8px 0}
+.ai-week .ai-course-block ul{padding-left:18px}
+.ai-week-deliverable{padding-top:8px;border-top:1px solid var(--line)}
+.ai-week-deliverable b{color:var(--ink)}
+.ai-bridge-card,.ai-resource-card{align-self:start}
+.ai-bridge-card .tag,.ai-resource-card .tag{display:inline-block;margin-bottom:6px}
+.ai-course-search{margin-bottom:12px}
+.ai-course-search input{flex:1;min-width:180px}
+.ai-course-search select{min-width:180px}
+@media(max-width:1000px){.ai-course-weeks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.ai-course-grid{grid-template-columns:1fr}.ai-course-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ai-course-weeks{grid-template-columns:1fr}.ai-course-meta>div{padding:10px}.ai-course-search{align-items:stretch}.ai-course-search input,.ai-course-search select{width:100%;min-width:0}}
+
+.brand{font-size:17px;gap:8px;white-space:nowrap}.brand .mark{flex:0 0 34px;width:34px;height:34px}.hub-stats{margin:12px 0}.hub-stats .stat b{font-size:22px}#hubResults{margin-bottom:18px}#radarCourseGrid h4{margin:12px 0 3px;font-size:13px}#hubQuiz textarea{width:100%;margin:10px 0}#glossary .term label{margin:8px 0 0;font-size:11px}
+
+.math-display{display:block;max-width:100%;overflow-x:auto;padding:12px 8px;margin:8px 0;background:#f7f9fc;border-radius:8px;color:#17243b;font-size:16px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}.math-display .katex-display{margin:0;min-width:max-content}.math-display .katex{font-size:1.12em}.formula-symbols{font-size:13px!important;line-height:1.85!important;color:#52627c!important}.ai-course-details[open],#radarCourseGrid details[open]{line-height:1.8}.brand{font-size:17px;letter-spacing:-.3px}.brand>span{min-width:0}.ai-formula p{font-size:13px;line-height:1.85}@media(max-width:520px){.math-display{font-size:15px;padding:10px 5px}.math-display .katex{font-size:1em}}
+
+#personalWorkspace{margin:14px 0}#personalWorkspace>summary{font-size:14px;color:var(--blue)}.research-topic[hidden]{display:none!important}#research .card p,#researchTools .card p,#outputs .card p{font-size:13px;line-height:1.75}#researchTools article.card,#outputs article.card{margin-bottom:14px}#radarParamForm .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}#radarParamForm label{margin:0}#trajectoryPlot svg{max-height:440px}#feedWatch{max-width:500px}.feedcard details{margin:8px 0}.feedcard .feedsummary{line-height:1.7}
+
+.brand{white-space:normal;line-height:1.25}.brand>span{min-width:0;overflow-wrap:normal;word-break:normal;font-size:16px}.brand .mark{flex-shrink:0}
+@media(max-width:850px){.brand>span{font-size:17px}}

@@ -1,0 +1,102 @@
+/* The workbench shares the reading site's type, palette and side navigation. */
+#overview [hidden], #deskHome[hidden], #deskResults[hidden]{display:none!important}
+.top.tool-hero {padding:22px 28px 19px;margin-bottom:16px}
+.tool-hero .eyebrow {font-family:"Segoe UI",sans-serif;letter-spacing:.07em;font-size:12px}
+.tool-hero h1 {margin:4px 0 16px;font-size:clamp(25px,2vw,31px);letter-spacing:.01em}
+#deskForm {
+  display:flex;align-items:center;gap:11px;background:white;padding:5px 5px 5px 15px;
+  border:1px solid white;width:min(67%,710px);border-radius:10px;box-shadow:0 3px 9px #071f3528
+}
+#deskForm:focus-within{outline:3px solid #80e0ca90;outline-offset:2px}
+#deskForm .ui-icon {color:#326378;width:20px;height:20px}
+#deskForm #hubSearch {
+  background:none;border:0;box-shadow:none;padding:0;outline:none;margin:0;height:34px;
+  flex:1;width:100%;min-width:0;font:inherit;font-size:15px;color:#18354a
+}
+#deskForm #hubSearch::placeholder{color:#60778a;opacity:1}
+#deskForm kbd{font:13px/21px Consolas,monospace;text-align:center;color:#516779;border:1px solid #d2dfe5;background:#f6f9fb;width:23px;border-radius:5px}
+#deskForm button{border:0;border-radius:7px;color:white;background:#096e65;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:36px;padding:0 22px}
+#deskForm button:hover{background:#03544f}
+.desk-topics{display:flex;flex-wrap:wrap;align-items:center;gap:7px 17px;margin-top:10px;font-size:12px}
+.desk-topics span{color:#a1bfce}
+.desk-topics button{cursor:pointer;font:inherit;font-weight:600;color:#e2fbf8;border:0;background:none;padding:2px 0}
+.desk-topics button:hover{text-decoration:underline;text-underline-offset:4px}
+.tool-hero button:focus-visible{outline:2px solid #9af3e7;outline-offset:3px}
+.desk-panels {display:grid;grid-template-columns:minmax(0,1.43fr) minmax(336px,1fr);gap:var(--gap);margin-bottom:var(--gap)}
+.desk-labs{
+  display:flex;flex-direction:column;background:#fff;border:1px solid #d5e0e8;
+  box-shadow:var(--card-shadow);border-radius:12px;padding:18px 20px 10px;min-width:0
+}
+.lab-head,.lab-head h2,#deskRestore{display:flex;align-items:center;gap:9px}
+.lab-head {justify-content:space-between;margin-bottom:8px}
+.lab-head h2 {color:#163145;font-size:18px;line-height:1.45;margin:0}
+.lab-head h2 .ui-icon{width:21px;height:21px;color:#097b70}
+#deskRestore{border:1px solid #c8dbdc;padding:5px 9px;border-radius:7px;font:inherit;font-size:12px;font-weight:600;background:white;color:#096e64;gap:6px;cursor:pointer}
+#deskRestore .ui-icon{width:15px;height:15px}
+#deskRestore:hover{background:#f0f9f7}
+.lab-list{display:grid;flex:1;grid-template-rows:repeat(6,minmax(42px,1fr))}
+.lab-link{display:flex;align-items:center;min-width:0;gap:12px;color:#203e52;text-decoration:none;border-top:1px solid #e7edf1;padding:5px 1px}
+.lab-link:first-child{border-top:0}
+.lab-link b{font-size:14px;font-weight:600}
+.lab-link small{font-size:12px;color:#536a7c;margin-left:auto}
+.lab-link>span{display:grid;place-items:center;width:29px;height:29px;border-radius:7px;background:#e3f4f0;color:#0b796e}
+.lab-link>span .ui-icon{width:19px;height:19px}
+.lab-link:nth-child(2) span,.lab-link:nth-child(3) span{color:#2c67af;background:#eaf2ff}
+.lab-link:nth-child(4) span{color:#ad5c08;background:#fff2df}
+.lab-link:nth-child(6) span{color:#7352ad;background:#f1ecfb}
+.lab-link>.ui-icon{color:#7b91a0;width:16px;height:16px}
+.lab-link:hover,.lab-link:focus-visible{background:#f5fafb;color:#056962;text-decoration:none}
+.lab-link:hover>.ui-icon{color:#006b61}
+#deskHome button.entry{cursor:pointer;font-family:inherit;text-align:left;width:100%}
+.desk-out{display:flex;gap:9px;align-items:center;min-height:49px;margin-right:calc(var(--progress-width) + var(--gap));padding:0}
+.desk-out a.btn{height:100%;display:flex;align-items:center;gap:7px;border:0;background:none;padding:4px 8px;color:#355269;font-size:13px}
+.desk-out a.btn:hover{background:white;color:#065f58}
+.desk-out .ui-icon{width:16px;height:16px}
+.desk-out .ui-icon:last-child{width:13px;height:13px}
+#deskRecent:not([hidden]){display:flex;align-items:center;gap:15px;min-width:0;margin:0 0 var(--gap);padding:10px 14px;border:1px solid #d5e0e8;border-radius:10px;background:#fff;font-size:13px}
+#deskRecent strong{color:#455f74;flex:none}
+#deskRecent div{display:flex;min-width:0;gap:8px;flex:1}
+#deskRecent a{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:35%;border-radius:6px;padding:4px 10px;background:#eef7f5}
+#deskRecent button{cursor:pointer;border:none;background:none;color:#516779;font-size:12px;flex:none;padding:5px}
+#deskRecent a:focus-visible,#deskRecent button:focus-visible{outline:2px solid #106d67;outline-offset:-2px}
+#overview:has(#deskResults:not([hidden])) > :not(#deskResults){display:none}
+@media (min-width:851px) and (max-width:1100px),(min-width:761px) and (max-width:850px){
+  .desk-panels{grid-template-columns:minmax(0,1.18fr) minmax(245px,1fr)}
+  .desk-labs {padding-inline:13px}
+  .lab-link{gap:8px}
+  .lab-link small{font-size:11px}
+  .lab-head h2{font-size:16px}
+  #deskForm{width:80%}
+}
+@media (min-width:851px) and (max-width:960px){
+  .lab-link small{display:none}
+  .lab-link>.ui-icon{margin-left:auto}
+}
+@media(max-width:760px){
+  .desk-panels{grid-template-columns:1fr}
+  .top.tool-hero {padding:17px 16px 14px;margin-bottom:12px}
+  #deskForm{width:100%}
+  #deskForm button{padding-inline:15px}
+  #deskRecent div{overflow-x:auto;scrollbar-width:thin}
+  #deskRecent a{flex:none;max-width:100%}
+  .desk-labs {padding:14px 15px 8px}
+}
+@media(max-width:670px){
+  .tool-hero h1 {font-size:23px;margin:5px 0 13px}
+  .tool-hero .eyebrow {font-size:10px}
+  #deskForm{padding:4px 4px 4px 9px;gap:7px}
+  #deskForm kbd,.desk-topics span{display:none}
+  #deskForm .ui-icon{width:16px;height:16px}
+  #deskForm #hubSearch{font-size:13px}
+  #deskForm button{font-size:13px;min-height:34px;padding-inline:11px}
+  .desk-topics {gap:3px 14px;margin-top:7px;font-size:12px}
+  .desk-topics button{padding:5px 0}
+  .desk-out{margin:0;justify-content:space-between;gap:0;min-height:35px}
+  .desk-out a.btn{font-size:12px;gap:5px;padding:5px}
+  #deskRecent:not([hidden]){gap:8px;padding:8px 10px}
+}
+@media(max-width:380px){
+  #deskForm>.ui-icon{display:none}
+  .desk-topics{gap:4px 10px;font-size:11px}
+  .desk-out .ui-icon:last-child{display:none}
+}

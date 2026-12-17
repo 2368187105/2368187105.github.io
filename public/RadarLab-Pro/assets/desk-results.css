@@ -1,0 +1,53 @@
+#deskResults[hidden] { display:none }
+#deskResults {
+  margin:0 0 16px; min-width:0; padding:18px 21px 10px;
+  color:#193447; background:#fff; border:1px solid #d5e0e8; border-radius:13px;
+  box-shadow:0 2px 5px rgba(31,59,85,.035)
+}
+#deskResults .ds-head { display:flex; align-items:center; justify-content:space-between; gap:6px }
+#deskResults .ds-count { font-size:17px; letter-spacing:.01em }
+#deskResults button { cursor:pointer; background:none; font-size:13px; border:0; border-radius:7px; padding:6px 9px; color:#09685f; line-height:1.5 }
+#deskResults .ds-reset:hover { background:#edf7f6 }
+#deskResults .ds-filters { display:flex; flex-wrap:wrap; gap:6px; margin:13px 0 16px }
+#deskResults .ds-filter { color:#486176; font-size:12.5px; background:#f1f5f8; padding:6px 12px; font-variant-numeric:tabular-nums }
+#deskResults .ds-filter:hover { background:#e0f3ef; color:#09685f }
+#deskResults .ds-filter[aria-pressed=true] { color:white; background:#076f67 }
+#deskResults .ds-list { display:grid; grid-template-columns:minmax(0,1fr) }
+#deskResults .ds-item {
+  display:grid; grid-template-columns:50px minmax(0,1fr) 45px; gap:13px; padding:13px 8px 14px;
+  color:#1b364c; border-top:1px solid #e0e9ef; text-decoration:none; align-items:start
+}
+#deskResults .ds-item:hover { background:#f5fafb; color:#07685e }
+#deskResults .ds-info { min-width:0 }
+#deskResults .ds-title, #deskResults .ds-desc {
+  display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  font-size:15px; line-height:1.7
+}
+#deskResults small { font-weight:400; color:#5e778a; font-size:12px; margin-left:12px }
+#deskResults .ds-desc { font-size:13px; color:#50687a; margin-top:4px }
+#deskResults mark { background:#d8f2e9; color:#005f55; border-radius:2px }
+#deskResults .ds-badge { text-align:center; font-size:12px; font-weight:600; line-height:2.1; border-radius:5px; background:#e1f4f0; color:#066a5e }
+#deskResults [data-kind=lab] .ds-badge { background:#e8efff; color:#2b579e }
+#deskResults [data-kind=code] .ds-badge { background:#fff0dc; color:#925708 }
+#deskResults [data-kind=paper] .ds-badge { background:#edeaf9; color:#685399 }
+#deskResults [data-kind=term] .ds-badge { background:#ebf2f6; color:#3e5d71 }
+#deskResults .ds-go { text-align:right; color:#16776f; font-size:17px; line-height:1.5; align-self:center }
+#deskResults [data-kind=code] .ds-go { font-size:12px; font-weight:600 }
+#deskResults .ds-empty { font-size:14px; color:#526a7b; margin:15px 0 12px }
+#deskResults .ds-more { display:block; width:100%; margin:4px 0; padding:9px 10px; background:#eff7f6 }
+#deskResults .ds-more:hover { background:#deeeeb }
+#deskResults :is(button,a):focus-visible { outline:2px solid #13857a; outline-offset:2px }
+@media(max-width:660px) {
+  #deskResults { padding:12px 12px 7px }
+  #deskResults .ds-count { font-size:15px }
+  #deskResults .ds-filter { font-size:12px; padding:7px 9px; min-height:34px }
+  #deskResults .ds-filters { gap:5px; margin:9px 0 12px }
+  #deskResults .ds-item { padding:12px 0; column-gap:9px; row-gap:5px; grid-template-columns:39px minmax(0,1fr) auto }
+  #deskResults .ds-badge { font-size:11px }
+  #deskResults .ds-info { display:contents }
+  #deskResults .ds-desc { grid-column:1/-1; margin-top:0; font-size:12px }
+  #deskResults .ds-title { white-space:normal; overflow-wrap:anywhere; line-height:1.55; font-size:14px }
+  #deskResults small { display:block; white-space:nowrap; margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; font-size:11px }
+  #deskResults .ds-go { grid-column:3; grid-row:1; font-size:16px; align-self:start }
+  #deskResults [data-kind=code] .ds-go { padding-top:2px }
+}

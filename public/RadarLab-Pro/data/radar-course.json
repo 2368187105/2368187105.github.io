@@ -1,0 +1,225 @@
+{
+  "title": "雷达原理与信号处理",
+  "note": "原创入门讲义；公式采用明确的理想模型，硬件参数以实际配置为准。",
+  "chapters": [
+    {
+      "n": 1,
+      "title": "电磁波与雷达基本原理",
+      "goal": "理解雷达为什么能测距、测速和测角。",
+      "topics": "频率、波长、传播、反射、RCS、SNR",
+      "formula": "λ=c/f；单基地理想点目标接收功率随距离约按R⁻⁴衰减。",
+      "example": "60 GHz时λ≈5 mm。墙壁的回波可能很强，但镜面反射方向不对时也可能很弱。",
+      "question": "60 GHz波长是多少？距离加倍时理想点目标回波功率变为多少？",
+      "answer": "约5 mm；原来的1/16（其他条件不变）。",
+      "practice": "固定雷达，比较不同距离和朝向的金属板回波，不要把幅度直接当作距离。",
+      "latex": [
+        "\\lambda=\\frac{c}{f}",
+        "P_r\\propto R^{-4}"
+      ],
+      "symbols": "c：光速；f：频率；λ：波长；Pr：接收功率；R：距离。功率关系限于理想单基地点目标。"
+    },
+    {
+      "n": 2,
+      "title": "FMCW、Chirp、混频与采样",
+      "goal": "弄清楚ADC数据从哪里来。",
+      "topics": "扫频斜率、混频、拍频、I/Q、采样率",
+      "formula": "S=B/T；静止目标 f_b≈2SR/c。",
+      "example": "B=1 GHz、T=40 μs、R=3 m时，S=2.5×10¹³ Hz/s，拍频约500 kHz。",
+      "question": "目标距离翻倍，静止目标拍频如何变化？",
+      "answer": "在斜率固定时拍频翻倍。运动目标还会引入多普勒项。",
+      "practice": "查看TI配置文件的profile与chirp参数，核对实际采样时长和斜率。",
+      "latex": [
+        "S=\\frac BT",
+        "f_b\\approx\\frac{2SR}{c}"
+      ],
+      "symbols": "S：扫频斜率；B：带宽；T：扫频时长；fb：拍频；R：距离。拍频公式假设静止目标和线性扫频。"
+    },
+    {
+      "n": 3,
+      "title": "傅里叶变换、DFT与FFT",
+      "goal": "理解从时域到频域的过程。",
+      "topics": "正弦基函数、频率bin、频谱泄漏、加窗、补零",
+      "formula": "X[k]=Σₙ x[n]exp(−j2πkn/N)；频率网格间隔 f_s/N。",
+      "example": "1000 Hz采样、100点DFT，频率网格为10 Hz。补零到1000点只让网格变成1 Hz。",
+      "question": "补零能否让两个原本不可分辨的目标一定分开？",
+      "answer": "不能；真实分辨能力受有效观测时长、窗函数、噪声等限制。",
+      "practice": "生成两种相近频率的正弦信号，比较Hann窗与矩形窗的频谱。",
+      "latex": [
+        "X[k]=\\sum_{n=0}^{N-1}x[n]e^{-j2\\pi kn/N}",
+        "\\Delta f_{\\mathrm{grid}}=\\frac{f_s}{N}"
+      ],
+      "symbols": "x[n]：采样序列；X[k]：频谱；N：DFT点数；fs：采样率；j：虚数单位。网格间隔不是补零后的真实分辨率。"
+    },
+    {
+      "n": 4,
+      "title": "距离估计与分辨率",
+      "goal": "区别距离精度、分辨率和最大可测距离。",
+      "topics": "Range FFT、距离bin、有效带宽、拍频混叠",
+      "formula": "ΔR≈c/(2B_eff)；R≈cf_b/(2S)。",
+      "example": "有效带宽2 GHz时理想距离分辨率约7.5 cm。",
+      "question": "有效带宽4 GHz时分辨率是多少？",
+      "answer": "约3.75 cm；不表示每次测量误差都是3.75 cm。",
+      "practice": "改变有效带宽，用两个距离接近的反射体观察峰形。",
+      "latex": [
+        "\\Delta R\\approx\\frac{c}{2B_{\\mathrm{eff}}}",
+        "R\\approx\\frac{cf_b}{2S}"
+      ],
+      "symbols": "ΔR：理想距离分辨率；B_eff：有效采样带宽；fb：拍频；S：扫频斜率。"
+    },
+    {
+      "n": 5,
+      "title": "多普勒效应与速度估计",
+      "goal": "理解同一距离单元跨chirp相位如何提供径向速度。",
+      "topics": "慢时间、相位差、Doppler FFT、速度模糊",
+      "formula": "|f_D|=2|v_r|/λ；均匀采样下 Δv≈λ/(2NT_r)，|v|max≈λ/(4T_r)。",
+      "example": "λ=5 mm，64个chirp、重复间隔100 μs，理想速度分辨率约0.39 m/s。TDM同一TX的有效间隔另算。",
+      "question": "为什么物体横向运动时径向速度可能很小？",
+      "answer": "速度在视线方向投影小，并不说明物体静止。",
+      "practice": "运行现有Doppler FFT和Ego-Motion实验。",
+      "latex": [
+        "|f_D|=\\frac{2|v_r|}{\\lambda}",
+        "\\Delta v\\approx\\frac{\\lambda}{2NT_r}",
+        "|v|_{\\max}\\approx\\frac{\\lambda}{4T_r}"
+      ],
+      "symbols": "vr：径向速度；λ：波长；N：同一通道慢时间采样数；Tr：有效重复间隔。"
+    },
+    {
+      "n": 6,
+      "title": "AoA、MIMO与虚拟阵列",
+      "goal": "理解相位差怎样变成角度。",
+      "topics": "阵列、方位角、俯仰角、空间FFT、TDM-MIMO",
+      "formula": "理想远场ULA：Δφ=2πd sinθ/λ（符号由通道定义决定）。",
+      "example": "d=λ/2、θ=30°时，相邻阵元相位差为π/2。3TX×4RX有12个通道组合，不一定有12个独立水平阵元。",
+      "question": "为什么阵元间距过大会出现角度歧义？",
+      "answer": "相位只在模2π意义下观测，空间采样不足会导致不同方向具有相同相位差。",
+      "practice": "对照AWR6843AOP虚拟阵列布局，先确认水平与俯仰通道，再做测角实验。",
+      "latex": [
+        "\\Delta\\phi=\\frac{2\\pi d\\sin\\theta}{\\lambda}"
+      ],
+      "symbols": "d：相邻阵元间距；θ：相对阵列法线的角度；Δφ：相位差；λ：波长。符号依通道约定。"
+    },
+    {
+      "n": 7,
+      "title": "CFAR、虚警与杂波抑制",
+      "goal": "学会从频谱背景中检测目标。",
+      "topics": "CUT、保护单元、参考单元、CA-CFAR、OS-CFAR、Pfa",
+      "formula": "CA-CFAR功率阈值 α×参考均值；独立指数噪声、N个参考单元时 α=N(Pfa^(−1/N)−1)。",
+      "example": "背景噪声变大时阈值随之提高，避免固定阈值导致的过多虚警。",
+      "question": "保护单元为什么不参与背景估计？",
+      "answer": "避免目标主瓣及泄漏抬高背景估计，导致漏检。",
+      "practice": "调整CFAR仿真的Pfa与目标幅度，对比检测结果。",
+      "latex": [
+        "P_{\\mathrm{th}}=\\alpha\\frac1N\\sum_{i=1}^N P_i",
+        "\\alpha=N\\left(P_{\\mathrm{fa}}^{-1/N}-1\\right)"
+      ],
+      "symbols": "Pi：参考单元功率；N：参考单元总数（不含保护单元）；Pfa：设计虚警概率；α：阈值系数。独立指数噪声假设。"
+    },
+    {
+      "n": 8,
+      "title": "波束形成、Capon与MUSIC",
+      "goal": "理解阵列信号如何增强指定方向。",
+      "topics": "导向向量、协方差、旁瓣、MVDR、噪声子空间",
+      "formula": "MVDR谱 P(θ)=1/[aᴴ(θ)R⁻¹a(θ)]；MUSIC谱与噪声子空间投影相关。",
+      "example": "当样本协方差不稳定时，可考虑对角加载；超分辨算法依赖阵列模型与数据质量。",
+      "question": "Capon为什么不能保证一定比角度FFT准确？",
+      "answer": "协方差估计误差、校准误差、相干多径和低SNR都会影响结果。",
+      "practice": "用固定角度的反射体比较不同测角方法，核对峰值和假峰。",
+      "latex": [
+        "P_{\\mathrm{MVDR}}(\\theta)=\\frac{1}{\\mathbf a^H(\\theta)R^{-1}\\mathbf a(\\theta)}"
+      ],
+      "symbols": "a：导向向量；R：阵列协方差矩阵；H：共轭转置；θ：待搜索角度。"
+    },
+    {
+      "n": 9,
+      "title": "雷达点云与热力图",
+      "goal": "建立从ADC到SLAM输入的完整认识。",
+      "topics": "Radar Cube、RD、RA、检测点、极坐标、坐标变换",
+      "formula": "若θ从x轴计：x=r cosθ，y=r sinθ。",
+      "example": "3 m、30°对应约(2.60,1.50) m。设备若使用前向y轴，公式需按约定调整。",
+      "question": "点云为什么比热力图稀疏？",
+      "answer": "CFAR等检测只保留满足条件的候选点，弱反射和完整背景信息可能被舍弃。",
+      "practice": "用同一批数据比较RA图、XY反射图与检测点云，检查静态墙面是否保留。",
+      "latex": [
+        "\\begin{aligned}x&=r\\cos\\theta\\\\y&=r\\sin\\theta\\end{aligned}"
+      ],
+      "symbols": "r：距离；θ：从x轴起算的方位角；x、y：平面坐标。"
+    },
+    {
+      "n": 10,
+      "title": "相位处理与生命体征",
+      "goal": "理解微小位移怎样改变回波相位。",
+      "topics": "复数I/Q、相位解缠、慢时间滤波、呼吸与心率频段",
+      "formula": "单基地径向位移 Δφ=4πΔR/λ（符号依约定）。",
+      "example": "60 GHz下1 mm径向位移约产生2.51 rad相位变化。",
+      "question": "1 cm运动会带来多少相位周期？",
+      "answer": "约4个周期；如果帧间变化过大，解缠可能不唯一。",
+      "practice": "多range bin对比相位、幅度、频谱；使用独立参考心率验证，勿将模拟当实测。",
+      "latex": [
+        "\\Delta\\phi=\\frac{4\\pi\\Delta R}{\\lambda}"
+      ],
+      "symbols": "ΔR：径向位移；Δφ：双程传播相位变化；λ：波长。符号依相位定义。"
+    },
+    {
+      "n": 11,
+      "title": "雷达里程计与点云匹配",
+      "goal": "从两帧观测估计相对位姿。",
+      "topics": "ICP、最近邻、ZNCC、RANSAC、Doppler Ego-Motion、退化",
+      "formula": "二维配准目标 min Σᵢ‖Rpᵢ+t−qᵢ‖²；静态点 v_r≈−uᵀv_ego（远离为正）。",
+      "example": "先做已知位姿拼接，再用独立测量验证未知位姿估计。",
+      "question": "为什么ICP残差小不一定说明定位准确？",
+      "answer": "重复结构、错误对应、低重叠和退化可能产生多个低残差解。",
+      "practice": "对现有A/B热力图与点云开展单变量平移搜索，记录真值及多个候选解。",
+      "latex": [
+        "\\min_{R,\\mathbf t}\\sum_i\\|R\\mathbf p_i+\\mathbf t-\\mathbf q_i\\|^2",
+        "v_r\\approx-\\mathbf u^\\top\\mathbf v_{\\mathrm{ego}}"
+      ],
+      "symbols": "pi、qi：对应点；R：旋转矩阵；t：平移向量；u：由雷达指向静态反射点的单位向量；vego：雷达平移速度。"
+    },
+    {
+      "n": 12,
+      "title": "SLAM、回环与地图优化",
+      "goal": "理解里程计如何变成完整SLAM。",
+      "topics": "关键帧、占据栅格、回环、位姿图、ATE/RPE",
+      "formula": "位姿图可写成 min Σᵢⱼ‖Log(Zᵢⱼ⁻¹Tᵢ⁻¹Tⱼ)‖²_Ω；固定参考位姿消除规范自由度。",
+      "example": "闭环回到起点时若存在累计漂移，可通过可信回环约束改善全局一致性。",
+      "question": "地点识别与回环约束有什么区别？",
+      "answer": "地点识别给出候选，需几何验证后才适合加入后端优化。",
+      "practice": "做直线、L形及闭环路线，对照独立真值评估轨迹和地图。",
+      "latex": [
+        "\\min_{\\{T_i\\}}\\sum_{ij}\\|\\operatorname{Log}(Z_{ij}^{-1}T_i^{-1}T_j)\\|_{\\Omega_{ij}}^2"
+      ],
+      "symbols": "Ti、Tj：全局位姿；Zij：相对位姿测量；Ωij：信息矩阵；Log：李群到李代数的对数映射。固定参考位姿。"
+    },
+    {
+      "n": 13,
+      "title": "Radar-IMU多传感器融合",
+      "goal": "理解两种传感器如何互补。",
+      "topics": "角速度、比力、零偏、时间同步、外参、EKF/ESKF、因子图",
+      "formula": "标量独立高斯观测融合示意：x̂=(x₁/σ₁²+x₂/σ₂²)/(1/σ₁²+1/σ₂²)。",
+      "example": "雷达和惯性观测的可靠度随场景及运动状态变化；实际融合须用动态模型及完整协方差。",
+      "question": "IMU为何无法长期单独提供准确位置？",
+      "answer": "零偏与噪声经姿态及积分传播导致速度和位置漂移。",
+      "practice": "先确定雷达与IMU的坐标、时间戳及外参，比较单传感器和融合轨迹。",
+      "latex": [
+        "\\hat x=\\frac{x_1/\\sigma_1^2+x_2/\\sigma_2^2}{1/\\sigma_1^2+1/\\sigma_2^2}"
+      ],
+      "symbols": "x1、x2：独立无偏标量观测；σ1²、σ2²：各自误差方差；x̂：融合估计。实际惯性融合还需动态模型。"
+    },
+    {
+      "n": 14,
+      "title": "毫米波雷达与深度学习",
+      "goal": "把AI放到可验证的算法环节。",
+      "topics": "MLP、CNN、PointNet、时序网络、置信度、损失、消融",
+      "formula": "监督学习 θ*=argmin Σᵢ L(fθ(xᵢ),yᵢ)；加权配准可用 Σᵢwᵢ‖rᵢ‖²。",
+      "example": "用SNR、距离、Doppler残差与跨帧一致性学习点权重，再交给里程计。",
+      "question": "如何证明AI模块真的改善SLAM？",
+      "answer": "在同样的数据划分与传统基线下比较ATE/RPE、运行时间、跨场景表现和消融实验。",
+      "practice": "先用逻辑回归或随机森林建立基线，再比较MLP；按房间/路线隔离训练测试。",
+      "latex": [
+        "\\theta^*=\\arg\\min_\\theta\\sum_i L(f_\\theta(x_i),y_i)",
+        "E=\\sum_i w_i\\|\\mathbf r_i\\|^2"
+      ],
+      "symbols": "θ：模型参数；xi、yi：输入及标签；L：损失；wi：点权重；ri：配准残差。"
+    }
+  ]
+}
