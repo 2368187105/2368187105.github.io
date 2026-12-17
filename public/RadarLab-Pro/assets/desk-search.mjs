@@ -20,7 +20,7 @@ function appendPreprints(index, papers) {
   }
   index.rows.push(...indexRows(extra).rows);
 }
-const groups = ['全部', '计算', '实验', '代码', '公式', '课程', '术语', '论文'];
+const groups = ['全部', '工具', '计算', '实验', '代码', '公式', '课程', '术语', '论文'];
 const labels = {calc:'计算', lab:'实验', code:'代码', section:'课程', lesson:'课程', basic:'课程', term:'术语', paper:'论文'};
 const boosts = {calc:31, lab:17, code:10, section:8, lesson:9, basic:3, term:12, paper:0};
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s_·−‐‑–—-]+/g, '');
@@ -60,7 +60,7 @@ function indexRows(data) {
   group(['FMCW','调频连续波','Frequency modulated continuous wave']);
   group(['FFT','快速傅里叶变换','Fast Fourier transform']);
   const rows = data.map(r => {
-    const group = r.kind === 'section' && /公式|推导/.test(r.tags + r.title) ? '公式' : labels[r.kind];
+    const group = r.kind === 'tool' ? '工具' : r.kind === 'section' && /公式|推导/.test(r.tags + r.title) ? '公式' : labels[r.kind];
     return {...r, group, fields:[r.title, r.tags, r.source, r.body].map(normalize)};
   });
   return {rows, aliases};
@@ -87,7 +87,7 @@ function parseQuery(query, aliases) {
 function rank(index, search) {
   const hits = [];
   for (const row of index.rows) {
-    let score = boosts[row.kind] + (row.href.startsWith('#teaching/') ? 14 : 0);
+    let score = (boosts[row.kind] ?? 32) + (row.href.startsWith('#teaching/') ? 14 : 0);
     let matched = true;
     for (const forms of search.words) {
       let best = 0;
@@ -204,7 +204,12 @@ export function setupDeskSearch() {
       if (!response.ok) throw new Error('Search index unavailable');
       return response.json();
     }).then(data => {
-      index = indexRows(data.filter(validTarget));
+      index = indexRows([
+        ...data.filter(validTarget),
+        {kind:'tool',source:'雷达分析',href:'#bench/config',title:'FMCW 参数对比',tags:'配置 帧率 采样窗口',body:'比较两套雷达配置的测距、测速和数据量。'},
+        {kind:'tool',source:'雷达分析',href:'#bench/fft',title:'距离谱分析 · Range FFT',tags:'ADC BIN I/Q 距离 FFT',body:'导入单通道单 chirp，查看峰值、距离谱和拍频。'},
+        {kind:'tool',source:'雷达分析',href:'#bench/cloud',title:'三维点云查看器',tags:'PCD CSV JSON 3D point cloud',body:'旋转、筛选和播放多帧点云，检查数据质量。'}
+      ]);
       // Core search remains available if the literature feed is temporarily offline.
       latestFeed().then(feed => {
         if (!Array.isArray(feed.papers)) return;

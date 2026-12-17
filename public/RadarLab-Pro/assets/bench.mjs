@@ -1,0 +1,285 @@
+import {preset,evaluateConfig,parseConfig,signalData,rangeSpectrum,cloudData} from './bench-data.mjs';
+import {drawSpectrum,drawCloud,defaultView,demoSignal,demoCloud} from './bench-plots.mjs';
+
+const root=document.querySelector('#bench'), $=id=>root.querySelector('#'+id);
+const specs={
+  ghz:['采样中心频率','GHz'],bw:['完整带宽','GHz'],microseconds:['扫频时长','μs'],delay:['起采延迟','μs'],
+  fs:['采样率','MS/s'],samples:['每 chirp 采样数','点'],interval:['同一 TX 周期','μs'],
+  chirps:['每 TX 每帧 chirp 数','次'],fps:['帧率','Hz'],tx:['发射通道','TX'],rx:['接收通道','RX'],complexBytes:['每通道每采样','字节']
+};
+const metrics=[
+  ['resolution','距离分辨率','cm',3],['range','保守距离上限','m',2],
+  ['velocityMax','无模糊速度 ±','m/s',3],['velocityResolution','速度分辨率','m/s',3],
+  ['load','原始数据量','MB/s',3],['busy','每帧采集','ms',2],
+  ['window','采样窗口','μs',2],['effective','有效带宽','GHz',3],['slope','扫频斜率','MHz/μs',3],['channels','通道组合','组',0]
+];
+const tools={config:'参数对比',fft:'距离谱分析',cloud:'三维点云'};
+function field(id,title,unit,value){
+  return `<label>${title}<span class="bx-field"><input id="${id}" type="number" value="${value}" min="0" step="any" required><small>${unit}</small></span></label>`;
+}
+function inputBlock(key,formats){
+  return `<div class="bx-card bx-controls">
+    <h3>数据来源</h3>
+    <label class="bx-drop"><input type="file" id="${key}File" accept="${formats}">
+    <strong>选择或拖入文件</strong><small>${formats.replaceAll(',',' · ')}　≤ 8 MB</small></label>
+    <div class="bx-actions"><button id="${key}Demo">载入示例</button><button id="${key}Sample">下载示例 CSV</button></div>
+    <p id="${key}Info" class="bx-info" role="status"></p>
+    <p id="${key}Error" role="alert"></p>`;
+}
+
+root.innerHTML=`
+<div class="bx-head"><div><small>RADARLAB PRO</small><h2>雷达分析</h2></div><span>文件在本机解析，刷新后清除</span></div>
+<nav class="bx-tabs" aria-label="分析工具">${Object.entries(tools).map(([k,v])=>`<a href="#bench/${k}" data-visit="${v}">${v}</a>`).join('')}</nav>
+<div hidden class="bx-page" id="bx-config">
+  <div class="bx-card">
+    <div class="bx-heading"><h3>FMCW 参数 · 当前方案</h3><button id="cfgReset">恢复示例</button></div>
+    <div class="bx-actions"><button id="cfgOpen">导入 TI .cfg</button><input hidden type="file" accept=".cfg" id="cfgFile"><small>SDK 3.4 · 普通帧 · 单 profile</small></div>
+    <p role="alert" id="cfgFileError"></p>
+    <form id="cfgForm">${Object.entries(specs).map(([k,[label,unit]])=>field('cfg-'+k,label,unit,preset[k])).join('')}</form>
+    <div class="bx-actions"><button class="bx-main" id="cfgPin">设为基准 A</button><button id="cfgRestore">载入基准</button><button id="cfgFFT">用于距离谱 →</button></div>
+    <p id="cfgError" role="alert"></p>
+    <p id="cfgInfo" class="bx-info" role="status">示例基准为 2 GHz。设为基准后，修改当前方案即可对比。</p>
+    <details><summary>导入范围与计算假设</summary><p>参照 <a href="https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-PIrUeCYr3X/03.04.00.03/mmwave_sdk_user_guide.pdf" target="_blank" rel="noopener noreferrer">TI mmWave SDK 3.4 指南 ↗</a>。仅提取普通帧、单 profile、16 位复数 1×、1–3 个 TX 依次发射的配置。每个 TX 对应一条无偏移 chirpCfg。只读取计算所需字段，不执行命令或验证硬件兼容性。</p><p>按单基地线性扫频、均匀 TDM 计算。中心频率取采样中点，按采样窗口求有效带宽，以 fs/2 估算拍频上限，未计入 IF 滤波、硬件延迟与传输开销。通道组合数不能直接换算角分辨率。</p></details>
+  </div>
+  <div class="bx-card">
+    <div class="bx-heading"><h3>计算结果</h3><button id="cfgExport">导出对比 CSV</button></div>
+    <div id="cfgTable"></div>
+    <p class="bx-info" id="cfgDiff"></p>
+    <details><summary>查看两组输入参数</summary><div id="cfgInputs"></div></details>
+  </div>
+</div>
+<div hidden class="bx-page" id="bx-fft">
+  <div class="bx-side">
+    ${inputBlock('fft','.csv,.json,.bin')}
+    <p>单通道、单个 chirp。表格用 i 列，复数可加 q 列。最多 5,000 行。</p>
+    <label>BIN 格式 · 导入前选择<select id="fftMode"><option value="real">实数 int16 · 小端</option><option value="iq">交错 I,Q int16 · 小端</option></select></label>
+    <p>BIN 最多 16,384 个样本。请预先拆分通道和 chirp，去掉包头。</p></div>
+    <div class="bx-card bx-controls">
+      <h3>采集参数</h3>
+      <div class="bx-pair">${field('fftFs','采样率','MS/s',5)}${field('fftSlope','扫频斜率','MHz/μs',60)}
+      <label>窗函数<select id="fftWindow"><option value="hann">Hann 窗</option><option value="rect">矩形窗</option></select></label>
+      <label>拍频方向<select id="fftSign"><option value="1">正频率</option><option value="-1">负频率</option></select></label></div>
+      <p id="fftParams"></p><p role="alert" id="fftIssue"></p>
+    </div>
+  </div>
+  <div class="bx-card bx-view">
+    <div class="bx-heading"><h3>距离谱</h3><button id="fftExport">导出频谱 CSV</button></div>
+    <div class="bx-stats" id="fftStats"></div>
+    <canvas id="fftPlot" role="img" aria-label="单个 chirp 的归一化距离谱"></canvas>
+    <p>移动指针或轻触曲线查看读数。橙点默认标记最强非零频点，仅作为候选距离。</p>
+    <details><summary>分析方法与限制</summary><p id="fftMethod"></p><p>先减去均值，再加窗和补零，按所选方向显示半谱，幅度相对于本侧最大值，图中最低显示 −100 dB。仅适用线性扫频的静止目标近似。补零不提升物理分辨率，窗函数会影响实际主瓣宽度。</p></details>
+  </div>
+</div>
+<div hidden class="bx-page" id="bx-cloud">
+  <div class="bx-side">
+    ${inputBlock('cloud','.csv,.json,.pcd')}
+    <p>每点包含 x、y、z（米），可选非负整数 frame。CSV / JSON 最多 5,000 行，ASCII PCD 最多 10 万点，字段均为标量。</p>
+    </div>
+    <div class="bx-card bx-controls">
+      <div class="bx-heading"><h3>距离筛选</h3><output id="cloudRadius"></output></div>
+      <input aria-label="按距原点的最大距离筛选" id="cloudLimit" type="range" min="0" max="1000" value="1000">
+      <p id="cloudSummary"></p>
+    </div>
+  </div>
+  <div class="bx-card bx-view">
+    <div class="bx-heading"><h3>点云视图</h3><button id="cloudExport">导出当前帧 CSV</button></div>
+    <div class="bx-stats" id="cloudStats"></div>
+    <canvas id="cloudPlot" tabindex="0" aria-label="点云视图，方向键旋转，加减号缩放"></canvas>
+    <div class="bx-play"><button id="cloudPlay">播放</button><input type="range" id="cloudFrame" aria-label="切换帧" min="0" max="0" value="0"><output id="cloudPosition"></output></div>
+    <div class="bx-actions"><button id="cloudReset">重置视角</button><button id="cloudTop">俯视</button><button id="cloudFront">正视</button><button id="cloudMinus" aria-label="缩小">−</button><button id="cloudPlus" aria-label="放大">＋</button></div>
+    <p>拖动旋转，滚轮缩放。白点为坐标原点，颜色按整份文件的距离范围映射。按帧号排序，以每秒 6 帧预览。</p>
+  </div>
+</div>`;
+
+function download(name,content){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function stats(id,values){
+  $(id).innerHTML=values.map(([title,v,unit])=>`<div>${title}<b>${v} <small>${unit}</small></b></div>`).join('');
+}
+function loadFile(key,accept){
+  const input=$(key+'File'),drop=input.parentElement,err=$(key+'Error');
+  let sequence=0;
+  function demo(){
+    sequence++;err.textContent='';accept(key==='fft'?demoSignal():demoCloud(),'示例.csv',true);
+  }
+  async function read(file){
+    if(!file)return;
+    const seq=++sequence;
+    try{
+      if(!file.size||file.size>8388608)throw Error('文件为空或超过 8 MB。');
+      if(!input.accept.split(',').some(ext=>file.name.toLowerCase().endsWith(ext)))throw Error('请选择支持的文件类型。');
+      const data=await (/\.bin$/i.test(file.name)?file.arrayBuffer():file.text());
+      if(seq!==sequence)return;
+      accept(data,file.name,false);err.textContent='';
+    }catch(e){
+      if(seq===sequence)err.textContent='未替换当前数据。'+e.message;
+    }
+  }
+  input.onchange=()=>{read(input.files[0]);input.value=''};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
+  drop.ondragleave=()=>drop.classList.remove('drag');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');read(e.dataTransfer.files[0])};
+  $(key+'Demo').onclick=demo;
+  $(key+'Sample').onclick=()=>download(key+'-sample.csv',key==='fft'?demoSignal():demoCloud());
+  demo();
+}
+
+let config,reference={...preset,bw:2};
+function rounded(n,precision){
+  if(!n)return '0';
+  return Math.abs(n)>=1e6||Math.abs(n)<10**-precision?n.toExponential(2):String(+n.toFixed(precision));
+}
+const cfgRows=(inputs,a,b)=>inputs?Object.entries(specs).map(([k,[name,unit]])=>[name,unit,a[k],b?.[k],6])
+  :metrics.map(([k,name,unit,d])=>[name,unit,a[k],b?.[k],d]);
+function comparison(rows){
+  return `<div class="bx-matrix"><div>指标</div><div>基准 A</div><div>当前 B</div><div>差值 B−A</div>${rows.map(([name,unit,a,b,d])=>{
+    const delta=+(b-a).toPrecision(10);
+    return `<div>${name}<small>${unit}</small></div><div>${rounded(a,d)}</div><div>${b==null?'—':rounded(b,d)}</div><div>${b==null?'—':(delta>0?'+':'')+rounded(delta,d)}</div>`;
+  }).join('')}</div>`;
+}
+function calculate(){
+  const next=Object.fromEntries(Object.keys(specs).map(k=>[k,$('cfg-'+k).valueAsNumber]));
+  let result;
+  try{result=evaluateConfig(next);config=next;$('cfgError').textContent=''}
+  catch(e){config=null;$('cfgError').textContent=e.message}
+  for(const id of ['cfgExport','cfgPin','cfgFFT'])$(id).disabled=!config;
+  $('cfgTable').innerHTML=comparison(cfgRows(false,evaluateConfig(reference),result));
+  $('cfgInputs').innerHTML=comparison(cfgRows(true,reference,config));
+  const changes=Object.keys(specs).filter(k=>next[k]!==reference[k]);
+  $('cfgDiff').textContent=!config?'修正输入后显示对比。':changes.length?'与基准不同的参数有 '+changes.map(k=>specs[k][0]).join('、')+'。':'当前方案与基准相同。';
+}
+function populate(params){
+  $('cfgFileError').textContent='';
+  for(const k in specs)$('cfg-'+k).value=params[k];
+  calculate();
+}
+$('cfgOpen').onclick=()=>$('cfgFile').click();
+$('cfgFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  try{
+    if(!/\.cfg$/i.test(file.name)||file.size>262144)throw Error('请选择 256 KB 以内的 .cfg 文件。');
+    const values=parseConfig(await file.text());
+    populate(values);
+    $('cfgInfo').textContent='已从 '+file.name+' 导入当前方案。基准 A 保持不变。';
+  }catch(error){$('cfgFileError').textContent='未更改当前方案。'+error.message}
+};
+$('cfgForm').oninput=calculate;
+$('cfgForm').onsubmit=e=>e.preventDefault();
+$('cfgPin').onclick=()=>{reference={...config};calculate();$('cfgInfo').textContent='基准 A 已固定。现在可以修改当前方案。'};
+$('cfgRestore').onclick=()=>{populate(reference);$('cfgInfo').textContent='已载入基准 A。'};
+$('cfgReset').onclick=()=>{reference={...preset,bw:2};populate(preset);$('cfgInfo').textContent='已恢复示例。基准为 2 GHz，当前为 4 GHz。'};
+$('cfgExport').onclick=()=>{
+  const rows=[...cfgRows(true,reference,config),...cfgRows(false,evaluateConfig(reference),evaluateConfig(config))];
+  download('radar-comparison.csv',['指标,单位,基准A,当前B,差值',...rows.map(([k,u,a,b])=>[k,u,a,b,b-a].join(','))].join('\n'));
+};
+$('cfgFFT').onclick=()=>{
+  $('fftFs').value=config.fs;$('fftSlope').value=Number(evaluateConfig(config).slope.toPrecision(6));
+  $('fftParams').textContent='已套用当前方案的采样率和斜率。样本数取自文件。';
+  analyze();location.hash='bench/fft';
+};
+calculate();
+
+let signal,fft,source;
+function analyze(){
+  $('fftIssue').textContent='';
+  try{
+    signal=signalData(source.data,source.name,$('fftMode').value);
+    $('fftInfo').textContent=source.name+' · '+signal.length+' 个采样点';
+    fft=rangeSpectrum(signal,$('fftFs').valueAsNumber,$('fftSlope').valueAsNumber,$('fftWindow').value,Number($('fftSign').value));
+    const {peak,dr,df,nominal,size}=fft;
+    stats('fftStats',[['主峰距离',rounded(peak*dr,3),'m'],['拍频绝对值',rounded(df*peak/1000,2),'kHz'],['理想分辨率',rounded(nominal*100,2),'cm']]);
+    $('fftMethod').textContent=`FFT 长度 ${size}，距离轴采样间隔 ${rounded(dr,5)} m。`;
+    drawSpectrum($('fftPlot'),fft);
+  }catch(e){
+    fft=null;$('fftStats').replaceChildren();$('fftMethod').textContent='';
+    $('fftPlot').width=$('fftPlot').width;$('fftIssue').textContent=e.message;
+    $('fftInfo').textContent=source.name;
+  }
+  $('fftExport').disabled=!fft;
+}
+loadFile('fft',(data,name,demo)=>{
+  signalData(data,name,$('fftMode').value);
+  source={data,name};
+  if(demo){
+    $('fftFs').value=5;$('fftSlope').value=60;$('fftSign').value='1';$('fftWindow').value='hann';
+  }
+  $('fftParams').textContent=demo?'示例为两个合成目标，可调整参数查看变化。':'请按实际采集配置核对采样率、斜率与拍频方向。';
+  analyze();
+});
+for(const id of ['fftFs','fftSlope','fftWindow','fftMode','fftSign'])$(id).oninput=()=>{
+  if(id==='fftSlope'||id==='fftFs')$('fftParams').textContent='正在使用手动输入的采集参数。';
+  analyze();
+};
+$('fftPlot').onpointermove=e=>drawSpectrum($('fftPlot'),fft,e.offsetX);
+$('fftPlot').onpointerdown=e=>drawSpectrum($('fftPlot'),fft,e.offsetX);
+$('fftPlot').onpointerleave=e=>{if(e.pointerType==='mouse')drawSpectrum($('fftPlot'),fft)};
+$('fftExport').onclick=()=>download('range-spectrum.csv','bin,beat_Hz,range_m,relative_dB\n'+fft.db.map((d,i)=>[i,i*fft.df*Number($('fftSign').value),i*fft.dr,d].join(',')).join('\n'));
+
+let cloud,view,frame,visible,limit,timer,drag;
+const plot=$('cloudPlot'),slider=$('cloudFrame'),play=$('cloudPlay');
+function render(){if(cloud)drawCloud(plot,cloud,frame,limit,view)}
+function stop(){clearInterval(timer);timer=null;play.textContent='播放'}
+function updateCloud(){
+  frame=cloud.frames[+slider.value];
+  limit=cloud.radius*(+$('cloudLimit').value/1000);
+  const points=cloud.map.get(frame);
+  visible=points.filter(p=>p.range<=limit);
+  $('cloudRadius').textContent='≤ '+rounded(limit,2)+' m';
+  $('cloudPosition').textContent=(+slider.value+1)+' / '+cloud.frames.length;
+  $('cloudExport').disabled=!visible.length;
+  stats('cloudStats',[['当前帧号',frame,''],['可见点数',visible.length,'/ '+points.length],['最远可见点',visible.length?rounded(visible.reduce((m,p)=>Math.max(m,p.range),0),2):'—','m']]);
+  render();
+}
+loadFile('cloud',(text,name)=>{
+  const next=cloudData(text,name);
+  stop();cloud=next;view=defaultView();
+  slider.max=cloud.frames.length-1;slider.value=0;slider.disabled=play.disabled=cloud.frames.length<2;
+  $('cloudLimit').value=1000;
+  $('cloudInfo').textContent=`${name} · ${cloud.frames.length} 帧 · ${cloud.count} 个有效点`;
+  $('cloudSummary').textContent=`跳过 ${cloud.skipped} 行无效数据。${cloud.gaps?'帧号区间内有 '+cloud.gaps+' 个编号未出现，请核对采集间隔。':'帧号连续。'}`;
+  updateCloud();
+});
+play.onclick=()=>{
+  if(timer)return stop();
+  play.textContent='暂停';
+  timer=setInterval(()=>{slider.value=(+slider.value+1)%cloud.frames.length;updateCloud()},1000/6);
+};
+slider.oninput=()=>{stop();updateCloud()};
+$('cloudLimit').oninput=updateCloud;
+$('cloudExport').onclick=()=>download('cloud-'+frame+'.csv','frame,x,y,z,range_m\n'+visible.map(p=>[frame,p.x,p.y,p.z,p.range].join(',')).join('\n'));
+$('cloudReset').onclick=()=>{view=defaultView();render()};
+$('cloudTop').onclick=()=>{view={...view,az:0,el:Math.PI/2};render()};
+$('cloudFront').onclick=()=>{view={...view,az:0,el:0};render()};
+function zoom(factor){view.zoom=Math.max(.35,Math.min(12,view.zoom*factor));render()}
+function rotate(dx,dy){view.az+=dx;view.el=Math.max(-Math.PI/2,Math.min(Math.PI/2,view.el+dy));render()}
+$('cloudPlus').onclick=()=>zoom(1.25);
+$('cloudMinus').onclick=()=>zoom(.8);
+plot.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.9:1/.9)};
+plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);drag=e};
+plot.onlostpointercapture=()=>drag=null;
+plot.onpointermove=e=>{if(drag&&e.pointerId===drag.pointerId){rotate((e.clientX-drag.clientX)*.009,(e.clientY-drag.clientY)*.009);drag=e}};
+plot.onkeydown=e=>{
+  const action={ArrowLeft:()=>rotate(-.1,0),ArrowRight:()=>rotate(.1,0),ArrowUp:()=>rotate(0,.1),ArrowDown:()=>rotate(0,-.1),'+':()=>zoom(1.2),'-':()=>zoom(1/1.2)}[e.key];
+  if(action){e.preventDefault();action()}
+};
+function resize(){render();drawSpectrum($('fftPlot'),fft)}
+function route(){
+  const [section,key]=location.hash.slice(1).split('/');
+  stop();
+  if(section!=='bench')return;
+  const chosen=Object.hasOwn(tools,key)?key:'config';
+  for(const k of Object.keys(tools)){
+    $('bx-'+k).hidden=k!==chosen;
+    const a=root.querySelector('a[href="#bench/'+k+'"]');
+    if(k===chosen)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  window.scrollTo({top:0,behavior:'instant'});requestAnimationFrame(resize);
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+const observer=new ResizeObserver(resize);observer.observe(plot);observer.observe($('fftPlot'));
+route();
