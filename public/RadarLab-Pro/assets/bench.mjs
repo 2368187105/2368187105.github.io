@@ -1,5 +1,6 @@
-import {preset,evaluateConfig,parseConfig,signalData,rangeSpectrum,cloudData} from './bench-data.mjs';
-import {drawSpectrum,drawCloud,defaultView,demoSignal,demoCloud} from './bench-plots.mjs?v=2';
+import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData} from './bench-data.mjs?v=3';
+import {drawSpectrum,drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=2';
+import {signalPicker,setupSignalReader} from './signal-reader.mjs';
 
 const root=document.querySelector('#bench'), $=id=>root.querySelector('#'+id);
 const specs={
@@ -50,10 +51,7 @@ root.innerHTML=`
 </div>
 <div hidden class="bx-page" id="bx-fft">
   <div class="bx-side">
-    ${inputBlock('fft','.csv,.json,.bin')}
-    <p>单通道、单个 chirp。表格用 i 列，复数可加 q 列。最多 5,000 行。</p>
-    <label>BIN 格式 · 导入前选择<select id="fftMode"><option value="real">实数 int16 · 小端</option><option value="iq">交错 I,Q int16 · 小端</option></select></label>
-    <p>BIN 最多 16,384 个样本。请预先拆分通道和 chirp，去掉包头。</p></div>
+    ${signalPicker}
     <div class="bx-card bx-controls">
       <h3>采集参数</h3>
       <div class="bx-pair">${field('fftFs','采样率','MS/s',5)}${field('fftSlope','扫频斜率','MHz/μs',60)}
@@ -65,6 +63,7 @@ root.innerHTML=`
   <div class="bx-card bx-view">
     <div class="bx-heading"><h3>距离谱</h3><button id="fftExport">导出频谱 CSV</button></div>
     <div class="bx-stats" id="fftStats"></div>
+    <p id="fftEmpty" hidden></p>
     <canvas id="fftPlot" role="img" aria-label="单个 chirp 的归一化距离谱"></canvas>
     <p>移动指针或轻触曲线查看读数。橙点默认标记最强非零频点，仅作为候选距离。</p>
     <details><summary>分析方法与限制</summary><p id="fftMethod"></p><p>先减去均值，再加窗和补零，按所选方向显示半谱，幅度相对于本侧最大值，图中最低显示 −100 dB。仅适用线性扫频的静止目标近似。补零不提升物理分辨率，窗函数会影响实际主瓣宽度。</p></details>
@@ -105,11 +104,12 @@ function download(name,content){
 function stats(id,values){
   $(id).innerHTML=values.map(([title,v,unit])=>`<div>${title}<b>${v} <small>${unit}</small></b></div>`).join('');
 }
-function loadFile(key,accept){
+function loadCloudFile(accept){
+  const key='cloud';
   const input=$(key+'File'),drop=input.parentElement,err=$(key+'Error');
   let sequence=0;
   function demo(){
-    sequence++;err.textContent='';accept(key==='fft'?demoSignal():demoCloud(),'示例.csv',true);
+    sequence++;err.textContent='';accept(demoCloud(),'示例.csv');
   }
   async function read(file){
     if(!file)return;
@@ -117,7 +117,7 @@ function loadFile(key,accept){
     try{
       if(!file.size||file.size>8388608)throw Error('文件为空或超过 8 MB。');
       if(!input.accept.split(',').some(ext=>file.name.toLowerCase().endsWith(ext)))throw Error('请选择支持的文件类型。');
-      const data=await (/\.bin$/i.test(file.name)?file.arrayBuffer():file.text());
+      const data=await file.text();
       if(seq!==sequence)return;
       accept(data,file.name,false);err.textContent='';
     }catch(e){
@@ -129,7 +129,7 @@ function loadFile(key,accept){
   drop.ondragleave=()=>drop.classList.remove('drag');
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');read(e.dataTransfer.files[0])};
   $(key+'Demo').onclick=demo;
-  $(key+'Sample').onclick=()=>download(key+'-sample.csv',key==='fft'?demoSignal():demoCloud());
+  $(key+'Sample').onclick=()=>download('cloud-sample.csv',demoCloud());
   demo();
 }
 
@@ -189,34 +189,33 @@ $('cfgFFT').onclick=()=>{
 };
 calculate();
 
-let signal,fft,source;
+let signal,fft;
+function emptySpectrum(message){
+  fft=null;$('fftExport').disabled=true;
+  $('fftStats').replaceChildren();$('fftMethod').textContent='';
+  $('fftPlot').hidden=true;$('fftEmpty').hidden=false;$('fftEmpty').textContent=message;
+}
 function analyze(){
+  if(!signal)return;
   $('fftIssue').textContent='';
   try{
-    signal=signalData(source.data,source.name,$('fftMode').value);
-    $('fftInfo').textContent=source.name+' · '+signal.length+' 个采样点';
     fft=rangeSpectrum(signal,$('fftFs').valueAsNumber,$('fftSlope').valueAsNumber,$('fftWindow').value,Number($('fftSign').value));
+    $('fftPlot').hidden=false;$('fftEmpty').hidden=true;
     const {peak,dr,df,nominal,size}=fft;
     stats('fftStats',[['主峰距离',rounded(peak*dr,3),'m'],['拍频绝对值',rounded(df*peak/1000,2),'kHz'],['理想分辨率',rounded(nominal*100,2),'cm']]);
     $('fftMethod').textContent=`FFT 长度 ${size}，距离轴采样间隔 ${rounded(dr,5)} m。`;
     drawSpectrum($('fftPlot'),fft);
   }catch(e){
-    fft=null;$('fftStats').replaceChildren();$('fftMethod').textContent='';
-    $('fftPlot').width=$('fftPlot').width;$('fftIssue').textContent=e.message;
-    $('fftInfo').textContent=source.name;
+    emptySpectrum(e.message);$('fftIssue').textContent=e.message;
   }
   $('fftExport').disabled=!fft;
 }
-loadFile('fft',(data,name,demo)=>{
-  signalData(data,name,$('fftMode').value);
-  source={data,name};
-  if(demo){
-    $('fftFs').value=5;$('fftSlope').value=60;$('fftSign').value='1';$('fftWindow').value='hann';
-  }
-  $('fftParams').textContent=demo?'示例为两个合成目标，可调整参数查看变化。':'请按实际采集配置核对采样率、斜率与拍频方向。';
-  analyze();
+setupSignalReader($,{
+  download,error:emptySpectrum,
+  clear(){signal=null;$('fftIssue').textContent='';emptySpectrum('正在读取采样数据…')},
+  show(samples){signal=samples;analyze()}
 });
-for(const id of ['fftFs','fftSlope','fftWindow','fftMode','fftSign'])$(id).oninput=()=>{
+for(const id of ['fftFs','fftSlope','fftWindow','fftSign'])$(id).oninput=()=>{
   if(id==='fftSlope'||id==='fftFs')$('fftParams').textContent='正在使用手动输入的采集参数。';
   analyze();
 };
@@ -241,7 +240,7 @@ function updateCloud(){
   stats('cloudStats',[['当前帧号',frame,''],['可见点数',visible.length,'/ '+points.length],['最远可见点',visible.length?rounded(visible.reduce((m,p)=>Math.max(m,p.range),0),2):'—','m']]);
   render();
 }
-loadFile('cloud',(text,name)=>{
+loadCloudFile((text,name)=>{
   const next=cloudData(text,name);
   stop();cloud=next;view=defaultView();
   slider.max=cloud.frames.length-1;slider.value=0;slider.disabled=play.disabled=cloud.frames.length<2;

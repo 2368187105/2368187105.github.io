@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseConfig,preset,evaluateConfig,signalData,rangeSpectrum,cloudData} from '../public/RadarLab-Pro/assets/bench-data.mjs';
 import {demoSignal,demoCloud} from '../public/RadarLab-Pro/assets/bench-plots.mjs';
+import {parseSignalText,decodeText,readColumns,binaryLayout,unpack} from '../public/RadarLab-Pro/assets/signal-import.mjs';
 
 const cfg=[
   '% test parameters for parsing only',
@@ -54,4 +55,38 @@ test('PCD field order, invalid points, CSV playback and frame gaps',()=>{
   assert.equal(cloudData(demoCloud(),'a.csv').frames.length,18);
   assert.throws(()=>cloudData('DATA binary','x.pcd'));
   assert.throws(()=>cloudData('x,y,z\n'+'0,0,0\n'.repeat(5001),'a.csv'));
+});
+test('CSV, TXT, TSV and JSON preserve the sample sequence',()=>{
+  const seq=Array.from({length:16},(_,i)=>i-5);
+  const expected=seq.map(v=>[v,0]);
+  for(const input of [seq.join('\r\n'),seq.join(' '),'# header\n'+seq.join('\n'),'Time (s);Voltage (V)\n'+seq.map((v,i)=>i+';'+v).join('\n')]){
+    assert.deepEqual(signalData(input,'x.TXT'),expected);
+  }
+  const tsv='时间\t实部\t虚部\n'+seq.map((v,i)=>[i,v,-v].join('\t')).join('\n');
+  const decoded=decodeText(Buffer.from('\uFEFF'+tsv,'utf16le'));
+  assert.deepEqual(signalData(decoded,'input.tsv'),seq.map(v=>[v,-v||0]));
+  assert.deepEqual(signalData(JSON.stringify({samples:seq}),'x.json'),expected);
+  assert.deepEqual(signalData(JSON.stringify(seq.map(i=>({i,q:1}))),'x.json'),seq.map(v=>[v,1]));
+  assert.equal(signalData('ADC\n'+'0.01\n'.repeat(8192),'long.csv').length,8192);
+});
+test('ambiguous columns require explicit mapping; malformed files cannot produce a spectrum',()=>{
+  const t=parseSignalText('1,2\n3,4\n5,6','x.csv');
+  assert.equal(t.i,-1);
+  assert.deepEqual(readColumns(t,1,0,1,2),[[4,3],[6,5]]);
+  assert.throws(()=>readColumns(t,1,1,0,2));
+  assert.throws(()=>signalData('frame,x,y,z\n1,2,3,4','x.csv'),/点云/);
+  assert.throws(()=>signalData('i,q\n1,2\n3','x.csv'),/列数/);
+  assert.throws(()=>signalData('i,q\n1,2\n3,','x.csv'),/空值/);
+  const header=new Uint8Array(128);header.set([2,1,4,3,6,5,8,7]);
+  assert.throws(()=>signalData(header.buffer,'uart.bin'),/串口/);
+});
+test('large binary windows, explicit channel, QI order, big endian and header offset',()=>{
+  const b=new ArrayBuffer(4+8*70000),v=new DataView(b);
+  v.setInt16(4+65536*8+4,-234,false);v.setInt16(4+65536*8+6,1024,false);
+  const layout=binaryLayout('qi',b.byteLength,4,2,2);
+  assert.equal(layout.total,70000);
+  const start=layout.offset+65536*layout.block;
+  assert.deepEqual(unpack(b.slice(start,start+8),layout,false),[[1024,-234]]);
+  assert.throws(()=>binaryLayout('iq',32,0,2,3));
+  assert.throws(()=>binaryLayout('iq',37,0,2,1));
 });

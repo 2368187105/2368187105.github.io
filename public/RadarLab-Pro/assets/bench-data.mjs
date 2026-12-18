@@ -1,6 +1,7 @@
 import {radarParameters} from './research-workbench.mjs?v=20261215-26';
 import {parseTable,numeric} from './experiment-data.mjs';
 import {C} from './algorithms.mjs';
+import {binaryLayout,unpack,rejectPackets,parseSignalText,readColumns,maxSamples} from './signal-import.mjs';
 
 export const preset={ghz:60,bw:4,microseconds:60,fs:5,samples:256,tx:3,rx:4,interval:240,chirps:64,fps:10,complexBytes:4,delay:0};
 
@@ -71,20 +72,15 @@ function table(text,name) {
 
 export function signalData(data,name,mode='real'){
   let samples;
-  if(/\.bin$/i.test(name)){
-    const stride=mode==='iq'?4:2, view=new DataView(data);
-    if(!view.byteLength||view.byteLength%stride)throw Error('BIN 字节数与所选采样格式不符。');
-    if(view.byteLength/stride>16384)throw Error('请截取单通道单个 chirp，最多 16,384 个采样点。');
-    samples=Array.from({length:view.byteLength/stride},(_,i)=>[view.getInt16(i*stride,true),stride===4?view.getInt16(i*stride+2,true):0]);
+  if(/\.(bin|adc|raw|dat)$/i.test(name)){
+    rejectPackets(data.slice(0,65536));
+    const layout=binaryLayout(mode,data.byteLength,0,1,1);
+    if(layout.total>maxSamples)throw Error('请指定分析区间。');
+    samples=unpack(data,layout);
   }else{
-    const rows=table(data,name);
-    const key=['i','adc','value','real'].find(k=>Object.hasOwn(rows[0],k));
-    if(!key)throw Error('信号表需包含 i 列，可选 q 列。');
-    const iq=rows.some(r=>Object.hasOwn(r,'q'));
-    samples=rows.map((r,i)=>{
-      if(!numeric(r[key])||iq&&!numeric(r.q))throw Error(`第 ${i+1} 个采样无效，请修正后重试。`);
-      return [Number(r[key]),iq?Number(r.q):0];
-    });
+    const t=parseSignalText(data,name);
+    if(t.rows.length>maxSamples)throw Error('请指定分析区间。');
+    samples=readColumns(t,t.i,t.q,0,t.rows.length);
   }
   if(samples.length<8)throw Error('请提供至少 8 个采样点。');
   return samples;
@@ -92,6 +88,7 @@ export function signalData(data,name,mode='real'){
 
 // One chirp, radix-2 FFT. Zero padding refines the axis grid only.
 export function rangeSpectrum(samples,fs,slope,window='hann',sign=1){
+  if(samples.length<8||samples.length>maxSamples)throw Error('请选择 8 至 65,536 个采样点。');
   if(![fs,slope].every(x=>x>0&&x<1e8)||![1,-1].includes(sign))throw Error('采样率与斜率必须为有效正数。');
   const n=samples.length, size=2**Math.ceil(Math.log2(n)),re=new Float64Array(size),im=new Float64Array(size);
   let mr=0,mi=0;
@@ -119,7 +116,7 @@ export function rangeSpectrum(samples,fs,slope,window='hann',sign=1){
   const mags=Array.from({length:size/2},(_,i)=>Math.hypot(re[i],im[i]));
   let peak=1;
   for(let j=2;j<mags.length;j++)if(mags[j]>mags[peak])peak=j;
-  const max=Math.max(...mags),df=fs*1e6/size,dr=C*df/(2*slope*1e12);
+  const max=Math.max(mags[0],mags[peak]),df=fs*1e6/size,dr=C*df/(2*slope*1e12);
   if(!(mags[peak]>0)||!Number.isFinite(max)||!Number.isFinite(dr)||!dr||samples.every(([a,b])=>a===samples[0][0]&&b===samples[0][1]))throw Error('未检出有效交流分量，请检查数据与频率方向。');
   return {size,peak,df,dr,nominal:dr*size/n,db:mags.map(x=>20*Math.log10(Math.max(1e-6,x/max)))};
 }
