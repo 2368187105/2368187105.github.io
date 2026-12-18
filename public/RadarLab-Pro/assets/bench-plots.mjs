@@ -46,18 +46,21 @@ export function drawSpectrum(canvas,result,cursor){
 }
 
 export const defaultView=()=>({az:-.46,el:.54,zoom:1});
-export function drawCloud(canvas,data,frame,limit,view){
+export function drawCloud(canvas,data,frame,limit,view,grid=0.1){
   const s=surface(canvas);if(!s)return;
   const {w,h,c,line,label}=s;
-  const r=Math.max(.01,data.radius),step=10**Math.floor(Math.log10(r))/2;
-  const spacing=step*Math.max(1,Math.round(r/(step*5)));
+  const r=Math.max(.01,data.radius);
+  // Bound the work for exceptionally large coordinate ranges. Label the actual drawn grid.
+  const spacing=grid*Math.max(1,Math.ceil(r/(grid*400)));
   const scale=Math.min(w*.44,h*.43)/r*view.zoom;
   const ca=Math.cos(view.az),sa=Math.sin(view.az),ce=Math.cos(view.el),se=Math.sin(view.el);
   const project=(x,y,z)=>[w*.5+scale*(x*ca-y*sa),h*.51-scale*((x*sa+y*ca)*se+z*ce)];
-  const edge=spacing*Math.ceil(r/spacing);
-  for(let j=-edge;j<=edge+.001;j+=spacing){
-    line(project(-edge,j,0),project(edge,j,0),'#224156');
-    line(project(j,-edge,0),project(j,edge,0),'#224156');
+  const half=Math.ceil(r/spacing),edge=spacing*half;
+  for(let i=-half;i<=half;i++){
+    const j=i*spacing,major=i%5===0;
+    const color=major?'#3a6178':'#28485e',width=major?1.1:.55;
+    line(project(-edge,j,0),project(edge,j,0),color,width);
+    line(project(j,-edge,0),project(j,edge,0),color,width);
   }
   const origin=project(0,0,0);
   for(const [x,y,z,color,text] of [[1,0,0,'#ffb37b','X'],[0,1,0,'#67e5c6','Y'],[0,0,1,'#8abefa','Z']]){
@@ -74,7 +77,9 @@ export function drawCloud(canvas,data,frame,limit,view){
     c.fillStyle=colors[Math.round(127*p.range/r)];c.fillRect(x-size/2,y-size/2,size,size);
   }
   c.fillStyle='#fff';c.beginPath();c.arc(...origin,3,0,Math.PI*2);c.fill();
-  label('网格 '+Number(spacing.toPrecision(3))+' m',15,23,ink);
+  const fine=Number(spacing.toFixed(1)),bold=Number((spacing*5).toFixed(1));
+  label('网格 '+fine+' m · 粗线 '+bold+' m',15,23,ink);
+  if(spacing>grid)label('大范围视图已简化网格',15,41,muted);
   label('× '+view.zoom.toFixed(1),w-15,23,ink,'right');
   const g=c.createLinearGradient(16,0,122,0);
   colors.forEach((color,i)=>g.addColorStop(i/127,color));

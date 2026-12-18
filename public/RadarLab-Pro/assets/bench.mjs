@@ -1,5 +1,5 @@
 import {preset,evaluateConfig,parseConfig,signalData,rangeSpectrum,cloudData} from './bench-data.mjs';
-import {drawSpectrum,drawCloud,defaultView,demoSignal,demoCloud} from './bench-plots.mjs';
+import {drawSpectrum,drawCloud,defaultView,demoSignal,demoCloud} from './bench-plots.mjs?v=2';
 
 const root=document.querySelector('#bench'), $=id=>root.querySelector('#'+id);
 const specs={
@@ -78,6 +78,12 @@ root.innerHTML=`
     <div class="bx-card bx-controls">
       <div class="bx-heading"><h3>距离筛选</h3><output id="cloudRadius"></output></div>
       <input aria-label="按距原点的最大距离筛选" id="cloudLimit" type="range" min="0" max="1000" value="1000">
+      <label>网格间距<select id="cloudGrid">
+        <option value="0.1" selected>0.1 m（10 厘米）</option>
+        <option value="0.2">0.2 m（20 厘米）</option>
+        <option value="0.5">0.5 m（50 厘米）</option>
+        <option value="1">1 m（100 厘米）</option>
+      </select></label>
       <p id="cloudSummary"></p>
     </div>
   </div>
@@ -87,7 +93,7 @@ root.innerHTML=`
     <canvas id="cloudPlot" tabindex="0" aria-label="点云视图，方向键旋转，加减号缩放"></canvas>
     <div class="bx-play"><button id="cloudPlay">播放</button><input type="range" id="cloudFrame" aria-label="切换帧" min="0" max="0" value="0"><output id="cloudPosition"></output></div>
     <div class="bx-actions"><button id="cloudReset">重置视角</button><button id="cloudTop">俯视</button><button id="cloudFront">正视</button><button id="cloudMinus" aria-label="缩小">−</button><button id="cloudPlus" aria-label="放大">＋</button></div>
-    <p>拖动旋转，滚轮缩放。白点为坐标原点，颜色按整份文件的距离范围映射。按帧号排序，以每秒 6 帧预览。</p>
+    <p>拖动旋转，滚轮缩放。网格每 5 格加深一次，切到俯视可对照水平距离。白点为坐标原点，颜色按整份文件的距离范围映射。按帧号排序，以每秒 6 帧预览。</p>
   </div>
 </div>`;
 
@@ -221,7 +227,8 @@ $('fftExport').onclick=()=>download('range-spectrum.csv','bin,beat_Hz,range_m,re
 
 let cloud,view,frame,visible,limit,timer,drag;
 const plot=$('cloudPlot'),slider=$('cloudFrame'),play=$('cloudPlay');
-function render(){if(cloud)drawCloud(plot,cloud,frame,limit,view)}
+function render(){if(cloud)drawCloud(plot,cloud,frame,limit,view,Number($('cloudGrid').value))}
+$('cloudGrid').onchange=render;
 function stop(){clearInterval(timer);timer=null;play.textContent='播放'}
 function updateCloud(){
   frame=cloud.frames[+slider.value];
