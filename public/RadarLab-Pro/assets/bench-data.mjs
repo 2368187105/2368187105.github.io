@@ -1,7 +1,7 @@
 import {radarParameters} from './research-workbench.mjs?v=20261215-26';
 import {parseTable,numeric} from './experiment-data.mjs';
 import {C} from './algorithms.mjs';
-import {binaryLayout,unpack,rejectPackets,parseSignalText,readColumns,maxSamples} from './signal-import.mjs';
+import {binaryLayout,unpack,rejectPackets,parseSignalText,readColumns,maxSamples} from './signal-import.mjs?v=4';
 
 export const preset={ghz:60,bw:4,microseconds:60,fs:5,samples:256,tx:3,rx:4,interval:240,chirps:64,fps:10,complexBytes:4,delay:0};
 

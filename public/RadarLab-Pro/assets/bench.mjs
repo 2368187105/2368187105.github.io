@@ -1,6 +1,7 @@
-import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData} from './bench-data.mjs?v=3';
+import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData} from './bench-data.mjs?v=4';
 import {drawSpectrum,drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=2';
-import {signalPicker,setupSignalReader} from './signal-reader.mjs';
+import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=4';
+import {recordPanel,setupRecords} from './record-view.mjs';
 
 const root=document.querySelector('#bench'), $=id=>root.querySelector('#'+id);
 const specs={
@@ -52,7 +53,7 @@ root.innerHTML=`
 <div hidden class="bx-page" id="bx-fft">
   <div class="bx-side">
     ${signalPicker}
-    <div class="bx-card bx-controls">
+    <div class="bx-card bx-controls" id="adcControls">
       <h3>采集参数</h3>
       <div class="bx-pair">${field('fftFs','采样率','MS/s',5)}${field('fftSlope','扫频斜率','MHz/μs',60)}
       <label>窗函数<select id="fftWindow"><option value="hann">Hann 窗</option><option value="rect">矩形窗</option></select></label>
@@ -60,7 +61,8 @@ root.innerHTML=`
       <p id="fftParams"></p><p role="alert" id="fftIssue"></p>
     </div>
   </div>
-  <div class="bx-card bx-view">
+  ${recordPanel}
+  <div class="bx-card bx-view" id="adcView">
     <div class="bx-heading"><h3>距离谱</h3><button id="fftExport">导出频谱 CSV</button></div>
     <div class="bx-stats" id="fftStats"></div>
     <p id="fftEmpty" hidden></p>
@@ -210,7 +212,9 @@ function analyze(){
   }
   $('fftExport').disabled=!fft;
 }
+const records=setupRecords($,{stats,download,openCloud:(data,name)=>setCloud(data,name)});
 setupSignalReader($,{
+  records,
   download,error:emptySpectrum,
   clear(){signal=null;$('fftIssue').textContent='';emptySpectrum('正在读取采样数据…')},
   show(samples){signal=samples;analyze()}
@@ -240,15 +244,16 @@ function updateCloud(){
   stats('cloudStats',[['当前帧号',frame,''],['可见点数',visible.length,'/ '+points.length],['最远可见点',visible.length?rounded(visible.reduce((m,p)=>Math.max(m,p.range),0),2):'—','m']]);
   render();
 }
-loadCloudFile((text,name)=>{
-  const next=cloudData(text,name);
+function setCloud(next,name){
+  $('cloudError').textContent='';
   stop();cloud=next;view=defaultView();
   slider.max=cloud.frames.length-1;slider.value=0;slider.disabled=play.disabled=cloud.frames.length<2;
   $('cloudLimit').value=1000;
   $('cloudInfo').textContent=`${name} · ${cloud.frames.length} 帧 · ${cloud.count} 个有效点`;
   $('cloudSummary').textContent=`跳过 ${cloud.skipped} 行无效数据。${cloud.gaps?'帧号区间内有 '+cloud.gaps+' 个编号未出现，请核对采集间隔。':'帧号连续。'}`;
   updateCloud();
-});
+}
+loadCloudFile((text,name)=>setCloud(cloudData(text,name),name));
 play.onclick=()=>{
   if(timer)return stop();
   play.textContent='暂停';

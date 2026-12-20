@@ -74,6 +74,12 @@ main:has(#bench.active)>.tool-hero{display:none}
 #fftBinary>label{display:block;margin-top:12px}
 #bench #fftEmpty{display:grid;place-items:center;min-height:190px;padding:18px;text-align:center;border-radius:9px;color:#456278;background:#f4f8fa;border:1px dashed #c0d5dd}
 #bx-fft:has(.bx-drop.drag) .bx-view{outline:2px dashed #00766c}
+#recScale label{margin-top:13px}
+#recScale input{padding:8px;width:100%;border-radius:7px;border:1px solid #c4d7e1}
+#bx-fft:has(#recordPanel:not([hidden])) .bx-side{grid-template-columns:1fr}
+#recChart{min-width:0;cursor:crosshair}
+#recChart svg{max-height:none}
+#recControl button{min-width:34px}
 #bx-fft:has(#fftEmpty:not([hidden])) canvas~*{display:none}
 @media(min-width:961px){
  #bx-fft>.bx-side{display:contents}

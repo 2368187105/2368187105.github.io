@@ -73,7 +73,7 @@ export function parseSignalText(text,name){
   if(!width||width>128||rows.some(row=>!Array.isArray(row)||row.length!==width))throw Error('每行需包含相同数量的列，最多 128 列。');
   const headers=Array.from({length:width},(_,k)=>head[k]||'第 '+(k+1)+' 列');
   const keys=headers.map(token);
-  if(['x','y','z'].every(key=>keys.includes(key)))throw Error('识别到 XYZ 点云。请在「三维点云」中打开，距离谱需要时域采样。');
+  if(['x','y','z'].every(key=>keys.includes(key)))throw Object.assign(Error('识别到 XYZ 点云。'),{code:'XYZ'});
   if(keys.includes('relativedb')&&keys.includes('bin'))throw Error('当前文件是已导出的频谱。请导入 FFT 之前的时域信号。');
   const q=keys.findIndex(x=>/^(q|adcq|qdata|qvalue|imag|imaginary|quadrature|虚部|q路|q通道)$/.test(x));
   let i=keys.findIndex(x=>/^(i|real|inphase|adci|idata|ivalue|实部|i路|i通道)$/.test(x));

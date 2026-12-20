@@ -1,9 +1,12 @@
-import {parseSignalText,decodeText,readColumns,binaryLayout,unpack,rejectPackets,maxSamples} from './signal-import.mjs';
+import {parseSignalText,decodeText,readColumns,binaryLayout,unpack,maxSamples} from './signal-import.mjs?v=4';
+import {uartProfile,packetStart,profileCSV} from './range-record.mjs';
+import {cloudData} from './bench-data.mjs?v=4';
 import {demoSignal} from './bench-plots.mjs?v=2';
 
 const extensions='.csv,.txt,.tsv,.json,.bin,.adc,.raw,.dat';
 export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
   <h3>数据来源</h3>
+  <p>自动识别时域信号、XYZ 点云 CSV 和 TI SDK 3.6 OOB 距离谱。点云显示检测点的距离分布。</p>
   <label class="bx-drop"><input type="file" multiple id="fftFile" accept="${extensions}">
     <strong>选择或拖入文件</strong><small>CSV · TXT · TSV · JSON<br>BIN · ADC · RAW · DAT</small></label>
   <div class="bx-actions"><button id="fftDemo">载入示例</button><button id="fftSample">下载示例 CSV</button></div>
@@ -35,7 +38,7 @@ export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
   <details><summary>文件格式说明</summary><p>文本最多 16 MB、25 万行，可用逗号、分号、空格或制表符分隔。每行一个采样时刻，首行可带列名。JSON 支持数值数组或逐行对象。二进制按区间读取。每次取单通道、单个 chirp，8 至 65,536 点。直接拖入多个文件可逐个切换。</p></details>
 </div>`;
 
-export function setupSignalReader($,{clear,show,error,download}){
+export function setupSignalReader($,{clear,show,error,download,records}){
   let files=[],version=0,request=0,source=null;
   const input=$('fftFile'),list=$('fftFiles'),drop=input.parentElement;
   const info=$('fftInfo'),issue=$('fftError'),start=$('fftStart'),count=$('fftCount');
@@ -88,7 +91,7 @@ export function setupSignalReader($,{clear,show,error,download}){
   }
   async function open(file,demo=false){
     const seq=++version;
-    ++request;source=null;clear();resetSlice();
+    ++request;source=null;records.reset();clear();resetSlice();
     $('fftColumns').hidden=$('fftBinary').hidden=$('fftSlice').hidden=true;
     issue.textContent='';info.textContent='正在读取 '+file.name;
     $('fftParams').textContent=demo?'示例为两个合成目标，可调整参数查看变化。':'请按实际采集配置核对采样率、斜率与拍频方向。';
@@ -99,13 +102,25 @@ export function setupSignalReader($,{clear,show,error,download}){
       if(/\.(bin|adc|raw|dat)$/i.test(file.name)){
         const head=await file.slice(0,65536).arrayBuffer();
         if(seq!==version)return;
-        rejectPackets(head);
+        if(packetStart(head)>=0){
+          if(file.size>64*1024*1024)throw Error('串口距离谱文件超过 64 MB，请按完整帧分段。');
+          const bytes=await file.arrayBuffer();
+          if(seq!==version)return;
+          records.show({name:file.name,profile:uartProfile(bytes)});
+          return;
+        }
         $('fftBinary').hidden=false;
       }else{
         if(file.size>16*1024*1024)throw Error('文本文件超过 16 MB，请分段导出或使用原始 ADC。');
         const text=demo?file.text:decodeText(await file.arrayBuffer());
         if(seq!==version)return;
-        table=parseSignalText(text,file.name);
+        const profile=profileCSV(text);
+        if(profile){records.show({name:file.name,profile});return}
+        try{table=parseSignalText(text,file.name)}
+        catch(e){
+          if(e.code!=='XYZ'||!/\.(csv|json)$/i.test(file.name))throw e;
+          records.show({name:file.name,cloud:cloudData(text,file.name)});return;
+        }
         choices(iCol,table.headers,'请选择',table.i);
         choices(qCol,table.headers,'无（实数）',table.q);
         $('fftPreview').textContent=[table.headers,...table.rows.slice(0,3)].map(row=>row.map(v=>String(v??'').slice(0,32)).join('   ')).join('\n');
