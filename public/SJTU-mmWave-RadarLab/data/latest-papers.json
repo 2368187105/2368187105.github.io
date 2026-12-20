@@ -1596,6 +1596,6 @@
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-19T04:12:48+00:00",
-  "error": "HTTP Error 429: Unknown Error"
+  "last_attempt_at": "2026-12-20T03:56:39+00:00",
+  "error": "The read operation timed out"
 }
