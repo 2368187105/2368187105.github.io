@@ -1,7 +1,7 @@
 {
   "source": "arXiv API",
-  "updated_at": "2026-12-20T04:57:20+00:00",
-  "fetch_status": "stale_fallback",
+  "updated_at": "2026-12-23T08:46:38+00:00",
+  "fetch_status": "success",
   "note": "自动检索结果为预印本线索；请打开原文核对相关性、版本与同行评审状态。",
   "papers": [
     {
@@ -125,7 +125,7 @@
         "Ayoung Kim"
       ],
       "published": "2026-07-30T11:26:41Z",
-      "updated": "2026-11-17T07:48:58Z",
+      "updated": "2026-12-22T06:26:12Z",
       "category": "cs.RO",
       "research_category": "里程计与自身运动",
       "priority": "P0",
@@ -206,14 +206,14 @@
         "Michael Kaess"
       ],
       "published": "2026-04-15T07:43:06Z",
-      "updated": "2026-08-25T18:07:01Z",
+      "updated": "2026-12-18T22:02:14Z",
       "category": "cs.RO",
       "research_category": "Radar-IMU 融合",
       "priority": "P0",
       "categories": [
         "cs.RO"
       ],
-      "summary": "mmWave radars are robust to darkness and occlusions such as dust and smoke, and can directly constrain ego-velocity from a single frame via Doppler measurements, making them attractive sensors for odometry in visually denied conditions. However, almost all existing radar-inertial odometry systems rely on lossy radar point clouds that are highly sparse, generally concentrated in a narrow angular band, and aliased at high speeds. We propose to instead estimate ego-velocity directly from unfiltered mmWave I/Q signals. Taking advantage of a foundation model for 4D radar spectrum, we develop a system that integrates uncertainty-aware velocity predictions with IMU measurements using an uncertainty-weighted sliding-window pose graph to accurately compute odometry even when provided radar data with aliasing or an unfavorable field of view. Evaluated on public benchmark datasets, our system, UNRI",
+      "summary": "Millimeter-wave radars are robust to darkness and occlusions such as dust and smoke, and can directly constrain ego-velocity from a single frame via Doppler measurements, making them attractive sensors for odometry in visually denied conditions. However, almost all existing radar-inertial odometry systems rely on lossy radar point clouds that are highly sparse, generally concentrated in a narrow angular band, and aliased at high speeds. We propose to instead estimate ego-velocity directly from unfiltered mmWave I/Q signals. Taking advantage of a foundation model for 4D radar spectrum, we develop a system that integrates uncertainty-aware velocity predictions with IMU measurements using an uncertainty-weighted sliding-window pose graph to accurately compute odometry even when provided radar data with aliasing or an unfavorable field of view. Evaluated on public benchmark datasets, UNRIO a",
       "url": "https://arxiv.org/abs/2604.13584",
       "source": "arXiv"
     },
@@ -1596,6 +1596,5 @@
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-23T05:04:06+00:00",
-  "error": "The read operation timed out"
+  "last_attempt_at": "2026-12-23T08:46:38+00:00"
 }
