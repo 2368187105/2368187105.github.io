@@ -29,7 +29,7 @@ async function exercise(browser,width){
     const [item]=await Promise.all([page.waitForEvent('download'),click(sel)]);
     return fs.readFileSync(await item.path());
   };
-  await page.goto(base+'lessons/fmcw.html#lab');
+  await page.goto(base+'lessons/fmcw.html#lab');await wait('#labStats > :first-child');
   await click('[data-trial="2"]');await click('#openSpectrum');await wait('#fftCase');
   await text('#fftStats','3.75');
   assert.equal(await get('#fftSlope').inputValue(),'100');
@@ -48,7 +48,7 @@ async function exercise(browser,width){
   await click('#experimentSave');await text('#experimentList','同一组数据');
   await page.reload();await text('#experimentList','同一组数据');
   await resume();await wait('#fftCase');assert.equal(await get('#fftWindow').inputValue(),'hann');
-  await click('#fftBack');await wait('#labStats');assert.equal(await get('#window').inputValue(),'hann');
+  await click('#fftBack');await wait('#labStats > :first-child');assert.equal(await get('#window').inputValue(),'hann');
   await page.goto(base+'#overview');await get('#hubSearch').fill('DBSCAN');
   await click('.ds-item[href="#bench/cloud?lab=pair"]');await text('#clReport','1 个簇');
   await click('#clNarrow');await text('#clReport','2 个簇');await check();
