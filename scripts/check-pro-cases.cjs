@@ -51,6 +51,15 @@ async function exercise(browser,width){
   await click('#fftBack');await wait('#labStats > :first-child');assert.equal(await get('#window').inputValue(),'hann');
   await page.goto(base+'#overview');await get('#hubSearch').fill('DBSCAN');
   await click('.ds-item[href="#bench/cloud?lab=pair"]');await text('#clReport','1 个簇');
+  await page.reload();await text('#clReport','1 个簇');
+  assert.equal(new URL(page.url()).hash,'#bench/cloud?lab=pair');
+  await click('#cloudDemo');await text('#cloudInfo','示例.csv');
+  assert.equal(new URL(page.url()).hash,'#bench/cloud');
+  await page.goto(base+'#bench/cloud?lab=pair');await text('#clReport','1 个簇');
+  await get('#cloudFile').setInputFiles({name:'changed.csv',mimeType:'text/csv',buffer:Buffer.from('frame,x,y,z\n1,1,1,1\n1,2,2,2\n')});
+  await text('#cloudInfo','changed.csv');
+  assert.equal(new URL(page.url()).hash,'#bench/cloud');
+  await page.reload();await wait('#clPair');await click('#clPair');await wait('#clNarrow');await text('#clReport','1 个簇');
   await click('#clNarrow');await text('#clReport','2 个簇');await check();
   const cloud=(await download('#cloudExport')).toString().trim().split(/\r?\n/);
   assert.equal(cloud.length,31);assert.equal(cloud.filter(l=>l.endsWith(',-1')).length,2);

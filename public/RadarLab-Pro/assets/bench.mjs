@@ -281,7 +281,7 @@ function updateCloud(){
   render();
 }
 function setCloud(next,name,file=null){
-  if(!next.pair&&location.hash==='#bench/cloud?lab=pair')history.replaceState(history.state,'','#bench/cloud');
+  if(cloud&&!next.pair&&location.hash==='#bench/cloud?lab=pair')history.replaceState(history.state,'','#bench/cloud');
   $('cloudError').textContent='';
   stop();cloud=next;cloudFile=file;view=defaultView();
   clustering.restore(next.pair?{enabled:true}:null,!!next.pair);
