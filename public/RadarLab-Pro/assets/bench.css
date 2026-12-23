@@ -1,8 +1,17 @@
-.bench-links,.bx-tabs{display:flex;background:#fff;border:1px solid #d2e1e8;border-radius:12px;padding:5px;gap:4px;margin:0 0 16px;box-shadow:0 3px 10px #12345006}
-.bench-links a,.bx-tabs a{display:flex;flex:1;align-items:center;justify-content:center;gap:9px;padding:9px 4px;font-size:15px;font-weight:700;color:#1b4557;border-radius:8px;text-decoration:none;position:relative}
-.bench-links a+a:before{content:'';position:absolute;left:-2px;top:22%;height:56%;border-left:1px solid #dae6eb}
-.bench-links svg{width:21px;height:21px;fill:none;stroke:#007b71;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-.bench-links a:hover,.bx-tabs a:hover{background:#eaf6f4;color:#00685f}
+/* Home shortcuts share the study site's tinted entry cards. */
+.bench-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin:0 0 16px}
+.bench-links .entry{align-content:center;min-height:109px}
+.bench-links .entry:nth-child(2){--tone:#315fb2;--wash:#e6efff;--edge:#c9d8f3}
+.bench-links .entry:nth-child(3){--tone:#a35c16;--wash:#fff0d9;--edge:#ead5b6}
+.bench-links .entry:hover,.bench-links .entry:focus-visible{border-color:var(--tone)}
+.bench-links .entry:hover>.ui-icon{transform:translateX(2px)}
+@media(max-width:670px){
+ .bench-links{grid-template-columns:1fr;margin-bottom:10px}
+ .bench-links .entry{min-height:72px}
+}
+.bx-tabs{display:flex;background:#fff;border:1px solid #d2e1e8;border-radius:12px;padding:5px;gap:4px;margin:0 0 16px;box-shadow:0 3px 10px #12345006}
+.bx-tabs a{display:flex;flex:1;align-items:center;justify-content:center;gap:9px;padding:9px 4px;font-size:15px;font-weight:700;color:#1b4557;border-radius:8px;text-decoration:none;position:relative}
+.bx-tabs a:hover{background:#eaf6f4;color:#00685f}
 .bx-tabs a[aria-current]{color:white;background:#007269}
 body:has(#bench.active){background:#edf3f6}
 main:has(#bench.active)>.tool-hero{display:none}
@@ -12,6 +21,56 @@ main:has(#bench.active)>.tool-hero{display:none}
 .bx-head{padding:20px 26px;margin-bottom:16px;border-radius:14px;background:radial-gradient(circle at 82% 115%,#137979,transparent 44%),linear-gradient(108deg,#112a43,#0c4255);color:#fff}
 .bx-head small{color:#8be4d4;letter-spacing:.14em;font:bold 11px 'Segoe UI',sans-serif}
 #bench .bx-head h2{font-size:26px;color:white;margin:1px 0;line-height:1.4}
+.bx-session{display:flex;gap:14px;align-items:center}
+#bench #bxSave{background:#ffffff12;color:white;border:1px solid #a1dad8a6;gap:6px}
+#bench #bxSave:hover{background:#ffffff26}
+#deskProgress,#bxResume{background:#fff;border:1px solid #cbdfe3;border-radius:12px;margin-bottom:16px;box-shadow:0 3px 10px #12345006}
+#bxResume{background:#f5fcfb;border-color:#b8dcda}
+.bp-title{display:block;font-size:15px;color:#174252;padding:13px 17px 0}
+.bp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 17px;font-size:14px;line-height:1.5}
+.bp-row+.bp-row{border-top:1px solid #e5eff1}
+.bp-copy{display:flex;align-items:baseline;flex:1 1 240px;flex-wrap:wrap;gap:3px 14px;min-width:0}
+.bp-copy strong{font-size:14px;color:#164957;overflow-wrap:anywhere}
+.bp-copy span{font-size:13px;color:#496477;overflow-wrap:anywhere}
+#deskProgress button,#bxDialog button{cursor:pointer;min-height:36px;font-family:inherit;line-height:1.5;border:1px solid #ccdfe3;border-radius:8px;padding:7px 13px;background:white;color:#345064}
+#deskProgress .bp-open,#bench .bp-open{color:#00665e;background:#e5f6f3;border:1px solid #c0e6df;font-size:13px;font-weight:600}
+#deskProgress .bp-open:hover,#bench .bp-open:hover{background:#cef1ea}
+#bench .bp-forget{border:1px solid transparent;background:none;color:#516778}
+#bench #bxNotice:empty{display:none}
+#bench #bxNotice:not(:empty){margin:0 0 13px;padding:0 5px;color:#075e59;font-size:14px}
+#bxDialog{box-sizing:border-box;margin:auto;max-width:min(440px,calc(100% - 32px));width:100%;max-height:89dvh;overscroll-behavior:contain;border:1px solid #bfdadd;border-radius:17px;padding:clamp(18px,4vw,26px);box-shadow:0 20px 80px #0c33422b;color:#17384c;line-height:1.6;background:white}
+#bxDialog::backdrop{background:#0a223764}
+#bxDialog [hidden],#bxDialog [role=alert]:empty{display:none!important}
+#bxDialog .bp-kicker{font:700 11px/1.5 'Segoe UI',sans-serif;color:#007166;letter-spacing:.1em}
+#bxDialog h2{font-size:21px;margin:6px 0;color:#12344a}
+#bxDialog p{margin:10px 0;color:#486378;font-size:14px;overflow-wrap:anywhere}
+#bxDialog .bp-summary{background:#eff8f7;color:#0b615d;border-radius:8px;padding:11px 12px}
+#bxDialog .bp-name{display:block;margin-top:18px;font-size:14px;font-weight:600}
+#bxDialog .bp-name input{font:inherit;font-weight:400;padding:10px 12px;display:block;border:1px solid #b6cdd7;border-radius:8px;margin-top:6px;width:100%;box-sizing:border-box}
+#bxDialog .bp-picker{position:relative;display:grid;place-items:center;border:1px dashed #3da59a;background:#f8fdfc;color:#006d64;padding:23px 8px;border-radius:10px;font-size:15px}
+#bxDialog .bp-picker:focus-within{outline:2px solid #009687}
+#bxDialog .bp-picker input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#bxDialog footer{display:flex;gap:10px;justify-content:flex-end;padding:0;margin:20px 0 0;border:0}
+#bxDialog button{font-weight:600;font-size:14px}
+#bxDialog .bp-ok{background:#007368;color:#fff;border-color:#007368}
+#bxDialog button:disabled{opacity:.55;cursor:wait}
+#bxDialog [role=alert]{color:#9b3b17}
+@media(max-width:610px){
+ .bx-session span{display:none}
+ .bp-row{padding:11px 13px;gap:9px}
+ .bp-copy{flex-basis:100%;display:grid;gap:2px}
+ .bp-copy span{font-size:12px}
+ .bp-title{padding:12px 13px 0}
+ #deskProgress .bp-copy{flex:1;display:block;min-width:0}
+ #deskProgress .bp-copy strong,#deskProgress .bp-copy span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #deskProgress .bp-copy span{font-size:12px;margin-top:3px}
+ #deskProgress .bp-open{padding-inline:8px;font-size:12px}
+ #deskProgress .bp-row{flex-wrap:nowrap;gap:6px;padding:10px 13px}
+ #deskProgress .bp-title{font-size:14px;color:#416074}
+ #deskProgress .bp-row .bp-tool{display:none}
+ #bxDialog .bp-name input{font-size:16px}
+}
+#deskProgress .bp-tool{border-radius:6px;background:#edf4f8;color:#27526e;padding:3px 8px;flex:none;font-weight:600;font-size:12px}
 .bx-head span{color:#ddf6f3;font-size:13px}
 .bx-page,.bx-side{display:grid;gap:16px;align-items:start;min-width:0}
 .bx-page{grid-template-columns:minmax(263px,.78fr) minmax(0,2fr)}
@@ -108,10 +167,8 @@ main:has(#bench.active)>.tool-hero{display:none}
  .bx-head{padding:13px 16px;gap:4px;margin-bottom:10px}
  #bench .bx-head h2{font-size:21px}
  .bx-head span{font-size:11px}
- .bench-links,.bx-tabs{margin-bottom:12px;padding:3px;gap:2px}
- .bench-links a,.bx-tabs a{font-size:13px;gap:5px;padding:9px 1px}
- .bench-links a{flex-direction:column}
- .bench-links svg{width:18px;height:18px}
+ .bx-tabs{margin-bottom:12px;padding:3px;gap:2px}
+ .bx-tabs a{font-size:13px;gap:5px;padding:9px 1px}
  .bx-side{grid-template-columns:minmax(0,1fr);gap:12px}
  #bench #cfgForm{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  #bench button{padding:7px 9px;font-size:12px}

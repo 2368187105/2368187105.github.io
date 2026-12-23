@@ -89,7 +89,7 @@ export function setupSignalReader($,{clear,show,error,download,records}){
       if(ticket===request){issue.textContent=e.message;error('请检查文件或采样区间。')}
     }
   }
-  async function open(file,demo=false){
+  async function open(file,demo=false,saved=null){
     const seq=++version;
     ++request;source=null;records.reset();clear();resetSlice();
     $('fftColumns').hidden=$('fftBinary').hidden=$('fftSlice').hidden=true;
@@ -106,7 +106,7 @@ export function setupSignalReader($,{clear,show,error,download,records}){
           if(file.size>64*1024*1024)throw Error('串口距离谱文件超过 64 MB，请按完整帧分段。');
           const bytes=await file.arrayBuffer();
           if(seq!==version)return;
-          records.show({name:file.name,profile:uartProfile(bytes)});
+          records.show({name:file.name,file,profile:uartProfile(bytes)},saved);
           return;
         }
         $('fftBinary').hidden=false;
@@ -115,11 +115,11 @@ export function setupSignalReader($,{clear,show,error,download,records}){
         const text=demo?file.text:decodeText(await file.arrayBuffer());
         if(seq!==version)return;
         const profile=profileCSV(text);
-        if(profile){records.show({name:file.name,profile});return}
+        if(profile){records.show({name:file.name,file,profile},saved);return}
         try{table=parseSignalText(text,file.name)}
         catch(e){
           if(e.code!=='XYZ'||!/\.(csv|json)$/i.test(file.name))throw e;
-          records.show({name:file.name,cloud:cloudData(text,file.name)});return;
+          records.show({name:file.name,file,cloud:cloudData(text,file.name)},saved);return;
         }
         choices(iCol,table.headers,'请选择',table.i);
         choices(qCol,table.headers,'无（实数）',table.q);
@@ -132,9 +132,16 @@ export function setupSignalReader($,{clear,show,error,download,records}){
       if(demo){
         $('fftFs').value=5;$('fftSlope').value=60;$('fftSign').value='1';$('fftWindow').value='hann';
       }
-      apply();
+      if(saved){
+        for(const id of fields(saved.kind,demo))$(id).value=saved.settings[id];
+        $('fftPeek').open=false;
+        $('fftParams').textContent='已恢复保存时的采集参数与分析设置。';
+      }
+      await apply();
+      if(saved&&issue.textContent)throw Error(issue.textContent);
     }catch(e){
       if(seq===version){info.textContent=file.name;issue.textContent=e.message;error('文件未导入，请查看具体原因。')}
+      if(saved)throw e;
     }
   }
   function select(incoming){
@@ -156,11 +163,28 @@ export function setupSignalReader($,{clear,show,error,download,records}){
   for(const [id,dir] of [['fftPrev',-1],['fftNext',1]]){
     $(id).onclick=()=>{start.value=Math.max(1,start.valueAsNumber+dir*Number(count.value||count.placeholder));apply()};
   }
-  $('fftDemo').onclick=()=>{
+  function fields(kind,demo){
+    const ids=['fftFs','fftSlope','fftSign','fftWindow'];
+    if(demo)return ids;
+    return ids.concat('fftStart','fftCount',kind==='binary'?
+      ['fftMode','fftEndian','fftOffset','fftChannels','fftChannel']:['fftI','fftQ']);
+  }
+  function snapshot(){
+    const record=records.snapshot();
+    if(record)return record;
+    if(!source||issue.textContent||$('fftExport').disabled)throw Error('请先载入可用的数据并完成分析。');
+    const {file,demo,table}=source,kind=table?'table':'binary';
+    const settings=Object.fromEntries(fields(kind,demo).map(id=>[id,$(id).value]));
+    return {file:demo?null:file,state:{kind,settings}};
+  }
+  function restore(saved,file){
     files=[];list.replaceChildren();$('fftBatch').hidden=true;
+    if(file)return open(file,false,saved);
     const text=demoSignal();
-    open({name:'示例.csv',size:text.length,text},true);
-  };
+    return open({name:'示例.csv',size:text.length,text},true,saved);
+  }
+  $('fftDemo').onclick=()=>restore(null,null);
   $('fftSample').onclick=()=>download('fft-sample.csv',demoSignal());
   $('fftDemo').click();
+  return {snapshot,restore};
 }

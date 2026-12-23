@@ -1,7 +1,9 @@
 import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData} from './bench-data.mjs?v=4';
 import {drawSpectrum,drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=2';
-import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=4';
-import {recordPanel,setupRecords} from './record-view.mjs';
+import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=5';
+import {recordPanel,setupRecords} from './record-view.mjs?v=5';
+import {decodeText} from './signal-import.mjs?v=4';
+import {setupProgress} from './bench-progress.mjs?v=2';
 
 const root=document.querySelector('#bench'), $=id=>root.querySelector('#'+id);
 const specs={
@@ -30,8 +32,11 @@ function inputBlock(key,formats){
 }
 
 root.innerHTML=`
-<div class="bx-head"><div><small>RADARLAB PRO</small><h2>雷达分析</h2></div><span>文件在本机解析，刷新后清除</span></div>
+<div class="bx-head"><div><small>RADARLAB PRO</small><h2>雷达分析</h2></div>
+  <div class="bx-session"><span>原始数据仅在本机解析</span><button type="button" id="bxSave">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>保存进度</button></div></div>
 <nav class="bx-tabs" aria-label="分析工具">${Object.entries(tools).map(([k,v])=>`<a href="#bench/${k}" data-visit="${v}">${v}</a>`).join('')}</nav>
+<div id="bxResume" hidden></div><p id="bxNotice" role="status"></p>
 <div hidden class="bx-page" id="bx-config">
   <div class="bx-card">
     <div class="bx-heading"><h3>FMCW 参数 · 当前方案</h3><button id="cfgReset">恢复示例</button></div>
@@ -111,20 +116,21 @@ function loadCloudFile(accept){
   const input=$(key+'File'),drop=input.parentElement,err=$(key+'Error');
   let sequence=0;
   function demo(){
-    sequence++;err.textContent='';accept(demoCloud(),'示例.csv');
+    sequence++;cloudReading=false;err.textContent='';accept(demoCloud(),'示例.csv');
   }
   async function read(file){
     if(!file)return;
     const seq=++sequence;
+    cloudReading=true;
     try{
       if(!file.size||file.size>8388608)throw Error('文件为空或超过 8 MB。');
       if(!input.accept.split(',').some(ext=>file.name.toLowerCase().endsWith(ext)))throw Error('请选择支持的文件类型。');
-      const data=await file.text();
+      const data=decodeText(await file.arrayBuffer());
       if(seq!==sequence)return;
-      accept(data,file.name,false);err.textContent='';
+      accept(data,file.name,file);err.textContent='';
     }catch(e){
       if(seq===sequence)err.textContent='未替换当前数据。'+e.message;
-    }
+    }finally{if(seq===sequence)cloudReading=false}
   }
   input.onchange=()=>{read(input.files[0]);input.value=''};
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
@@ -133,9 +139,10 @@ function loadCloudFile(accept){
   $(key+'Demo').onclick=demo;
   $(key+'Sample').onclick=()=>download('cloud-sample.csv',demoCloud());
   demo();
+  return ()=>{sequence++;cloudReading=false};
 }
 
-let config,reference={...preset,bw:2};
+let config,reference={...preset,bw:2},configVersion=0,configReading=false;
 function rounded(n,precision){
   if(!n)return '0';
   return Math.abs(n)>=1e6||Math.abs(n)<10**-precision?n.toExponential(2):String(+n.toFixed(precision));
@@ -160,6 +167,7 @@ function calculate(){
   $('cfgDiff').textContent=!config?'修正输入后显示对比。':changes.length?'与基准不同的参数有 '+changes.map(k=>specs[k][0]).join('、')+'。':'当前方案与基准相同。';
 }
 function populate(params){
+  configVersion++;configReading=false;
   $('cfgFileError').textContent='';
   for(const k in specs)$('cfg-'+k).value=params[k];
   calculate();
@@ -168,12 +176,16 @@ $('cfgOpen').onclick=()=>$('cfgFile').click();
 $('cfgFile').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';
   if(!file)return;
+  const seq=++configVersion;
+  configReading=true;
   try{
     if(!/\.cfg$/i.test(file.name)||file.size>262144)throw Error('请选择 256 KB 以内的 .cfg 文件。');
     const values=parseConfig(await file.text());
+    if(seq!==configVersion)return;
     populate(values);
     $('cfgInfo').textContent='已从 '+file.name+' 导入当前方案。基准 A 保持不变。';
-  }catch(error){$('cfgFileError').textContent='未更改当前方案。'+error.message}
+  }catch(error){if(seq===configVersion)$('cfgFileError').textContent='未更改当前方案。'+error.message}
+  finally{if(seq===configVersion)configReading=false}
 };
 $('cfgForm').oninput=calculate;
 $('cfgForm').onsubmit=e=>e.preventDefault();
@@ -212,8 +224,8 @@ function analyze(){
   }
   $('fftExport').disabled=!fft;
 }
-const records=setupRecords($,{stats,download,openCloud:(data,name)=>setCloud(data,name)});
-setupSignalReader($,{
+const records=setupRecords($,{stats,download,openCloud:(data,name,file)=>{cancelCloudRead();setCloud(data,name,file)}});
+const reader=setupSignalReader($,{
   records,
   download,error:emptySpectrum,
   clear(){signal=null;$('fftIssue').textContent='';emptySpectrum('正在读取采样数据…')},
@@ -228,7 +240,7 @@ $('fftPlot').onpointerdown=e=>drawSpectrum($('fftPlot'),fft,e.offsetX);
 $('fftPlot').onpointerleave=e=>{if(e.pointerType==='mouse')drawSpectrum($('fftPlot'),fft)};
 $('fftExport').onclick=()=>download('range-spectrum.csv','bin,beat_Hz,range_m,relative_dB\n'+fft.db.map((d,i)=>[i,i*fft.df*Number($('fftSign').value),i*fft.dr,d].join(',')).join('\n'));
 
-let cloud,view,frame,visible,limit,timer,drag;
+let cloud,cloudFile,view,frame,visible,limit,timer,drag,cloudReading=false;
 const plot=$('cloudPlot'),slider=$('cloudFrame'),play=$('cloudPlay');
 function render(){if(cloud)drawCloud(plot,cloud,frame,limit,view,Number($('cloudGrid').value))}
 $('cloudGrid').onchange=render;
@@ -244,16 +256,16 @@ function updateCloud(){
   stats('cloudStats',[['当前帧号',frame,''],['可见点数',visible.length,'/ '+points.length],['最远可见点',visible.length?rounded(visible.reduce((m,p)=>Math.max(m,p.range),0),2):'—','m']]);
   render();
 }
-function setCloud(next,name){
+function setCloud(next,name,file=null){
   $('cloudError').textContent='';
-  stop();cloud=next;view=defaultView();
+  stop();cloud=next;cloudFile=file;view=defaultView();
   slider.max=cloud.frames.length-1;slider.value=0;slider.disabled=play.disabled=cloud.frames.length<2;
   $('cloudLimit').value=1000;
   $('cloudInfo').textContent=`${name} · ${cloud.frames.length} 帧 · ${cloud.count} 个有效点`;
   $('cloudSummary').textContent=`跳过 ${cloud.skipped} 行无效数据。${cloud.gaps?'帧号区间内有 '+cloud.gaps+' 个编号未出现，请核对采集间隔。':'帧号连续。'}`;
   updateCloud();
 }
-loadCloudFile((text,name)=>setCloud(cloudData(text,name),name));
+const cancelCloudRead=loadCloudFile((text,name,file)=>setCloud(cloudData(text,name),name,file));
 play.onclick=()=>{
   if(timer)return stop();
   play.textContent='暂停';
@@ -278,11 +290,43 @@ plot.onkeydown=e=>{
   if(action){e.preventDefault();action()}
 };
 function resize(){render();drawSpectrum($('fftPlot'),fft)}
+const progress=setupProgress(tools,{
+  config:{
+    snapshot(){
+      if(configReading)throw Error('请等待配置读取完成再保存。');
+      if(!config)throw Error('请先修正当前方案中的参数。');
+      return {state:{kind:'config',reference:{...reference},config:{...config}}};
+    },
+    restore(saved){
+      reference={...saved.reference};populate(saved.config);
+      $('cfgInfo').textContent='已恢复基准 A 和当前方案 B。';
+    }
+  },
+  fft:reader,
+  cloud:{
+    snapshot(){
+      if(cloudReading)throw Error('请等待点云读取完成再保存。');
+      stop();
+      return {file:cloudFile,state:{kind:'cloud',frame,view:{...view},grid:$('cloudGrid').value,limit:+$('cloudLimit').value}};
+    },
+    async restore(saved,file){
+      const text=file?decodeText(await file.arrayBuffer()):demoCloud();
+      const name=file?.name??'示例.csv',data=cloudData(text,name);
+      const index=data.frames.indexOf(saved.frame);
+      if(index<0)throw Error('文件中没有保存的帧号。');
+      cancelCloudRead();setCloud(data,name,file);
+      view={...saved.view};slider.value=index;
+      $('cloudGrid').value=saved.grid;$('cloudLimit').value=saved.limit;
+      updateCloud();
+    }
+  }
+});
 function route(){
   const [section,key]=location.hash.slice(1).split('/');
   stop();
   if(section!=='bench')return;
   const chosen=Object.hasOwn(tools,key)?key:'config';
+  progress.activate(chosen);
   for(const k of Object.keys(tools)){
     $('bx-'+k).hidden=k!==chosen;
     const a=root.querySelector('a[href="#bench/'+k+'"]');

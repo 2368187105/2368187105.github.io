@@ -90,7 +90,7 @@ export function setupRecords($,{stats,download,openCloud}){
     chart($('recChart'),values,dr,false);
     exportRows=()=>download('range-profile-'+number+'.csv','frame,bin_spacing_m,'+values.map((_,i)=>'rp_'+i).join(',')+'\n'+[number,dr??'',...values].join(','));
   }
-  function show(data){
+  function show(data,saved){
     current=data;panel.hidden=false;$('adcView').hidden=$('adcControls').hidden=true;
     const {cloud,profile,name}=data;
     $('recTitle').textContent=cloud?'检测点距离分布':'实测距离谱';
@@ -104,18 +104,27 @@ export function setupRecords($,{stats,download,openCloud}){
       $('recNote').textContent='按每个检测点到雷达原点的距离统计全部帧，纵轴为点数。点云没有保存各距离单元的回波强度。要看实测谱，请选择同次采集的距离谱 CSV 或 TI SDK 3.6 OOB 串口 BIN。'+(cloud.skipped?'已跳过 '+cloud.skipped+' 行无效数据。':'');
     }else{
       $('fftInfo').textContent=name+' · '+profile.frames.length+' 帧距离谱';
-      slider.max=profile.frames.length-1;slider.value=0;
-      mode.value='bin';mode.options[1].disabled=profile.frames.some(f=>f.values.length!==256);
-      $('recSpacing').value='';
+      slider.max=profile.frames.length-1;slider.value=saved?.index??0;
+      mode.value=saved?.units??'bin';mode.options[1].disabled=profile.frames.some(f=>f.values.length!==256);
+      $('recSpacing').value=saved?.spacing??'';
     }
     paint();
   }
   $('recLoad').onclick=()=>$('fftFile').click();
-  $('recCloud').onclick=()=>{openCloud(current.cloud,current.name);location.hash='bench/cloud'};
+  $('recCloud').onclick=()=>{openCloud(current.cloud,current.name,current.file);location.hash='bench/cloud'};
   $('recExport').onclick=()=>exportRows?.();
   slider.oninput=mode.onchange=$('recSpacing').oninput=paint;
   $('recPrev').onclick=()=>{slider.stepDown();paint()};
   $('recNext').onclick=()=>{slider.stepUp();paint()};
   new ResizeObserver(paint).observe(panel);
-  return {show,reset};
+  function snapshot(){
+    if(!current)return null;
+    const {file,cloud,profile}=current;
+    if(cloud)return {file,state:{kind:'distribution'}};
+    const index=+slider.value,units=mode.value;
+    const spacing=units==='custom'?$('recSpacing').valueAsNumber:null;
+    if(units==='custom'&&!(spacing>0&&spacing<1e6))throw Error('请先填写有效的距离单元间隔。');
+    return {file,state:{kind:'profile',index,number:profile.frames[index].number,units,spacing}};
+  }
+  return {show,reset,snapshot};
 }

@@ -22,10 +22,21 @@ export function rememberReading(current) {
   if(known(item))storeVisits(updated(readVisits(),item));
 }
 export function setupDeskHistory(){
-  const root=document.getElementById('deskRecent');
+  const root=document.getElementById('deskVisits');
+  const recent=document.getElementById('deskRecent');
+  const toggle=document.getElementById('deskContinue'),panel=document.getElementById('deskActivity');
+  function expand(open){
+    panel.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+  }
+  toggle.onclick=()=>expand(panel.hidden);
+  window.addEventListener('hashchange',()=>expand(false));
+  panel.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){expand(false);toggle.focus()}
+  });
   let visits=readVisits();
   function draw(){
-    root.hidden=!visits.length;
+    recent.hidden=root.hidden=!visits.length;
     root.querySelector('div').replaceChildren(...visits.map(v=>{
       const a=document.createElement('a');
       a.textContent=v.title;a.title=v.title;a.href=v.href;a.dataset.visit=v.title;
@@ -33,6 +44,9 @@ export function setupDeskHistory(){
       if(v.href.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}
       return a;
     }));
+    recent.querySelector('a')?.remove();
+    const latest=root.querySelector('a');
+    if(latest)recent.append(latest.cloneNode(true));
   }
   function save(){
     storeVisits(visits);
@@ -52,7 +66,7 @@ export function setupDeskHistory(){
     const href=link.getAttribute('href');
     visit({title,href});
   });
-  root.querySelector('button').onclick=()=>{visits=[];save()};
+  root.querySelector('button').onclick=()=>{visits=[];save();toggle.focus()};
   document.getElementById('deskRestore').onclick=()=>{
     location.hash='teaching/range';
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -65,5 +79,5 @@ export function setupDeskHistory(){
   };
   const sync=()=>{visits=readVisits();draw()};
   window.addEventListener('pageshow',sync);
-  window.addEventListener('storage',e=>{if(e.key===key)sync()});
+  window.addEventListener('storage',e=>{if(!e.key||e.key===key)sync()});
 }
