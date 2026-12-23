@@ -1,0 +1,121 @@
+.fw-start{display:flex;align-items:center;gap:14px;color:#193d49;border:1px solid #afd9d4;background:linear-gradient(105deg,#f1fcf9,#e0f3f2);padding:10px 18px;margin:0 0 14px;border-radius:11px}
+.fw-start:hover{border-color:#33988e;text-decoration:none;color:#075f59}
+.fw-start svg{width:38px;flex:none;color:#078075}
+.fw-start>span{display:flex;align-items:baseline;gap:2px 14px;flex-wrap:wrap}
+.fw-start strong{font-size:16px}
+#weekDesc{color:#36596a;font-size:13px}
+.fw-start b{white-space:nowrap;margin-left:auto;font-size:14px;color:#04685f}
+.fw-start b::after{content:" →"}
+.fw-return{display:inline-flex;align-items:center;font-weight:600;min-height:36px;margin-bottom:10px;color:#006c65;font-size:14px}
+.fw-return[hidden],#roadmap [hidden]{display:none!important}
+#roadmap{color:#183246}
+#roadmap :is(button,a):focus-visible,.fw-start:focus-visible{outline:3px solid #1977b9;outline-offset:2px}
+.fw-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 auto 18px}
+.fw-head h2{font-size:24px;letter-spacing:.01em;margin:0}
+.fw-head nav{display:flex;gap:4px;border:1px solid #cedde5;background:white;padding:4px;border-radius:10px}
+.fw-head a{font-size:14px;border-radius:7px;padding:6px 16px;color:#436073;font-weight:600}
+.fw-head a[aria-current]{background:#076e65;color:white}
+#firstWeek{display:grid;grid-template-columns:clamp(218px,22vw,266px) minmax(0,1fr);gap:18px;align-items:start}
+.fw-rail,#weekLesson,.fw-step{border-radius:14px;background:#fff;border:1px solid var(--card-border,#cedde5);box-shadow:var(--card-shadow)}
+.fw-rail{padding:18px 12px}
+.fw-meter{display:flex;align-items:center;justify-content:space-between;margin-inline:9px;font-size:14px}
+#weekCount{font-weight:650;font-size:14px;color:#006c64;font-variant-numeric:tabular-nums}
+#weekProgress{display:block;border:0;height:6px;width:calc(100% - 18px);margin:11px auto 16px;border-radius:5px;overflow:hidden;background:#e7eff1;accent-color:#058375}
+#weekProgress::-webkit-progress-bar{background:#e7eff1}
+#weekProgress::-webkit-progress-value{background:#058375;border-radius:5px}
+#weekDays{display:grid;gap:5px}
+#weekDays a{display:flex;gap:11px;align-items:center;color:#38536a;border-radius:8px;padding:11px 10px;font-size:14px}
+#weekDays b{font-weight:500}
+#weekDays em{display:none;font-style:normal}
+.fw-help{display:inline-block;font-size:14px;margin-bottom:6px}
+#weekDays span{display:grid;place-items:center;background:#edf3f7;color:#4e6880;font:600 13px/1 "Segoe UI",sans-serif;min-width:29px;height:29px;border-radius:50%}
+#weekDays a:hover{background:#f3f8fa;text-decoration:none}
+#weekDays .fw-passed span{background:#daefe8;color:#056252}
+#weekDays [aria-current]{background:#e5f5f1;color:#035e55}
+#weekDays [aria-current] b{font-weight:700}
+#weekDays [aria-current] span{background:#05766a;color:white}
+.fw-rail small{display:block;border-top:1px solid #e4ebef;padding-top:12px;margin:14px 9px 0;font-size:12px;color:#557087;line-height:1.7}
+#weekLesson{padding:clamp(18px,2.2vw,32px);min-width:0;line-height:1.75;font-size:15px}
+#weekLesson h3{font-size:clamp(20px,2vw,25px);line-height:1.4;letter-spacing:.01em;margin:6px 0 9px;color:#142f46}
+#weekLesson p{margin:0;color:#405b6e}
+.fw-meta{font-size:13px;color:#057567;font-weight:650;display:flex;gap:14px;justify-content:space-between}
+#weekSaved{color:#056950}
+.fw-plot,.fw-lab{margin:19px 0 23px;background:#f5f9fc;border:1px solid #d8e5ed;border-radius:11px;padding:16px 19px}
+.fw-readings{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;color:#466177;font-size:14px}
+.fw-readings b{display:inline-block;color:#a2520a;margin-left:3px;font-size:20px;font-variant-numeric:tabular-nums}
+#weekEstimate{color:#1b5ea7}
+#weekChart{display:block;width:100%;max-width:620px;margin:7px auto 0;font:12px "Segoe UI","Microsoft YaHei",sans-serif;fill:#446177}
+.fw-knobs,.fw-choices,.fw-actions,.fw-knobs>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fw-knobs{margin:10px auto 5px;gap:15px}
+.fw-knobs input{flex:1;min-width:88px;margin:0 2px;cursor:pointer;height:30px;accent-color:#0b786e}
+#weekLesson button,.fw-action{border:1px solid #c5d8e2;background:white;display:inline-flex;align-items:center;justify-content:center;color:#27475c;font:inherit;font-size:14px;line-height:1.4;font-weight:600;min-height:40px;padding:7px 15px;border-radius:8px;cursor:pointer}
+#weekLesson button:hover,#weekLesson button[aria-pressed=true]{border-color:#128475;color:#015f55;background:#e3f5f0}
+#weekLesson .fw-plot p{font-size:13px;color:#526d80;margin-top:9px}
+.fw-lab{font-size:15px;padding:20px}
+.fw-lab ol{margin:0 0 16px;padding-left:22px}
+.fw-lab li{margin-bottom:10px}
+.fw-lab li::marker{font-weight:bold;color:#00756a}
+.fw-lab a+a{margin-left:12px}
+.fw-check strong{font-size:16px}
+.fw-choices{margin-top:12px}
+#weekLesson #weekAnswer:not(:empty){padding:10px 14px;margin:14px 0 0;border-radius:8px;font-size:14px}
+#weekLesson #weekAnswer.fw-good{color:#055e55;background:#e7f6f1}
+#weekLesson #weekAnswer.fw-try{color:#834814;background:#fff3e3}
+.fw-actions:not(:empty){margin-top:14px;font-size:14px;gap:10px 16px}
+.fw-actions:has(> [hidden]):not(:has(> :not([hidden]))){display:none}
+#weekLesson .fw-action{background:#087368;border-color:#087368;color:white;font-weight:650;text-decoration:none}
+#weekLesson .fw-action:hover{color:#fff;border-color:#055c54;background:#055c54}
+#weekLesson #weekReview{padding:4px;background:transparent;border:0;color:#506c80}
+.fw-step{display:flex;align-items:center;padding:14px 18px;gap:16px}
+.fw-step .step{flex:1;background:none;border:0;padding:0;box-shadow:none;cursor:pointer}
+.fw-step .step input{flex-shrink:0}
+.fw-step>a{font-weight:600;font-size:14px}
+@media(max-width:1000px){
+ #firstWeek{grid-template-columns:1fr;gap:14px}
+ .fw-rail{padding:11px 14px 14px}
+ .fw-meter{margin:0}
+ #weekProgress{width:100%;margin:7px 0 12px}
+ #weekDays{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ #weekDays a{padding:5px 0;flex-direction:column;gap:3px;text-align:center;font-size:12px;line-height:1.35}
+ #weekDays b{display:none}
+ #weekDays em{display:block}
+ .fw-rail{padding-bottom:10px}
+ .fw-rail small{display:none}
+ #weekDays span{width:32px;height:32px}
+}
+@media(max-width:670px){
+ .fw-start{gap:9px;margin-bottom:10px;padding:10px 12px}
+ .fw-start svg{display:none}
+ .fw-start>span{display:block;line-height:1.5}
+ .fw-start strong{font-size:14px;display:block}
+ #weekDesc{display:block;font-size:12px}
+ .fw-start b{font-size:13px}
+ .fw-head{margin-bottom:12px}
+ .fw-head h2{font-size:20px}
+ .fw-head a{font-size:13px;padding:5px 10px}
+ #weekLesson{padding:16px;font-size:14px}
+ .fw-plot,.fw-lab{padding:12px;margin:13px 0 17px}
+ .fw-lab{font-size:14px}
+ .fw-readings{justify-content:space-between;font-size:12px;gap:7px}
+ .fw-readings b{font-size:16px;margin:0}
+ .fw-knobs{flex-direction:column;gap:2px;margin-top:6px}
+ .fw-knobs input{width:98%;flex:auto}
+ .fw-knobs>div{width:100%;gap:7px}
+ #weekLesson button{min-height:40px;padding:7px 12px;font-size:13px}
+ .fw-knobs button{flex:1}
+ #weekChart{font-size:16px}
+ .fw-check strong{font-size:15px}
+ .fw-step{display:block}
+ .fw-step>a{display:inline-block;margin:8px 0 0 30px}
+ .fw-lab a+a{margin:8px 0 0 4px}
+}
+@media(max-width:380px){
+ .fw-head h2{font-size:18px}
+ #weekDays span{min-width:27px;width:27px;height:27px}
+ .fw-readings b{display:block}
+ #weekLesson{padding:12px}
+ .fw-rail{padding:10px}
+ .fw-choices{gap:5px}
+ .fw-choices button{flex-grow:1}
+}
+

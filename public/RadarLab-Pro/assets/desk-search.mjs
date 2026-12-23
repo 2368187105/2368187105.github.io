@@ -66,9 +66,43 @@ function indexRows(data) {
   return {rows, aliases};
 }
 
+// Match a whole question, not just a word like “雷达”. Reuse the indexed
+// destinations so their labels, filters and visit history stay consistent.
+function beginnerGuide(subject, aliases, intent) {
+  const q = normalize(subject).replace(/^(?:请问|我想知道|想问一下)/,'').replace(/[呢吗呀啊]$/,'');
+  const term = q.replace(/^(?:什么是|什么叫做?)/,'').replace(/(?:是什么(?:意思)?|是啥(?:意思)?|啥意思)$/,'');
+  if (term !== q) {
+    const names = term.replace(/^(?:毫米波)?雷达(?=点云)/,'').split(/[()]/).filter(Boolean);
+    const forms = aliases.get(names[0]);
+    if (forms && names.every(name => forms.includes(name))) return {topic:names[0], definition:true};
+  }
+
+  const start = q.replace(/^我?没有?(?:(?:毫米波)?雷达(?:开发板|硬件|设备|板子)?|开发板|硬件|设备|板子)/,'');
+  const noBoard = start !== q && /^(?:也|还)?(?:能|可以|怎么|如何)(?:学习?|入门|做实验)(?:毫米波)?(?:雷达)?$/.test(start);
+  if (noBoard || /^(?:零基础|新手)(?:怎么入门|怎么学|从哪[里儿]?开始学?)?$/.test(q) || /^(?:怎么|如何)学习?(?:毫米波)?雷达$/.test(q))
+    return {topic:'学习路线', links:['#roadmap','#teaching/range','./lessons/fmcw.html']};
+
+  const pair = q.replace(/(?:为什么|怎么|怎样)(?:总是|才能|能)?/,'');
+  if (/^(?:dbscan|点云(?:聚类)?)?(?:两个目标|2个目标|双目标)只剩(?:下)?一簇$/.test(pair))
+    return {topic:'DBSCAN', links:['#bench/cloud?lab=pair','#bench/cloud']};
+  if (/^(?:fmcw|距离fft|rangefft)?(?:相隔6cm的?|两个目标|2个目标|双目标)(?:分不开|区分不开|分不清|分开|区分|只看到一个峰)$/.test(pair))
+    return {topic:'距离分辨率', links:['./lessons/fmcw.html#lab','#overview/range','./lessons/fmcw.html#resolution']};
+
+  const action = q.replace(/(?:毫米波|mmwave)?雷达/,'').replace(/是?(?:怎么|如何|怎样|为什么)(?:才能|能|用|通过)?/,'').replace(/(?:的|原理)$/,'');
+  // A script can be indexed by its method alone, e.g. “FMCW 测距代码”.
+  if (action === q && intent !== '代码') return;
+  const measure = action.replace(/(?:目标|物体|人)的?/,'');
+  if (/^(?:fmcw|调频连续波|rangefft|距离fft)?(?:测(?:量|出)?(?:距|距离)|知道有多远|判断距离)$/.test(measure))
+    return {topic:'FMCW', links:['#teaching/range','./lessons/fmcw.html','./lessons/fmcw.html#overview']};
+  if (/^(?:doppler|多普勒|dopplerfft|速度fft)?(?:测(?:量|出)?(?:速|速度|车速)|知道车?有多快)$/.test(measure))
+    return {topic:'Doppler', links:['#teaching/doppler','./lessons/doppler.html','./lessons/doppler.html#phase']};
+  if (/^(?:(?:知道|判断|测出|看出)(?:人|物体|目标|我)(?:在哪[里儿]?|在什么位置|的位置)|定位(?:人|物体|目标))$/.test(action))
+    return {topic:'测角', links:['#teaching/range','#teaching/aoa','./lessons/aoa.html#intro','./lessons/radar-maps.html#xy']};
+}
+
 // Keep the topic and the desired type separate, e.g. “ICP 代码” or “CFAR推导”.
 function parseQuery(query, aliases) {
-  const raw = query.trim().normalize('NFKC');
+  const raw = query.normalize('NFKC').replace(/[?!,;:。、“”‘’「」"']+|\.+$/g,' ').trim();
   const intent = [
     ['代码', /(?:python(?:\s*(?:代码|示例|脚本))?|源码|代码|脚本|\.py)$/i],
     ['实验', /(?:交互实验|交互仿真|实验|仿真)$/],
@@ -78,16 +112,25 @@ function parseQuery(query, aliases) {
     ['论文', /(?:论文|文献)$/],
     ['课程', /(?:课程|专题)$/],
   ].find(([,rx]) => rx.test(raw));
-  const subject = intent ? raw.replace(intent[1], '').trim() : raw;
+  const request = intent ? raw.replace(intent[1], '').trim() : raw;
+  const guide = beginnerGuide(request, aliases, intent?.[0]);
+  const subject = guide?.topic || request;
   const merged = normalize(subject);
   const words = aliases.has(merged) ? [merged] : subject.split(/\s+/).map(normalize).filter(Boolean);
-  return {subject, intent:intent?.[0], words:words.map(word => [word, ...(aliases.get(word) || []).filter(x => x !== word)])};
+  return {subject, guide, intent:intent?.[0], words:words.map(word => [word, ...(aliases.get(word) || []).filter(x => x !== word)])};
 }
 
 function rank(index, search) {
+  if (!search.words.length) return [];
+  if (search.guide?.links) {
+    const picks = search.guide.links.map(href => index.rows.find(row => row.href === href)).filter(Boolean);
+    if (picks.length && (!search.intent || picks.some(row => row.group === search.intent))) return picks;
+  }
   const hits = [];
   for (const row of index.rows) {
     let score = (boosts[row.kind] ?? 32) + (row.href.startsWith('#teaching/') ? 14 : 0);
+    if (search.guide?.definition && row.kind === 'term' &&
+        row.title.split(/[·/／]/).some(name => search.words[0].includes(normalize(name)))) score += 100;
     let matched = true;
     for (const forms of search.words) {
       let best = 0;
@@ -190,7 +233,7 @@ export function setupDeskSearch() {
   if (!input || !form || !results || !home) return;
   const smallScreen = matchMedia('(max-width: 380px)');
   const hint = input.placeholder;
-  function fitSearchHint() { input.placeholder = smallScreen.matches ? '搜索公式、实验、代码等' : hint; }
+  function fitSearchHint() { input.placeholder = smallScreen.matches ? '试试“雷达怎么测距离”' : hint; }
   fitSearchHint();
   smallScreen.addEventListener('change', fitSearchHint);
   results.setAttribute('role','region');
@@ -206,6 +249,7 @@ export function setupDeskSearch() {
     }).then(data => {
       index = indexRows([
         ...data.filter(validTarget),
+        {kind:'basic',source:'入门',href:'#roadmap',title:'新手学习路线 · 没有雷达开发板也能学',tags:'零基础 硬件',body:'先用浏览器里的单目标实验试着测距离，再按路线学习测速、测角和检测。'},
         {kind:'tool',source:'雷达分析',href:'#bench/config',title:'FMCW 参数对比',tags:'配置 帧率 采样窗口',body:'比较两套雷达配置的测距、测速和数据量。'},
         {kind:'tool',source:'雷达分析',href:'#bench/fft',title:'距离谱分析 · Range FFT',tags:'ADC BIN I/Q 距离 FFT 补零 NFFT 窗函数 去均值 复现包',body:'导入单通道单 chirp，查看峰值、距离谱和拍频。'},
         {kind:'tool',source:'雷达分析',href:'#bench/cloud',title:'三维点云查看器',tags:'PCD CSV JSON 3D point cloud',body:'旋转、筛选和播放多帧点云，支持 XY 聚类。'},

@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./assets/desk-results.css?v=1">
 <link rel="stylesheet" href="./assets/lab-share.css?v=1">
 <link rel="stylesheet" href="./assets/bench.css?v=7">
+<link rel="stylesheet" href="./assets/first-week.css?v=1">
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
@@ -51,7 +52,7 @@
     <div class="eyebrow">毫米波雷达　/　信号处理　/　智能感知</div>
     <h1>RadarLab Pro <span>雷达工具台</span></h1>
     <form id="deskForm" role="search" autocomplete="off">
-      <svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#search"/></svg><input type="search" id="hubSearch" aria-label="搜索雷达资料和工具" placeholder="搜索公式、实验、代码、术语和论文" maxlength="180" spellcheck="false">
+      <svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#search"/></svg><input type="search" id="hubSearch" aria-label="搜索雷达资料和工具" placeholder="搜工具、论文，或问“雷达怎么测距”" maxlength="180" spellcheck="false">
       <kbd>/</kbd><button type="submit">搜索</button>
     </form>
     <div class="desk-topics"><span>快速查找</span><button type="button" data-query="CFAR">CFAR</button><button type="button" data-query="ICP">ICP</button><button type="button" data-query="距离分辨率">距离分辨率</button><button type="button" data-query="多普勒">多普勒</button><button type="button" data-query="SLAM">SLAM</button></div>
@@ -60,6 +61,14 @@
   <section id="overview" class="section active">
     <div id="deskResults" hidden></div>
     <div id="deskHome">
+      <a class="fw-start" id="weekStart" href="#roadmap/1">
+        <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true">
+          <path d="M3 33h42M5 28l6-1 4-6 4 6 4-1 6-18 5 17 4 2 6-1" stroke-linejoin="round"/>
+          <circle cx="29" cy="8" r="4.4" fill="#e58b32" stroke="#fff"/>
+        </svg>
+        <span><strong id="weekTitle">第一次学雷达？</strong><span id="weekDesc">不用开发板，3 分钟看懂第一张距离谱</span></span>
+        <b id="weekAction">开始实验</b>
+      </a>
       <nav class="bench-links" aria-label="雷达分析工具">
         <a class="entry" href="#bench/config" data-visit="参数对比">
           <span class="entry-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h12m4 0h2"/><circle cx="9" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></span>
@@ -190,8 +199,22 @@
   </section>
 
   <section id="roadmap" class="section">
-    <div class="sectionhead"><h2>系统学习路线</h2><span class="hint">完成状态保存在当前浏览器</span></div>
-    <div class="callout"><b>建议学习顺序</b><p>先验证雷达能否稳定观测静态环境，再实现基础里程计；不要一开始同时引入视觉、IMU、深度学习和完整 SLAM 后端。</p></div>
+    <header class="fw-head">
+      <h2>学习路线</h2>
+      <nav aria-label="学习路线选择"><a href="#roadmap" id="weekTab">7 天入门</a><a href="#roadmap/research" id="researchTab">进阶研究</a></nav>
+    </header>
+    <div id="firstWeek" hidden>
+      <div class="fw-rail">
+        <div class="fw-meter"><strong>本周进度</strong><span id="weekCount"></span></div>
+        <progress id="weekProgress" aria-label="入门任务完成数" max="7" value="0"></progress>
+        <nav id="weekDays" aria-label="7 天入门任务"></nav>
+        <small>按自己的节奏学习，可跳选。进度保存在当前浏览器。</small>
+      </div>
+      <article id="weekLesson" aria-label="今日任务"></article>
+    </div>
+    <div id="advancedPlan">
+    <div class="sectionhead"><h2>从信号处理到雷达建图</h2><span class="hint">完成状态保存在当前浏览器</span></div>
+    <div class="callout"><b>建议学习顺序</b><p>先验证雷达能否稳定观测静态环境，再实现基础里程计。等轨迹稳定后，再逐项加入回环和多传感器融合。</p></div>
     <div class="path" id="roadmapList">
       <label class="step"><input type="checkbox" data-step="1"><div><b>阶段 1 · 雷达信号与数据结构</b><small>FMCW、ADC、Range FFT、Doppler FFT、AoA、CFAR；理解原始 ADC、点云和热力图的区别。</small></div></label>
       <label class="step"><input type="checkbox" data-step="2"><div><b>阶段 2 · 静态环境感知</b><small>检查静态杂波消除与背景回波保留情况，区分静态家具、动态人体和多径虚警。</small></div></label>
@@ -200,6 +223,7 @@
       <label class="step"><input type="checkbox" data-step="5"><div><b>阶段 5 · 回环检测与图优化</b><small>地点识别、回环约束、Pose Graph；比较优化前后的轨迹和地图一致性。</small></div></label>
       <label class="step"><input type="checkbox" data-step="6"><div><b>阶段 6 · Radar-IMU 融合</b><small>时间同步、外参标定、多普勒速度约束、滤波器或因子图融合。</small></div></label>
       <label class="step"><input type="checkbox" data-step="7"><div><b>阶段 7 · 室内机器人主动感知</b><small>动态人体建模、观测位姿选择、遮挡规避，以及心率/呼吸率等微动感知应用。</small></div></label>
+    </div>
     </div>
   </section>
 
@@ -423,6 +447,7 @@
     </nav>
     <article class="card" id="lab-range" hidden>
       <h3>目标在移动，为什么距离读数会跳格？</h3>
+      <a class="fw-help" href="#roadmap/1">第一次看距离谱？先试 3 分钟入门实验 →</a>
       <p>用一段实数拍频信号模拟单个反射体。带宽固定在 1 GHz，将距离从 5.0 m 缓慢推到 5.3 m，观察峰值所在的格子。再把带宽减半，比较读数的最小步长。</p>
       <div class="lab-controls"><label>距离（1–18 m）<input id="rangeDistance" type="range" min="1" max="18" step="0.1" value="5"></label><label>带宽（0.2–1 GHz）<input id="rangeBandwidth" type="range" min="0.2" max="1" step="0.1" value="1"></label>
       </div><p id="rangeResult" class="lesson-output" aria-live="polite"></p><div id="rangeChart" class="lesson-output"></div>
@@ -611,7 +636,7 @@
   <footer class="foot">SJTU-mmWave-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script type="module" src="./assets/main.mjs?v=20261223-27"></script>
+<script type="module" src="./assets/main.mjs?v=20261223-28"></script>
 <script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261215-26";setupLearningHub();</script>
 <script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261215-26";setupResearchWorkbench();</script>
 <script type="module">
@@ -622,7 +647,7 @@ setupLabShare();
 setupDeskCalc();
 setupDeskHistory();
 </script>
-<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=3';setupDeskSearch();</script>
+<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=4';setupDeskSearch();</script>
 <script type="module" src="./assets/bench.mjs?v=8"></script>
 </body>
 </html>

@@ -1,0 +1,42 @@
+#lab .challenge-aim { margin: 0 0 12px; line-height: 1.65 }
+#lab .challenge-aim strong:first-child { color: #9c4e1b }
+#lab .challenge-aim strong:last-child, #challengeResult { color: #215f94 }
+#lab .presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 10px 0;
+}
+#lab .presets button { min-height: 40px; padding-inline: 4px }
+#trialGuide {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-left: 3px solid #2468a4;
+  background: #f3f8fc;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+#challengeDone:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 3px solid var(--blue);
+  background: #eef8f5;
+  color: var(--blue);
+  padding: 4px 12px 9px;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+#challengeDone a { padding: 6px 0; font-weight: 600 }
+#challengeDone span { flex-basis: 100%; color: var(--ink); font-size: 13px; line-height: 1.6 }
+#lab .lab-measures { justify-content: space-between }
+@media (max-width: 600px) {
+  #lab .challenge-aim { font-size: 14px }
+  #lab .presets { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #lab .presets button { min-height: 44px }
+  #trialGuide, #challengeDone:not([hidden]) { padding-inline: 9px; font-size: 13px }
+  #lab .lab-measures { column-gap: 8px }
+  #lab .lab-measures b { font-size: 13px }
+}
