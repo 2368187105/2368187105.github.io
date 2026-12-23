@@ -1,12 +1,23 @@
 import {mathBlock} from './math-render.mjs';
-const C=299792458,N=256,T=40e-6,FS=N/T;
+import {fmcwScenario,parseFmcwScenario} from './fmcw-scenario.mjs';
 export function fmcwSpectrum(bandGHz,separationCm,nfft=512,window='rect'){
- if(![bandGHz,separationCm].every(Number.isFinite)||bandGHz<=0||separationCm<0||![256,512,1024].includes(nfft)||!['rect','hann'].includes(window))throw Error('invalid configuration');
- const slope=bandGHz*1e9/T,targets=[1,1+separationCm/100],freqs=targets.map(r=>2*slope*r/C);
- const re=[],im=[];for(let n=0;n<N;n++){const a=2*Math.PI*freqs[0]*n/FS,b=2*Math.PI*freqs[1]*n/FS+Math.PI/3,w=window==='hann'?.5-.5*Math.cos(2*Math.PI*n/(N-1)):1;re.push(w*(Math.cos(a)+.8*Math.cos(b)));im.push(w*(Math.sin(a)+.8*Math.sin(b)))}
- const spectrum=[];for(let k=0;k<nfft/2;k++){let x=0,y=0;for(let n=0;n<N;n++){const a=-2*Math.PI*k*n/nfft,co=Math.cos(a),si=Math.sin(a);x+=re[n]*co-im[n]*si;y+=re[n]*si+im[n]*co} spectrum.push({r:C*k*FS/(2*slope*nfft),m:Math.hypot(x,y)})}
+ const {samples,targets,resolution,grid,rangeMax,freqs}=fmcwScenario({bw:bandGHz,sep:separationCm,nfft,win:window});
+ const N=samples.length;
+ const weighted=samples.map(([i,q],n)=>{
+   const w=window==='hann'?.5-.5*Math.cos(2*Math.PI*n/(N-1)):1;
+   return [i*w,q*w];
+ });
+ const spectrum=[];
+ for(let k=0;k<nfft/2;k++){
+   let x=0,y=0;
+   for(let n=0;n<N;n++){
+     const [i,q]=weighted[n],a=-2*Math.PI*k*n/nfft,co=Math.cos(a),si=Math.sin(a);
+     x+=i*co-q*si;y+=i*si+q*co;
+   }
+   spectrum.push({r:grid*k,m:Math.hypot(x,y)});
+ }
  const max=Math.max(...spectrum.map(p=>p.m),1e-15);for(const p of spectrum)p.db=20*Math.log10(Math.max(p.m/max,1e-6));
- return {spectrum,targets,resolution:C/(2*bandGHz*1e9),grid:C*FS/(2*slope*nfft),rangeMax:C*FS/(4*slope),freqs};
+ return {spectrum,targets,resolution,grid,rangeMax,freqs};
 }
 function init(){
  for(const e of document.querySelectorAll('[data-tex]')){const m=mathBlock(e.dataset.tex,e.textContent);m.classList.add('equation');e.replaceWith(m)}
@@ -19,6 +30,15 @@ function init(){
    [4,1024,'hann','与第 3 步比，远处的旁瓣降低，主瓣变宽。这组相位和幅度下，两峰又靠在一起。标称分辨率没有包含加窗的影响。']
  ];
  const buttons = [...document.querySelectorAll('[data-trial]')];
+ const query=new URLSearchParams(location.search);
+ if(query.has('bw')){
+   if(!query.has('lab'))query.set('lab','fmcw');
+   const restored=parseFmcwScenario(query);
+   if(restored){
+     $('bw').value=restored.bw; $('sep').value=restored.sep;
+     $('nfft').value=restored.nfft; $('window').value=restored.win;
+   }
+ }
  const compact = matchMedia('(max-width: 600px)');
  $('tune').open = !compact.matches;
  compact.addEventListener('change',()=>{ $('tune').open = !compact.matches; });
@@ -27,6 +47,7 @@ function init(){
    const bw = +$('bw').value, sep = +$('sep').value;
    const nfft = +$('nfft').value, win = $('window').value;
    const r = fmcwSpectrum(bw,sep,nfft,win);
+   $('openSpectrum').href='../#bench/fft?'+new URLSearchParams({lab:'fmcw',bw,sep,nfft,win});
    $('tuneValues').textContent = bw+' GHz · '+sep+' cm · '+nfft+' 点 · '+(win==='rect'?'矩形窗':'Hann 窗');
    $('bwVal').textContent = bw.toFixed(1);
    $('sepVal').textContent = sep;

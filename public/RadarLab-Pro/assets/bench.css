@@ -141,14 +141,12 @@ main:has(#bench.active)>.tool-hero{display:none}
 #recControl button{min-width:34px}
 #bx-fft:has(#fftEmpty:not([hidden])) canvas~*{display:none}
 @media(min-width:961px){
- #bx-fft>.bx-side{display:contents}
- #signalPicker{grid-area:1/1/3/2}
- #bx-fft>.bx-view{grid-area:1/2}
- #bx-fft .bx-side>.bx-card:last-child{grid-area:2/2}
- #bx-fft .bx-side>.bx-card:last-child .bx-pair{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media(min-width:961px) and (max-width:1100px){
- #bx-fft .bx-side>.bx-card:last-child .bx-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bx-fft .bx-side{align-content:start}
+ #bench #adcControls .bx-pair label:nth-child(2) small{font-size:10px;letter-spacing:-.25px}
+ #bench #adcControls .bx-pair label:nth-child(2){padding-right:0}
+ #bench #adcControls .bx-pair{grid-template-columns:1fr 1.12fr}
+ #bench #adcControls .bx-pair label{font-size:12px}
+ #bench #adcControls .bx-pair .bx-field{padding:0 5px}
 }
 @media(max-width:1120px){
  .bx-page{grid-template-columns:250px minmax(0,1fr);gap:12px}
@@ -180,4 +178,62 @@ main:has(#bench.active)>.tool-hero{display:none}
  .bx-matrix>div,.bx-matrix>div:nth-child(-n+4){padding:7px 2px;font-size:12px}
  #bench canvas{height:280px}
  #bench .bx-controls p{font-size:12px;margin-top:8px}
+}
+
+.rx-cases{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;background:#f9fdfd;border:1px solid #cddfe3;border-radius:11px;margin:16px 0;padding:13px 17px;font-size:13px}
+.rx-cases b{color:#143951;font-size:14px}
+.rx-cases a,#bench .bx-case-link,#bench .rx-case a,#bench .rx-help a{color:#006d68;font-weight:600;text-decoration:none}
+.rx-cases a:hover,#bench .bx-case-link:hover,#bench .rx-case a:hover,#bench .rx-help a:hover{text-decoration:underline}
+.rx-cases a:after{content:' →';font-weight:400}
+#bench .bx-case-link{display:block;margin-top:14px;font-size:13px}
+#bench .rx-case{background:linear-gradient(105deg,#ebf8f5,#f1f7ff);border:1px solid #c7e7e3;padding:12px 14px;margin-bottom:15px;border-radius:10px}
+.rx-case strong{color:#075952;font-size:15px}
+#bench .rx-case a{font-size:13px}
+#bench .rx-case p{margin:5px 0 0;line-height:1.6}
+#bench #fftGrid{font-weight:500;color:#47657e;font-size:12px;margin-left:5px}
+.rx-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:12px 0 15px}
+.rx-controls>label{flex:1 1 90px}
+#bench .rx-controls button{height:40px}
+#bench .rx-controls select{margin-top:3px}
+.rx-btns{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.rx-compare{display:grid;gap:6px;margin-bottom:13px;color:#39556e;font-size:12px;overflow-wrap:anywhere}
+.rx-compare div{display:flex;gap:9px;align-items:baseline}
+.rx-compare b{display:inline-flex;align-items:center;justify-content:center;width:23px;flex:none;border-radius:5px;color:#945218;background:#fff0da;font-size:13px}
+.rx-compare div+div b{color:#00695e;background:#def5f1}
+#bench code{font-size:.95em;overflow-wrap:anywhere}
+#bench #fftArchive{font-size:12px;margin-top:7px}
+#bench #clPair{width:100%;white-space:normal;margin-top:10px;background:#edf8f7;color:#00655e;border-color:#b7e1dc}
+#bench #clOptions .bx-heading{margin-top:13px}
+#bench #clOptions output{color:#007268;font-size:14px;font-weight:600}
+#bench .rx-cluster button[aria-pressed="true"]{border-color:#008477;color:#006258;background:#e2f5f1}
+#bench #clReport{margin:0 0 12px;font-size:13px}
+#bench #clSwitch{flex:0 1 auto}
+#bench #clTip{margin:8px 0 0}
+#bench #clOptions p{margin:3px 0 0}
+#bench #adcControls select:disabled,#bench #adcControls input:disabled{opacity:1;color:#566e7c}
+@media(min-width:611px) and (max-width:960px){
+ #bench .rx-cluster{grid-column:1/-1}
+ #bench #clOptions{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;align-items:baseline}
+ #clOptions .bx-heading:nth-of-type(3){grid-area:1/2}
+ #clMin{grid-area:2/2}
+ #clOptions .rx-btns{grid-area:3/1}
+ #clOptions p{grid-area:3/2}
+}
+@media(max-width:700px){
+ .rx-cases{display:grid;gap:0;padding:11px 14px}
+ .rx-cases a{padding-block:9px}
+ .rx-cases a+a{border-top:1px solid #dbe8ed}
+ #bench .rx-tools button{flex:1 1 auto}
+ #bench .rx-controls label{flex:1 1 42%}
+ #bench .rx-controls button{flex:1}
+ #bench #bx-fft:has(#fftCase:not([hidden])) #adcView{order:-1}
+ #bench #bx-cloud:has(#clPair[hidden]) .bx-view{order:-1}
+}
+@media(max-width:610px){
+ #bench #bx-cloud .rx-cluster{order:-1}
+ #bench .rx-compare div{font-size:12px}
+ #bench .rx-case{padding:10px 12px}
+ #bench .rx-case .bx-heading{gap:4px}
+ #bench .rx-case p,#bench #clReport{font-size:12px}
+ #bench #fftGrid{display:block;margin:0}
 }

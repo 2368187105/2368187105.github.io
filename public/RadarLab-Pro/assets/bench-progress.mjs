@@ -1,4 +1,5 @@
-import {evaluateConfig} from './bench-data.mjs?v=4';
+import {evaluateConfig} from './bench-data.mjs?v=5';
+import {fmcwScenario} from './fmcw-scenario.mjs?v=1';
 
 const prefix='radarlab-pro-progress-v1/';
 const formats=['csv','txt','tsv','json','bin','adc','raw','dat','pcd'];
@@ -32,16 +33,24 @@ export function validProgress(tool,entry){
     }
     if(tool==='cloud'){
       const {az,el,zoom}=s.view;
+      if(s.cluster!=null&&(!integer(s.cluster.radius,1,200)||!integer(s.cluster.min,2,20)||typeof s.cluster.enabled!=='boolean'))return false;
+      if(s.demo!=null&&(s.demo!=='pair'||source))return false;
       return s.kind==='cloud'&&(!source||['csv','pcd','json'].includes(source.ext)&&source.size<=16777216)&&
         Number.isFinite(az)&&Number.isFinite(el)&&Math.abs(el)<=Math.PI/2&&Number.isFinite(zoom)&&zoom>=.35&&zoom<=12&&
         ['0.1','0.2','0.5','1'].includes(s.grid)&&integer(s.limit,0,1000)&&integer(s.frame,0);
     }
     if(tool!=='fft')return false;
+    if(s.kind==='course'){
+      if(source||!Number.isInteger(s.nfft)||!Number.isFinite(s.bw)||!Number.isInteger(s.sep)||typeof s.win!=='string')return false;
+      fmcwScenario(s);return true;
+    }
     if(s.kind==='distribution')return !!source&&['csv','json'].includes(source.ext);
     if(s.kind==='profile')return !!source&&integer(s.index,0)&&integer(s.number,0)&&
       ['bin','example','custom'].includes(s.units)&&(s.units!=='custom'||Number.isFinite(s.spacing)&&s.spacing>0&&s.spacing<1e6);
     const c=s.settings;
     if(!Object.values(c).every(v=>typeof v==='string'&&v.length<=64))return false;
+    if(c.fftMean!=null&&!['on','off'].includes(c.fftMean))return false;
+    if(c.fftNfft!=null&&c.fftNfft!=='auto'&&(!integer(+c.fftNfft,8,65536)||(+c.fftNfft&(+c.fftNfft-1))||String(+c.fftNfft)!==c.fftNfft))return false;
     if(!['hann','rect'].includes(c.fftWindow)||!['1','-1'].includes(c.fftSign)||
         ![c.fftFs,c.fftSlope].every(x=>+x>0&&+x<1e8))return false;
     if(!source)return s.kind==='table';
@@ -56,6 +65,7 @@ function describe(s){
   switch(s.kind){
     case 'config':return '基准 A '+s.reference.bw+' GHz · 当前 B '+s.config.bw+' GHz';
     case 'cloud':return '帧号 '+s.frame+' · '+s.grid+' m 网格 · '+Number(s.view.zoom.toFixed(2))+'×';
+    case 'course':return '双目标 · '+s.bw+' GHz · 间隔 '+s.sep+' cm · '+s.nfft+' 点';
     case 'profile':return '实测距离谱 · 帧号 '+s.number+(s.units==='custom'?' · '+s.spacing+' m/格':'');
     case 'distribution':return 'XYZ 点云 · 检测点距离分布';
     default:{

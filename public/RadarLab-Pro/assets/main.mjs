@@ -1,7 +1,7 @@
 import {createStore} from './store.mjs';
 import {setupPapers} from './papers.mjs';
 import {loadLatestFeed} from './feed.mjs';
-import {setupExperiments} from './experiments.mjs';
+import {setupExperiments} from './experiments.mjs?v=2';
 import {setupTeaching, showLab} from './teaching.mjs?v=26';
 import {setupEgo} from './ego-motion.mjs';
 import {setupAILearning} from './ai-learning.mjs';

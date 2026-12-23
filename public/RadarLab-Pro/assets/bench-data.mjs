@@ -87,12 +87,15 @@ export function signalData(data,name,mode='real'){
 }
 
 // One chirp, radix-2 FFT. Zero padding refines the axis grid only.
-export function rangeSpectrum(samples,fs,slope,window='hann',sign=1){
+export function rangeSpectrum(samples,fs,slope,window='hann',sign=1,{nfft=null,removeMean=true}={}){
   if(samples.length<8||samples.length>maxSamples)throw Error('请选择 8 至 65,536 个采样点。');
   if(![fs,slope].every(x=>x>0&&x<1e8)||![1,-1].includes(sign))throw Error('采样率与斜率必须为有效正数。');
-  const n=samples.length, size=2**Math.ceil(Math.log2(n)),re=new Float64Array(size),im=new Float64Array(size);
+  const n=samples.length, size=nfft??2**Math.ceil(Math.log2(n));
+  if(!Number.isInteger(size)||size<n||size>65536||(size&(size-1)))throw Error('FFT 长度要覆盖当前样本，并为不大于 65,536 的 2 次幂。');
+  if(!['rect','hann'].includes(window))throw Error('不支持的窗函数。');
+  const re=new Float64Array(size),im=new Float64Array(size);
   let mr=0,mi=0;
-  for(const [a,b] of samples){mr+=a/n;mi+=b/n}
+  if(removeMean)for(const [a,b] of samples){mr+=a/n;mi+=b/n}
   for(let i=0;i<n;i++){
     const w=window==='hann'?0.5-0.5*Math.cos(2*Math.PI*i/(n-1)):1;
     re[i]=(samples[i][0]-mr)*w;

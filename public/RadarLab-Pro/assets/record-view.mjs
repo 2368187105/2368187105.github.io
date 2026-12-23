@@ -1,7 +1,7 @@
 import {distanceCounts} from './range-record.mjs';
 
 export const recordPanel=`<div class="bx-card bx-view" id="recordPanel" hidden>
-  <div class="bx-heading"><h3 id="recTitle"></h3><button id="recExport">导出 CSV</button></div>
+  <div class="bx-heading"><h3 id="recTitle"></h3><div class="rx-btns"><button id="recNoteBtn">记到工作簿</button><button id="recExport">导出 CSV</button></div></div>
   <div class="bx-stats" id="recStats"></div>
   <div id="recChart"></div>
   <div class="bx-play" id="recControl">
@@ -126,5 +126,15 @@ export function setupRecords($,{stats,download,openCloud}){
     if(units==='custom'&&!(spacing>0&&spacing<1e6))throw Error('请先填写有效的距离单元间隔。');
     return {file,state:{kind:'profile',index,number:profile.frames[index].number,units,spacing}};
   }
-  return {show,reset,snapshot};
+  function note(){
+    const {state}=snapshot();
+    const {cloud,profile,hist}=current;
+    if(cloud)return {title:'XYZ 点云 · 检测点距离分布',parameters:{...state,frames:cloud.frames.length,count:cloud.count,binM:hist.step},
+      summary:'按距原点距离统计 '+cloud.count+' 个检测点，覆盖 '+cloud.frames.length+' 个有点帧。直方图只表示点数。'};
+    const {values}=profile.frames[state.index],peak=values.indexOf(Math.max(...values));
+    const dr=profile.spacing||(state.units==='example'&&values.length===256?3e8*5209000/(2*70e12*256):state.spacing);
+    return {title:'实测距离谱 · 第 '+state.number+' 帧',parameters:{...state,binM:dr,peakBin:peak,rawValue:values[peak]},
+      summary:'最高谱值在第 '+peak+' 号单元'+(dr?'，约 '+(dr*peak).toFixed(3)+' m':'，尚未标定距离轴')+'。共 '+values.length+' 个距离单元。'};
+  }
+  return {show,reset,snapshot,note};
 }

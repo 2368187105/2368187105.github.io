@@ -207,8 +207,10 @@ export function setupDeskSearch() {
       index = indexRows([
         ...data.filter(validTarget),
         {kind:'tool',source:'雷达分析',href:'#bench/config',title:'FMCW 参数对比',tags:'配置 帧率 采样窗口',body:'比较两套雷达配置的测距、测速和数据量。'},
-        {kind:'tool',source:'雷达分析',href:'#bench/fft',title:'距离谱分析 · Range FFT',tags:'ADC BIN I/Q 距离 FFT',body:'导入单通道单 chirp，查看峰值、距离谱和拍频。'},
-        {kind:'tool',source:'雷达分析',href:'#bench/cloud',title:'三维点云查看器',tags:'PCD CSV JSON 3D point cloud',body:'旋转、筛选和播放多帧点云，检查数据质量。'}
+        {kind:'tool',source:'雷达分析',href:'#bench/fft',title:'距离谱分析 · Range FFT',tags:'ADC BIN I/Q 距离 FFT 补零 NFFT 窗函数 去均值 复现包',body:'导入单通道单 chirp，查看峰值、距离谱和拍频。'},
+        {kind:'tool',source:'雷达分析',href:'#bench/cloud',title:'三维点云查看器',tags:'PCD CSV JSON 3D point cloud',body:'旋转、筛选和播放多帧点云，支持 XY 聚类。'},
+        {kind:'tool',source:'实验排查',href:'#bench/cloud?lab=pair',title:'DBSCAN · 两个目标为什么只剩一簇？',tags:'点云聚类 半径 DBSCAN 噪声',body:'在同一帧切换邻域半径，对比聚类结果。'},
+        {kind:'tool',source:'实验排查',href:'./lessons/fmcw.html#lab',title:'相隔 6 cm 的两个目标，怎样才能分开？',tags:'距离谱 弱目标 补零 矩形窗 Hann 旁瓣',body:'从课堂双目标实验进入距离谱工具，叠加两条曲线。'}
       ]);
       // Core search remains available if the literature feed is temporarily offline.
       latestFeed().then(feed => {

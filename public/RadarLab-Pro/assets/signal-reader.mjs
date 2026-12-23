@@ -1,7 +1,8 @@
 import {parseSignalText,decodeText,readColumns,binaryLayout,unpack,maxSamples} from './signal-import.mjs?v=4';
 import {uartProfile,packetStart,profileCSV} from './range-record.mjs';
-import {cloudData} from './bench-data.mjs?v=4';
-import {demoSignal} from './bench-plots.mjs?v=2';
+import {cloudData} from './bench-data.mjs?v=5';
+import {demoSignal} from './bench-plots.mjs?v=3';
+import {fmcwScenario} from './fmcw-scenario.mjs?v=1';
 
 const extensions='.csv,.txt,.tsv,.json,.bin,.adc,.raw,.dat';
 export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
@@ -10,6 +11,7 @@ export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
   <label class="bx-drop"><input type="file" multiple id="fftFile" accept="${extensions}">
     <strong>选择或拖入文件</strong><small>CSV · TXT · TSV · JSON<br>BIN · ADC · RAW · DAT</small></label>
   <div class="bx-actions"><button id="fftDemo">载入示例</button><button id="fftSample">下载示例 CSV</button></div>
+  <a class="bx-case-link" href="./lessons/fmcw.html#lab">双目标实验 · 相隔 6 cm 怎么分开？ ↗</a>
   <label hidden id="fftBatch">切换文件<select id="fftFiles"></select></label>
   <p id="fftInfo" class="bx-info" role="status"></p>
   <p id="fftError" role="alert"></p>
@@ -38,7 +40,7 @@ export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
   <details><summary>文件格式说明</summary><p>文本最多 16 MB、25 万行，可用逗号、分号、空格或制表符分隔。每行一个采样时刻，首行可带列名。JSON 支持数值数组或逐行对象。二进制按区间读取。每次取单通道、单个 chirp，8 至 65,536 点。直接拖入多个文件可逐个切换。</p></details>
 </div>`;
 
-export function setupSignalReader($,{clear,show,error,download,records}){
+export function setupSignalReader($,{clear,show,error,download,records,setScenario}){
   let files=[],version=0,request=0,source=null;
   const input=$('fftFile'),list=$('fftFiles'),drop=input.parentElement;
   const info=$('fftInfo'),issue=$('fftError'),start=$('fftStart'),count=$('fftCount');
@@ -92,6 +94,8 @@ export function setupSignalReader($,{clear,show,error,download,records}){
   async function open(file,demo=false,saved=null){
     const seq=++version;
     ++request;source=null;records.reset();clear();resetSlice();
+    setScenario(null);
+    $('fftNfft').value='auto';$('fftMean').value='on';
     $('fftColumns').hidden=$('fftBinary').hidden=$('fftSlice').hidden=true;
     issue.textContent='';info.textContent='正在读取 '+file.name;
     $('fftParams').textContent=demo?'示例为两个合成目标，可调整参数查看变化。':'请按实际采集配置核对采样率、斜率与拍频方向。';
@@ -133,7 +137,7 @@ export function setupSignalReader($,{clear,show,error,download,records}){
         $('fftFs').value=5;$('fftSlope').value=60;$('fftSign').value='1';$('fftWindow').value='hann';
       }
       if(saved){
-        for(const id of fields(saved.kind,demo))$(id).value=saved.settings[id];
+        for(const id of fields(saved.kind,demo))if(saved.settings[id]!=null)$(id).value=saved.settings[id];
         $('fftPeek').open=false;
         $('fftParams').textContent='已恢复保存时的采集参数与分析设置。';
       }
@@ -164,7 +168,7 @@ export function setupSignalReader($,{clear,show,error,download,records}){
     $(id).onclick=()=>{start.value=Math.max(1,start.valueAsNumber+dir*Number(count.value||count.placeholder));apply()};
   }
   function fields(kind,demo){
-    const ids=['fftFs','fftSlope','fftSign','fftWindow'];
+    const ids=['fftFs','fftSlope','fftSign','fftWindow','fftNfft','fftMean'];
     if(demo)return ids;
     return ids.concat('fftStart','fftCount',kind==='binary'?
       ['fftMode','fftEndian','fftOffset','fftChannels','fftChannel']:['fftI','fftQ']);
@@ -173,11 +177,29 @@ export function setupSignalReader($,{clear,show,error,download,records}){
     const record=records.snapshot();
     if(record)return record;
     if(!source||issue.textContent||$('fftExport').disabled)throw Error('请先载入可用的数据并完成分析。');
+    if(source.scenario){
+      return {file:null,state:{kind:'course',bw:source.scenario.bw,sep:source.scenario.sep,
+        nfft:Number($('fftNfft').value),win:$('fftWindow').value}};
+    }
     const {file,demo,table}=source,kind=table?'table':'binary';
     const settings=Object.fromEntries(fields(kind,demo).map(id=>[id,$(id).value]));
     return {file:demo?null:file,state:{kind,settings}};
   }
+  function loadScenario(scenario){
+    files=[];list.replaceChildren();$('fftBatch').hidden=true;
+    version++;request++;records.reset();clear();resetSlice();
+    $('fftColumns').hidden=$('fftBinary').hidden=$('fftSlice').hidden=true;
+    source={scenario};issue.textContent='';
+    info.textContent='课程仿真 · 256 个复采样 · 双目标';
+    setScenario(scenario);
+    $('fftFs').value=scenario.fs;$('fftSlope').value=scenario.slope;
+    $('fftSign').value='1';$('fftWindow').value=scenario.win;
+    $('fftNfft').value=String(scenario.nfft);$('fftMean').value='off';
+    $('fftParams').textContent='采集参数来自课堂仿真，保持原始均值。可切换窗函数和 FFT 点数。';
+    show(scenario.samples,true);
+  }
   function restore(saved,file){
+    if(saved?.kind==='course')return loadScenario(fmcwScenario(saved));
     files=[];list.replaceChildren();$('fftBatch').hidden=true;
     if(file)return open(file,false,saved);
     const text=demoSignal();
@@ -186,5 +208,5 @@ export function setupSignalReader($,{clear,show,error,download,records}){
   $('fftDemo').onclick=()=>restore(null,null);
   $('fftSample').onclick=()=>download('fft-sample.csv',demoSignal());
   $('fftDemo').click();
-  return {snapshot,restore};
+  return {snapshot,restore,loadScenario};
 }

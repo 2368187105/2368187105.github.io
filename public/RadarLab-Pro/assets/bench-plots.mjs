@@ -19,43 +19,72 @@ function surface(canvas) {
   return {w,h,c,line,label};
 }
 
-export function drawSpectrum(canvas,result,cursor){
-  const s=surface(canvas);if(!s||!result)return;
-  const {w,h,c,line,label}=s,{db,dr,peak}=result;
-  const left=40,right=w-20,top=40,bottom=h-42;
-  const X=i=>left+i/(db.length-1)*(right-left),Y=v=>top+Math.min(1,-v/100)*(bottom-top);
-  label('相对幅度 / dB',left,22,ink);
-  for(let t=0;t<=100;t+=20){
-    line([left,Y(-t)],[right,Y(-t)]);label(-t,left-8,Y(-t)+4,muted,'right');
+export function drawSpectrum(canvas,result,cursor,{baseline,targets,focus}={}){
+  const surface2d=surface(canvas);
+  if(!surface2d||!result)return;
+  const {w,h,c,line,label}=surface2d;
+  const left=w<360?32:42,right=w-24,top=41,bottom=h-43;
+  const last=r=>r.dr*(r.db.length-1);
+  const lo=focus?focus[0]:0,hi=focus?focus[1]:Math.max(last(result),baseline?last(baseline):0);
+  const depth=focus?60:100;
+  const X=r=>left+(r-lo)/(hi-lo)*(right-left),Y=v=>top+Math.min(1,-v/depth)*(bottom-top);
+  label(w<385?'dB':'相对幅度 / dB',left,22,ink);
+  for(let t=0;t<=depth;t+=20){
+    line([left,Y(-t)],[right,Y(-t)]);label(-t,left-6,Y(-t)+4,muted,'right');
   }
-  const steps=w<450?4:6;
+  const steps=w<375?3:w<560?4:6;
   for(let i=0;i<=steps;i++){
-    const k=(db.length-1)*i/steps,x=X(k);
-    line([x,top],[x,bottom]);label(Number((k*dr).toPrecision(3)),x,bottom+17,muted,'center');
+    const d=lo+(hi-lo)*i/steps,x=X(d);
+    line([x,top],[x,bottom]);label(Number(d.toPrecision(3)),x,bottom+17,muted,'center');
   }
-  label('距离 / m',(left+right)/2,h-6,ink,'center');
-  const fill=c.createLinearGradient(0,top,0,bottom);
-  fill.addColorStop(0,'#44dfca80');fill.addColorStop(1,'#44dfca08');
-  c.beginPath();db.forEach((d,i)=>c.lineTo(X(i),Y(d)));c.lineWidth=1.7;
-  c.strokeStyle=accent;c.stroke();c.lineTo(right,bottom);c.lineTo(left,bottom);c.closePath();c.fillStyle=fill;c.fill();
-  const k=cursor==null?peak:Math.round(Math.max(0,Math.min(1,(cursor-left)/(right-left)))*(db.length-1));
-  const x=X(k),y=Y(db[k]);
-  c.setLineDash([4,4]);line([x,top],[x,bottom],'#ffbd7c');c.setLineDash([]);
-  c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fillStyle='#ffbd7c';c.fill();
-  label(`${(dr*k).toFixed(3)} m   ${db[k].toFixed(1)} dB`,right,22,'#ffcc95','right');
+  label('距离 / m',(left+right)/2,h-7,ink,'center');
+  c.save();c.beginPath();c.rect(left-1,top-3,right-left+2,bottom-top+5);c.clip();
+  const trace=(r,base)=>{
+    const start=Math.max(0,Math.floor(lo/r.dr)),end=Math.min(r.db.length-1,Math.ceil(hi/r.dr));
+    if(end<start)return;
+    c.beginPath();
+    for(let i=start;i<=end;i++)c.lineTo(X(i*r.dr),Y(r.db[i]));
+    c.strokeStyle=base?'#ffbd70':accent;c.lineWidth=base?1.7:1.9;
+    if(base)c.setLineDash([5,3]);
+    c.stroke();c.setLineDash([]);
+    if(!base){
+      const fill=c.createLinearGradient(0,top,0,bottom);
+      fill.addColorStop(0,'#44dfca55');fill.addColorStop(1,'#44dfca05');
+      c.lineTo(X(end*r.dr),bottom);c.lineTo(X(start*r.dr),bottom);
+      c.closePath();c.fillStyle=fill;c.fill();
+    }
+  };
+  if(targets){
+    c.setLineDash([3,4]);
+    for(const d of targets)line([X(d),top],[X(d),bottom],'#adc6fc',1.25);
+    c.setLineDash([]);
+  }
+  trace(result,false);
+  if(baseline)trace(baseline,true);
+  const pos=lo+(cursor-left)/(right-left)*(hi-lo);
+  const k=cursor==null?result.peak:Math.max(0,Math.min(result.db.length-1,Math.round(pos/result.dr)));
+  const x=X(k*result.dr),y=Y(result.db[k]);
+  c.setLineDash([3,4]);line([x,top],[x,bottom],'#affcf1');c.setLineDash([]);
+  c.beginPath();c.arc(x,y,4,0,Math.PI*2);c.fillStyle=accent;c.fill();c.restore();
+  const size=w<360?3:4;
+  label((baseline?'B  ':'')+(k*result.dr).toFixed(size)+' m    '+result.db[k].toFixed(1)+' dB',right,22,accent,'right');
 }
 
 export const defaultView=()=>({az:-.46,el:.54,zoom:1});
-export function drawCloud(canvas,data,frame,limit,view,grid=0.1){
+export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null){
   const s=surface(canvas);if(!s)return;
   const {w,h,c,line,label}=s;
-  const r=Math.max(.01,data.radius);
+  const centered=data.pair&&view.el===Math.PI/2&&view.az===0;
+  const r=centered?1.42:Math.max(.01,data.radius),centerY=centered?2.8:0;
   // Bound the work for exceptionally large coordinate ranges. Label the actual drawn grid.
   const spacing=grid*Math.max(1,Math.ceil(r/(grid*400)));
   const scale=Math.min(w*.44,h*.43)/r*view.zoom;
   const ca=Math.cos(view.az),sa=Math.sin(view.az),ce=Math.cos(view.el),se=Math.sin(view.el);
-  const project=(x,y,z)=>[w*.5+scale*(x*ca-y*sa),h*.51-scale*((x*sa+y*ca)*se+z*ce)];
-  const half=Math.ceil(r/spacing),edge=spacing*half;
+  const project=(x,y,z)=>{
+    y-=centerY;
+    return [w*.5+scale*(x*ca-y*sa),h*.51-scale*((x*sa+y*ca)*se+z*ce)];
+  };
+  const half=Math.ceil((r+centerY)/spacing),edge=spacing*half;
   for(let i=-half;i<=half;i++){
     const j=i*spacing,major=i%5===0;
     const color=major?'#3a6178':'#28485e',width=major?1.1:.55;
@@ -71,12 +100,25 @@ export function drawCloud(canvas,data,frame,limit,view,grid=0.1){
   const points=data.map.get(frame);
   const colors=Array.from({length:128},(_,i)=>'hsl('+(207-174*i/127)+' 90% 65%)');
   const size=points.length>10000?1.65:3.6;
+  let index=0;
   for(const p of points){
     if(p.range>limit)continue;
     const [x,y]=project(p.x,p.y,p.z);
-    c.fillStyle=colors[Math.round(127*p.range/r)];c.fillRect(x-size/2,y-size/2,size,size);
+    if(clusters){
+      const id=clusters.labels[index++];
+      c.fillStyle=id<0?'#9bb2c2':clusterColor(id);
+      if(id<0){c.fillRect(x-1.5,y-1.5,3,3);continue}
+      const radius=points.length<100?Math.min(4.5,Math.max(2,scale*.033)):2.8;
+      if(id%2)c.fillRect(x-radius,y-radius,2*radius,2*radius);
+      else{c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.fill()}
+    }else c.fillStyle=colors[Math.round(127*p.range/r)];
   }
   c.fillStyle='#fff';c.beginPath();c.arc(...origin,3,0,Math.PI*2);c.fill();
+  if(clusters){
+    label('XY 聚类 · '+clusters.groups+' 簇',15,21,ink);
+    label('网格 '+Number(spacing.toPrecision(3))+' m',w-15,21,muted,'right');
+    label(centered?'俯视局部 · 灰点为噪声':'灰点为噪声 · 颜色仅区分本帧各簇',15,h-14,muted);return;
+  }
   const fine=Number(spacing.toFixed(1)),bold=Number((spacing*5).toFixed(1));
   label('网格 '+fine+' m · 粗线 '+bold+' m',15,23,ink);
   if(spacing>grid)label('大范围视图已简化网格',15,41,muted);
@@ -88,6 +130,9 @@ export function drawCloud(canvas,data,frame,limit,view,grid=0.1){
   label('到原点的距离',132,h-26,ink);
 }
 
+function clusterColor(id){
+  return ['#48ead1','#ffbb72','#8bbeff','#f798c5','#cdacff','#eae974'][id]??'hsl('+((id*137)%360)+' 80% 70%)';
+}
 export function demoCloud(){
   const rows=['frame,x,y,z'];
   for(let f=0;f<18;f++){

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="./assets/desk-calc.css?v=1">
 <link rel="stylesheet" href="./assets/desk-results.css?v=1">
 <link rel="stylesheet" href="./assets/lab-share.css?v=1">
-<link rel="stylesheet" href="./assets/bench.css?v=6">
+<link rel="stylesheet" href="./assets/bench.css?v=7">
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
@@ -108,6 +108,11 @@
   <b>ICP 配准</b><small>对应与残差</small><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#arrow"/></svg></a></div>
         </div>
       </div>
+    <div class="rx-cases" aria-label="实验问题">
+      <b>实验排查</b><a href="./lessons/fmcw.html#lab" data-visit="双目标实验">相隔 6 cm，为什么分不开？</a>
+      <a href="#bench/cloud?lab=pair">两个目标，怎么只剩一簇？</a>
+      <a href="#teaching/icp?cfg=v1,corridor,1,1">配准残差很小，位置却错了？</a>
+    </div>
     <h2 class="desk-title">学习与科研</h2>
     <div class="start-paths resource-links">
       <a href="#radarcourse" class="entry radarcourse" data-visit="雷达专业课程">
@@ -606,7 +611,7 @@
   <footer class="foot">SJTU-mmWave-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script type="module" src="./assets/main.mjs?v=20261215-26"></script>
+<script type="module" src="./assets/main.mjs?v=20261223-27"></script>
 <script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261215-26";setupLearningHub();</script>
 <script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261215-26";setupResearchWorkbench();</script>
 <script type="module">
@@ -617,7 +622,7 @@ setupLabShare();
 setupDeskCalc();
 setupDeskHistory();
 </script>
-<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=2';setupDeskSearch();</script>
-<script type="module" src="./assets/bench.mjs?v=6"></script>
+<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=3';setupDeskSearch();</script>
+<script type="module" src="./assets/bench.mjs?v=7"></script>
 </body>
 </html>
