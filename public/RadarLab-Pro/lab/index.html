@@ -654,6 +654,7 @@ html.preview,html.preview body{background:transparent;width:100%;height:100%;mar
     <div id="rdNote" aria-live="polite"><strong id="rdConclusion"></strong><p id="rdExplain"></p></div>
     <button id="rdTry"></button>
     <small id="rdGrid"></small>
+    <button class="link" id="rdPipeline" style="display:flex;margin:6px auto 0">用本帧做 CFAR 检测 ↗</button>
    </div>
   </aside>
  </div>
@@ -2809,7 +2810,7 @@ function route(){
  $l('newLab').hidden=special||rd;$l('newNav').hidden=special||rd;
  $l('rdLab').hidden=$l('rdNav').hidden=!rd;
  if(rd){
-   rdPending??=import('../assets/rd-lab.mjs?v=1').then(m=>m.mount({
+   rdPending??=import('../assets/rd-lab.mjs?v=2').then(m=>m.mount({
      preview,query:labQuery,report:sendPreview,readers:labReaders,visible:()=>visibleLab,
      stepEvent:e=>isStepRequest(e,'rd'),clear:()=>lastSimulation=null
    }));

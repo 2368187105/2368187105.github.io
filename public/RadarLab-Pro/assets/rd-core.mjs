@@ -57,7 +57,7 @@ export function simulate(p,config=defaultConfig) {
 }
 
 // In-place radix-2 transform of interleaved complex numbers, with sample stride in doubles.
-function fftPlan(n) {
+export function fftPlan(n) {
   const rev=new Uint16Array(n), twiddle=new Float64Array(n), win=new Float64Array(n);
   for (let k=0;k<n;k++) {
     rev[k]=(rev[k>>1]>>1)|((k&1)*(n>>1));

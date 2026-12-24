@@ -1,0 +1,394 @@
+import {defaultConfig,validateConfig} from './rd-core.mjs?v=2';
+import {fmt} from './rd-plot.mjs';
+import {transform,detect} from './flow-core.mjs';
+import {parseText,parseBin,frameCSV,hitsCSV,cloudCSV} from './flow-io.mjs';
+import {demoFrame,demoBin} from './flow-demo.mjs';
+import {drawSignal,previews,drawWindow,signed} from './flow-plots.mjs';
+import {drawCloud} from './flow-cloud.mjs';
+
+const $=id=>document.getElementById(id);
+const canvas=$('plot'),steps=Array.from($('steps').children),thumbs=steps.map(b=>b.querySelector('canvas'));
+const startView=()=>({az:-.4,el:.54,zoom:1});
+const titles=['原始 I/Q 波形','距离谱','距离–多普勒图','二维 CA-CFAR','三维点云'];
+const labels=['I/Q 采样','距离谱','距离速度','目标检测','三维点云'];
+const bounds=(v,min,max)=>Math.min(max,Math.max(min,v));
+const fieldNames=[['n','每条采样点数'],['m','chirp 数'],['fs','采样率 (MS/s)'],['slope','调频斜率 (MHz/μs)'],['pri','重复间隔 PRI (μs)'],['fc','载频 (GHz)']];
+const s={stage:2,train:4,guard:1,pfa:1e-5,dc:false,selected:-1,channel:0,chirp:0,cut:false};
+let plot,drag,hover,renderFrame;
+const number=(v,n=2)=>Number.isFinite(v)?fmt(v,n):'—';
+const badge=v=>v===0?'#879ead':v<0?'#008675':'#d47616';
+const tag=(color,name)=>'<i style="background:'+color+'"></i>'+name;
+const current=()=>s.det.hits[s.selected];
+const usable=h=>h?.x!=null;
+const tell=msg=>{$('notice').textContent=msg;$('notice').hidden=!msg};
+function defaults(){
+  Object.assign(s,{train:4,guard:1,pfa:1e-5,dc:false});
+  $('dc').checked=false;$('pfa').value=s.pfa.toFixed(5);
+}
+function openFrame(channels,cfg,source,name,stage=2,dc=false){
+  const d=transform(channels,cfg,dc);
+  defaults();
+  Object.assign(s,{inputFile:null,channels,cfg,source,name,d,stage,channel:0,chirp:0,cut:false,dc,view:startView(),selected:-1,probe:{i:cfg.m/2,j:0}});
+  $('dc').checked=dc;
+  $('source').querySelector('option[data-transient]')?.remove();
+  if(['input','rd','rdFile'].includes(source)){
+    const opt=new Option(source==='input'?'本机采样文件':'双车距速实验',source);
+    opt.dataset.transient='';$('source').append(opt);
+  }
+  $('source').value=source;$('sourceType').textContent=source==='input'||source==='rdFile'?'本机':'仿真';
+  $('channel').replaceChildren(...channels.map((_,k)=>new Option('RX'+k,k)));
+  $('chirp').value=1;$('chirp').max=cfg.m;
+  $('summary').textContent=(name?name+' · ':'')+channels.length+' RX · '+cfg.m+' 条 chirp × '+cfg.n+' 点 · '+cfg.fc+' GHz';
+  $('meta').textContent='采样 '+cfg.fs+' MS/s · 斜率 '+cfg.slope+' MHz/μs · PRI '+cfg.pri+' μs。网格 '+number(d.dr,4)+' m × '+number(d.dv,4)+' m/s。';
+  tell('');run(true);
+}
+function demo(mode,step=2){openFrame(demoFrame(mode),defaultConfig,mode,'',step)}
+function run(fresh=false){
+  const {d}=s,limit=Math.floor((Math.min(d.rows,d.cols)-1)/2);
+  s.guard=bounds(s.guard,0,Math.min(5,limit-1));s.train=bounds(s.train,1,Math.min(10,limit-s.guard));
+  for(const k of ['train','guard']){
+    $(k).max=k==='train'?Math.min(10,limit-s.guard):Math.min(5,limit-1);
+    $(k).value=s[k];$(k+'N').textContent='每侧 '+s[k]+' 格';
+  }
+  s.det=detect(d,s);
+  const {hits,total,training,tested,alpha}=s.det;
+  s.valid=hits.filter(usable).length;
+  $('count').textContent=training+' 个训练单元';
+  $('coefficient').textContent='门限系数 α = '+number(alpha,3);
+  $('tested').textContent=tested.toLocaleString('zh-CN');
+  $('found').textContent=total;$('valid').textContent=s.valid;
+  const old=fresh?-1:hits.findIndex(h=>h.i===s.probe.i&&h.j===s.probe.j);
+  s.selected=old>=0?old:hits.length?0:-1;
+  if(s.stage===4&&s.valid&&!usable(current()))s.selected=hits.findIndex(usable);
+  if(current())s.probe={i:current().i,j:current().j};
+  if(!current()&&fresh){
+    const k=d.power.indexOf(d.maximum);
+    s.probe={i:Math.floor(k/d.cols),j:k%d.cols};
+  }
+  $('body').innerHTML=hits.map((p,i)=>'<tr><td><button aria-label="定位检测峰 '+(i+1)+'"><i style="background:'+badge(p.speed)+'"></i>'+(i+1)+'</button></td>'+
+    [number(p.range),signed(p.speed),number(p.snr,1),number(p.az,1),number(p.el,1),number(p.x),number(p.y),number(p.z)]
+    .map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  $('table').hidden=!hits.length;$('downloadHits').disabled=!hits.length;
+  $('tip').textContent=total>hits.length?'仅列出最强的 '+hits.length+' 个峰':'点选一行，定位到图中';
+  $('explain').textContent=!hits.length?'没有局部峰超过门限。可检查输入、去静态选项和检测窗口。':
+    (d.count===1?'单通道缺少空间相位差，角度和坐标留空。':s.valid<hits.length?'相位或信噪比未通过检查的检测峰不生成坐标。':'坐标以雷达为原点，X 向右、Y 向前、Z 向上。')+
+    ' 速度为正表示远离。一个物体可能产生多个峰。';
+  drawWindow($('window'),s.train,s.guard);refresh();
+}
+function narrative(){
+  const {stage,d,dc,source,det}=s;
+  let label,why;
+  if(stage===0){
+    label='一条 chirp 里，信号怎样变化？';
+    why='I 和 Q 是同一个复数采样的两个分量。切换接收通道或 chirp 可对比原始波形，去静态只影响后续计算。';
+  }else if(d.empty){
+    label='没有剩余回波';why=dc?'关闭去静态杂波，确认原始信号是否只含静止分量。':'检查 I/Q 采样中是否有非零数据。';
+  }else if(stage===1){
+    label='把快时间变化换成距离';
+    why=source==='cross'||source==='mono'?'两辆车都在 7 m 附近，这个峰里藏着两个目标。下一步沿连续 chirp 测速度。':'每条 chirp 加 Hann 窗做距离 FFT，再对各通道、各条的线性功率取平均。横向越远，拍频越高。';
+  }else if(stage===2){
+    label='同一列的亮点一样远，速度可以不同';
+    why=['cross','mono'].includes(source)?(dc?'去静态后，约 10.54 m 处的零速回波消失了。两辆移动的车仍在同一列。':'7.03 m 处有两个亮点，一个靠近，一个远离。试试去静态，观察 10.54 m 处的第三个亮点。'):
+      '对每个距离格跨 chirp 做多普勒 FFT，纵轴读出径向速度。点击亮点可读数，下一步检查哪些位置超过门限。';
+  }else if(stage===3){
+    label=s.cut?'青线是回波，橙线是局部门限':'每个待检格都有自己的门限';
+    why=source==='weak'?'试着把标称虚警概率从 10⁻⁵ 改为 10⁻⁸，留意 10.54 m 附近的静止弱峰。关闭去静态再比较。':
+      s.cut?'切片固定当前径向速度。两端缺少完整训练窗，不画门限。更换检测行可跟随另一个峰。':
+      '青框内扣除橙框，再用剩余格估计背景。超过门限后保留局部峰，虚线框外不检测。点「门限切片」查看判据。';
+  }else{
+    label=s.valid?'方向确定后，距离就有了空间位置':'保留能确定的测量值';
+    why=s.valid?'用水平和垂直接收对的相位差估计方向，再结合斜距求坐标。拖动旋转，按 + 或 − 缩放，点击编号可定位检测行。':
+      '距离和速度仍可在前面的步骤中检查。没有可靠方向信息时，检测表保留空坐标。';
+  }
+  $('keyIdea').textContent=label;$('why').textContent=why;
+  $('next').textContent=stage<4?'下一步 · '+labels[stage+1]+' →':'回到 I/Q 采样 ↺';
+}
+function mark(){
+  Array.from($('body').rows).forEach((row,k)=>row.setAttribute('aria-selected',String(k===s.selected)));
+}
+function refresh(){
+  hover=null;drag=null;
+  const k=s.stage;
+  steps.forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('rx').hidden=k!==0;$('views').hidden=k!==4||!s.valid;
+  $('switch').hidden=k!==3;$('cut').setAttribute('aria-pressed',s.cut);$('map').setAttribute('aria-pressed',!s.cut);
+  $('plotTitle').textContent=titles[k];canvas.setAttribute('aria-label',titles[k]+'，方向键调整');
+  canvas.classList.toggle('rotate',k===4);
+  const blank=k===4&&!s.valid;
+  $('unavailable').hidden=!blank;canvas.hidden=blank;
+  if(blank){
+    $('unavailable').querySelector('strong').textContent=s.d.count===1?'单通道只能测到距离和速度':'本帧没有可靠的三维点';
+    $('unavailable').querySelector('p').textContent=s.d.count===1?'要同时估计方位和俯仰，请使用匹配的四通道平面阵列。可以先试试同场景的四通道数据。':'检查检测结果、接收通道顺序和阵列校准。';
+  }
+  $('legend').innerHTML=blank?'':k===0?tag('#008475','I')+tag('#ee9239','Q'):k===4?tag('#008475','靠近')+tag('#ee9239','远离')+tag('#8299b0','静止'):k===3&&s.cut?tag('#008475','功率')+tag('#ee9239','门限'):k===1?'线性功率平均':'正速度表示远离';
+  narrative();mark();previews(thumbs,s);paint();
+}
+function paint(){
+  if(!s.d)return;
+  const {stage:k,probe:t,det,d,cfg}=s;
+  const read=$('reading');
+  if(k===4){
+    plot=s.valid?drawCloud(canvas,det.hits,{...s.view,selected:s.selected}):null;
+    const a=current();
+    read.textContent=usable(a)?'点 '+(s.selected+1)+'　X '+number(a.x)+'　Y '+number(a.y)+'　Z '+number(a.z)+' m':a?'当前行缺少有效坐标':'无可用坐标';
+    return;
+  }
+  const here=hover||t;
+  const state={...s,probe:here};
+  plot=drawSignal(canvas,state);
+  const {i,j}=here;
+  if(k===0){
+    const a=s.channels[s.channel],offset=2*(cfg.n*s.chirp+j);
+    read.textContent='采样 '+j+'　I '+number(a[offset],4)+'　Q '+number(a[offset+1],4);
+  }else if(k===1)read.textContent=number(j*d.dr)+' m　'+(d.empty?'无回波':number(d.profile[j],1)+' dB');
+  else{
+    const bin=i*d.cols+j,limit=det.threshold[bin];
+    read.textContent=number(j*d.dr)+' m　'+signed((i-d.rows/2)*d.dv)+' m/s　'+
+      (d.empty?'无回波':number(d.db[bin],1)+' dB')+(k===3&&!d.empty?(Number.isFinite(limit)?'　门限 '+number(limit,1)+' dB':'　边缘未检'):'');
+  }
+}
+function stage(k){
+  if(k===0&&s.stage!==0)s.probe.j=0;
+  if(k!==0&&s.stage===0)s.probe.j=current()?.j??0;
+  s.stage=k;
+  if(k===4&&s.valid&&!usable(current())){
+    s.selected=s.det.hits.findIndex(usable);s.probe={i:current().i,j:current().j};
+  }
+  refresh();
+}
+function choose(k){
+  const h=s.det.hits[k];if(!h)return;
+  s.selected=k;s.probe={i:h.i,j:h.j};hover=null;
+  if(s.stage===0)s.stage=3;
+  if(s.stage===4&&!usable(h))s.stage=3;
+  refresh();
+  if(canvas.getBoundingClientRect().top<0)$('plotTitle').scrollIntoView({block:'start'});
+}
+function probe(t){
+  if(!t)return;
+  s.probe=t;hover=null;
+  if(s.stage!==0){
+    s.selected=s.det.hits.findIndex(a=>a.j===t.j&&(s.stage===1||a.i===t.i));mark();
+  }
+  paint();
+}
+$('body').onclick=e=>{const row=e.target.closest('tr');if(row)choose(row.sectionRowIndex)};
+steps.forEach((b,i)=>b.onclick=()=>stage(i));
+$('next').onclick=()=>stage((s.stage+1)%5);
+$('source').onchange=e=>demo(e.target.value,s.stage);
+$('restoreDemo').onclick=()=>demo('cross',4);
+$('dc').onchange=e=>{s.dc=e.target.checked;s.d=transform(s.channels,s.cfg,s.dc);run()};
+for(const name of ['pfa','train','guard'])$(name).oninput=e=>{s[name]=+e.target.value;run()};
+$('restore').onclick=()=>{defaults();s.d=transform(s.channels,s.cfg);s.view=startView();run(true)};
+$('channel').onchange=e=>{s.channel=+e.target.value;paint()};
+$('chirp').onchange=e=>{
+  s.chirp=bounds(Math.round(Number(e.target.value))||1,1,s.cfg.m)-1;
+  e.target.value=s.chirp+1;paint();
+};
+$('map').onclick=()=>{s.cut=false;refresh()};$('cut').onclick=()=>{s.cut=true;refresh()};
+$('resetView').onclick=()=>{s.view=startView();paint()};
+$('zoomIn').onclick=()=>{s.view.zoom=Math.min(4,s.view.zoom*1.25);paint()};
+$('zoomOut').onclick=()=>{s.view.zoom=Math.max(.45,s.view.zoom/1.25);paint()};
+$('topView').onclick=()=>{s.view={az:0,el:Math.PI/2,zoom:1};paint()};
+function queue(){cancelAnimationFrame(renderFrame);renderFrame=requestAnimationFrame(paint)}
+function pos(e){const rect=canvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top]}
+canvas.onpointerdown=e=>{
+  if(!plot||e.button!==0)return;
+  const [x,y]=pos(e);
+  if(s.stage===4){drag={id:e.pointerId,x,y,...s.view};canvas.setPointerCapture(e.pointerId)}
+  else probe(plot.probe(x,y));
+};
+canvas.onpointermove=e=>{
+  if(!plot)return;
+  const [x,y]=pos(e);
+  if(s.stage===4){
+    if(drag?.id!==e.pointerId)return;
+    s.view.az=drag.az+(x-drag.x)*.01;s.view.el=bounds(drag.el+(y-drag.y)*.008,-1.52,Math.PI/2);
+  }else if(e.pointerType==='mouse')hover=plot.probe(x,y);
+  queue();
+};
+canvas.onpointerleave=()=>{hover=null;queue()};
+canvas.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const [x,y]=pos(e);
+  if(Math.hypot(x-drag.x,y-drag.y)<5)choose(plot.pick(x,y));
+  drag=null;
+};
+canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
+canvas.addEventListener('wheel',e=>{
+  if(s.stage!==4||e.ctrlKey||document.activeElement!==canvas)return;
+  e.preventDefault();s.view.zoom=bounds(s.view.zoom*Math.exp(-bounds(e.deltaY,-170,170)*.001),.45,4);queue();
+},{passive:false});
+canvas.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow'))return;
+  e.preventDefault();
+  const x=(e.key==='ArrowRight')-(e.key==='ArrowLeft'),y=(e.key==='ArrowUp')-(e.key==='ArrowDown');
+  if(s.stage===4){s.view.az+=x*.15;s.view.el=bounds(s.view.el+y*.1,-1.52,Math.PI/2);paint()}
+  else probe({i:bounds(s.probe.i+(s.stage>1?y:0),0,s.d.rows-1),j:bounds(s.probe.j+x,0,(s.stage===0?s.cfg.n:s.d.cols)-1)});
+};
+new ResizeObserver(()=>{
+  if(s.d){paint();previews(thumbs,s);drawWindow($('window'),s.train,s.guard)}
+}).observe($('screen'));
+
+const dialog=$('dialog'),content=$('content');
+function popup(title,body){
+  $('modalTitle').textContent=title;content.innerHTML=body;
+  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+}
+$('close').onclick=()=>dialog.close();
+dialog.onclose=()=>{if(!dialog.open)content.replaceChildren()};
+function download(data,name,type='text/csv'){
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));
+  a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+const category=()=>['input','rdFile'].includes(s.source)?'local':'sim';
+const saveHits=()=>download(hitsCSV(s.det.hits),category()+'-detections.csv');
+$('downloadHits').onclick=saveHits;
+$('export').onclick=()=>{
+  popup('导出本帧数据',`
+    <p>所有文件由浏览器生成。坐标或角度无法可靠计算时，检测表保留空值，点云跳过该行。</p>
+    <div class="buttons">
+     <button class="outline" id="saveHits" ${s.det.hits.length?'':'disabled'}>检测结果 CSV <small>${s.det.hits.length} 行 ↓</small></button>
+     <button class="outline" id="saveCloud" ${s.valid?'':'disabled'}>三维点云 CSV <small>${s.valid} 点 ↓</small></button>
+     <button class="outline" id="saveGrid">二维功率与门限 CSV <small>${s.d.cols} × ${s.d.rows} ↓</small></button>
+     <button class="outline" id="saveIQ">本帧原始 I/Q 数据 CSV <small>${s.cfg.m*s.cfg.n} 行 ↓</small></button>
+     <button class="outline" id="saveJSON">处理参数 JSON <small>无采样数据 ↓</small></button>
+     <button class="outline" id="savePNG" ${canvas.hidden?'disabled':''}>当前图表 PNG <small>↓</small></button>
+    </div>
+    <small>将点云 CSV 拖入 <a href="../#bench/cloud" target="_blank" rel="noopener">三维点云查看器 ↗</a> 可继续旋转、筛选和聚类。每一行是一个检测峰，最多导出最强的 128 个。</small>`);
+  $('saveHits').onclick=saveHits;
+  $('saveCloud').onclick=()=>download(cloudCSV(s.det.hits),category()+'-cloud.csv');
+  $('saveIQ').onclick=()=>download(frameCSV(s.channels,s.cfg),category()+'-frame.csv');
+  $('savePNG').onclick=()=>canvas.toBlob(b=>{if(b)download(b,category()+'-stage-'+(s.stage+1)+'.png','image/png')});
+  $('saveJSON').onclick=()=>{
+    const {n,m,fs,slope,pri,fc}=s.cfg;
+    const report={source:s.source,samples:n,chirps:m,fs_Msps:fs,slope_MHz_us:slope,pri_us:pri,fc_GHz:fc,rx:s.d.count,
+      rx_xz_half_wavelength:[[0,0],[1,0],[0,1],[1,1]].slice(0,s.d.count),window:'periodic Hann',remove_static:s.dc,
+      cfar:{method:'CA',train:s.train,guard:s.guard,nominal_pfa:s.pfa,alpha:s.det.alpha,edge:'skip',peak_cap:128},
+      range_step_m:s.d.dr,speed_step_m_s:s.d.dv,detections:s.det.total,positions:s.valid};
+    download(JSON.stringify(report,null,2),category()+'-parameters.json','application/json');
+  };
+  $('saveGrid').onclick=()=>{
+    const {d,det}=s,rows=['range_m,speed_m_s,power_dB,threshold_dB'];
+    for(let i=0,k=0;i<d.rows;i++)for(let j=0;j<d.cols;j++,k++)
+      rows.push([j*d.dr,(i-d.rows/2)*d.dv,d.db[k],Number.isFinite(det.threshold[k])?det.threshold[k]:''].join(','));
+    download(rows.join('\n'),category()+'-rd-cfar.csv');
+  };
+};
+const layoutInfo=`<h3>四通道阵列约定</h3>
+<p>单发、同步接收，RX0 为原点，RX1 在右侧，RX2 在上方，RX3 在右上。水平和垂直间距均为半波长。正向相位差对应 +X 向右、+Z 向上，+Y 朝前。</p>
+<p>请先校准通道幅相。线阵、不同间距、其他通道顺序或时分多发数据需要按实际几何先做适配。单通道只显示距离和径向速度。</p>`;
+$('params').onclick=()=>popup('本帧采集参数',fieldNames.map(([k,name])=>'<p class="line"><span>'+name+'</span><b>'+s.cfg[k]+'</b></p>').join('')+
+  '<p>每帧 '+s.d.count+' 个接收通道。按正拍频、正速度远离雷达处理。</p>'+layoutInfo+
+  (s.source==='input'?'<button class="link" id="edit">调整本机文件参数 →</button>':''));
+content.addEventListener('click',e=>{if(e.target.id==='edit')showImport(s.inputFile,true)});
+$('learn').onclick=()=>popup('一帧数据如何变成点云？',`
+  <h3>01　同一帧复数采样</h3>
+  <p>每条 chirp 内记录 I + jQ。图上按当前通道、当前 chirp 的最大分量归一化，读数保留原始数值。去静态会在后续加窗前，对每个采样位置减去跨 chirp 的均值，慢速目标也可能减弱。</p>
+  <h3>02　快时间测距离</h3>
+  <p>加周期 Hann 窗后做距离 FFT，取正拍频一半的网格。按 chirp 和通道对线性功率求平均，换成相对 dB。距离格间隔为 c·fₛ/(2SN)。</p>
+  <h3>03　慢时间测速度</h3>
+  <p>每个距离格跨 chirp 加 Hann 窗做第二次 FFT，将零速移到中间。各通道功率取平均，速度格间隔为 c/(2f꜀·M·PRI)。N 是采样点数，M 是 chirp 数，S 是调频斜率，PRI 是同一发射通道的重复间隔。超出无模糊速度范围会折返。</p>
+  <h3>04　二维单元平均恒虚警检测</h3>
+  <p>用方形训练窗减去中心保护窗，求其余单元的平均线性功率。乘系数 α 得到门限，保留越过门限的八邻域局部极大值。边缘没有完整窗口就跳过。信噪比按峰值与周围训练格平均功率的比值估算。</p>
+  <p>单通道按指数噪声功率计算系数，四通道按独立等噪声通道平均后的 F 分布计算。加窗、杂波和通道相关性会改变实际虚警率。Pfa 是单元级标称值。</p>
+  <h3>05　从相位差到方向</h3>
+  <p>假设每个峰由前半空间的一个远场散射点主导。两组水平、垂直相位差分别做圆周平均，除以 π 得到方向余弦。乘以斜距得到 X、Z，再取正向 Y。相同距离与速度的重叠目标可能无法分离。</p>
+  <p>本页只保留信噪比至少 8 dB、通道幅度比不超过 4、平行基线间相位差的一致性误差不超过 45° 且方向物理可行的点。这些筛选条件仍不能保证估计正确。</p>
+  ${layoutInfo}
+  <h3>继续阅读</h3>
+  <a href="https://www.ti.com/lit/wp/spyy005a/spyy005a.pdf" target="_blank" rel="noopener">TI · 毫米波雷达基础 ↗</a>　<a href="https://www.mathworks.com/help/phased/ref/phased.cfardetector2d-system-object.html" target="_blank" rel="noopener">MathWorks · 二维 CFAR ↗</a>`);
+function showImport(initial,edit=false){
+  const config=edit?s.cfg:defaultConfig;
+  popup('导入一帧复数 ADC 数据',`
+    <form>
+     <label id="drop"><input type="file" id="pick" accept=".csv,.txt,.tsv,.bin,.raw,.adc,.dat"><strong id="filename"></strong>
+      <small>CSV / TXT / TSV / BIN / ADC / RAW / DAT · ≤ 32 MB</small></label>
+     <div class="line"><button type="button" id="csv" class="link">四通道示例 CSV ↓</button><button type="button" id="bin" class="link">四通道示例 BIN ↓</button></div>
+     <div class="fields">${fieldNames.map(([k,label])=>'<label>'+label+'<input type="number" name="'+k+'" step="any" required value="'+config[k]+'"></label>').join('')}</div>
+     <label id="binRx" class="line" hidden>交错 int16 文件的接收通道<select id="nb"><option value="1">1 RX</option><option value="4">4 RX</option></select></label>
+     <small id="budget"></small>
+     <p>单帧、同斜率、等间隔上扫频，已混频的复数 I/Q。四通道只适用于校准后的半波长 2 × 2 平面阵列。</p>
+     <details><summary>列顺序、阵列和二进制格式</summary>
+      <p>单通道每行 I,Q，可不带表头，逗号或空白分隔。四通道用逗号分隔，首行必须有 <code>I0,Q0,I1,Q1,I2,Q2,I3,Q3</code>。两种格式均可在最前加 <code>chirp,sample</code>，索引同时从 0 或 1 开始。</p>
+      <p>二进制仅支持单帧无头、小端有符号 16 位，排列为 chirp → 采样点 → 接收通道 → I,Q。厂商打包数据或 LVDS 多路交织数据需先解包。仅从字节数无法判断通道顺序。</p>${layoutInfo}
+     </details>
+     <div id="confirm" hidden><label class="toggle"><input id="verified" type="checkbox">我已核对 2 × 2 阵列、通道顺序与幅相校准</label></div>
+     <p id="warning" role="alert"></p>
+     <button class="main" type="submit">处理这一帧</button>
+    </form>
+    <small>仅在本机解析。XYZ 文件请打开 <a href="../#bench/cloud">三维点云</a>。</small>`);
+  const form=content.querySelector('form'),warn=$('warning'),nb=$('nb');
+  let file=initial,rev=0;
+  const isBin=()=>/\.(bin|raw|adc|dat)$/i.test(file?.name);
+  const configFromForm=()=>Object.fromEntries(fieldNames.map(([k])=>[k,form.elements[k].valueAsNumber]));
+  async function update(reset=false){
+    const token=++rev;warn.textContent='';
+    if(reset)$('verified').checked=false;
+    $('filename').textContent=file?.name||'选择或拖入一帧数据';
+    $('binRx').hidden=!isBin();
+    try{
+      const c=configFromForm();validateConfig(c);
+      if(reset&&isBin())nb.value=file.size===16*c.n*c.m?'4':'1';
+      $('budget').textContent=isBin()?'应有 '+(c.n*c.m*4*(+nb.value))+' 字节，实际 '+file.size+' 字节。':'需要 '+(c.n*c.m)+' 行样本，不含表头。';
+    }catch(e){$('budget').textContent=e.message}
+    let four=isBin()&&nb.value==='4';
+    if(file&&!isBin()){
+      try{four=/i0\s*,\s*q0/i.test(await file.slice(0,256).text())}catch{}
+    }
+    if(token===rev)$('confirm').hidden=!four;
+  }
+  $('pick').onchange=e=>{if(e.target.files[0]){file=e.target.files[0];update(true)}};
+  $('csv').onclick=()=>download(frameCSV(demoFrame(),defaultConfig),'array-64x128.csv');
+  $('bin').onclick=()=>download(demoBin(),'array-64x128.bin','application/octet-stream');
+  form.oninput=e=>{if(e.target.id!=='pick'){if(e.target.id==='nb')$('verified').checked=false;update()}};
+  form.onsubmit=async e=>{
+    e.preventDefault();warn.textContent='';
+    const btn=form.querySelector('[type=submit]'),token=rev;
+    try{
+      if(!file)throw Error('请先选择一个文件。');
+      if(file.size>32*1024*1024)throw Error('文件超过 32 MB，请先截取单帧。');
+      if(!isBin()&&!/\.(csv|txt|tsv)$/i.test(file.name))throw Error('请选择 I/Q 文本或无头交错 int16 文件。');
+      const cfg=configFromForm();validateConfig(cfg);btn.disabled=true;
+      const channels=isBin()?parseBin(await file.arrayBuffer(),cfg,+nb.value):parseText(await file.text(),cfg);
+      if(!dialog.open||!form.isConnected||token!==rev)return;
+      if(channels.length===4&&!$('verified').checked){
+        $('confirm').hidden=false;throw Error('请先确认接收阵列布局。若使用本站四通道示例，布局已匹配。');
+      }
+      openFrame(channels,cfg,'input',file.name);s.inputFile=file;
+      dialog.close();window.scrollTo(0,0);
+    }catch(error){warn.textContent=error.message}finally{btn.disabled=false}
+  };
+  update(true);
+}
+$('load').onclick=()=>showImport();
+for(const key of ['dragover','drop'])window.addEventListener(key,e=>{
+  if(!e.dataTransfer?.types.includes('Files'))return;
+  e.preventDefault();
+  if(key==='drop'&&e.dataTransfer.files.length)showImport(e.dataTransfer.files[0]);
+});
+
+// One-time same-origin handoff. No samples, filenames or analysis results go into URLs or storage.
+let waiting=location.hash==='#from-rd';
+if(waiting){
+  history.replaceState(null,'',location.pathname);
+  if(window.opener){
+    const parent=window.opener;
+    const stop=()=>{waiting=false;window.removeEventListener('message',receive);window.opener=null};
+    function receive(event){
+      if(!waiting||event.origin!==location.origin||event.source!==parent||event.data?.type!=='pro-rd-frame')return;
+      stop();
+      try{
+        const {cfg,iq,sim,dc}=event.data;
+        const checked=Object.fromEntries(fieldNames.map(([key])=>[key,cfg[key]]));validateConfig(checked);
+        openFrame([iq],checked,sim?'rd':'rdFile','双车距速实验 · 单通道',3,!!dc);
+      }catch{tell('未收到有效采样，当前仍是仿真示例。请使用导入数据。')}
+    }
+    window.addEventListener('message',receive);
+    parent.postMessage({type:'pro-rd-ready'},location.origin);
+    setTimeout(()=>{if(waiting){stop();tell('未收到回波，当前显示仿真示例。可以直接导入本机样本。')}},8000);
+  }else waiting=false;
+}
+demo('cross');
+if(waiting)tell('正在接收双车距速实验的回波…');
+

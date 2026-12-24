@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>从 ADC 到点云 · 信号处理 | RadarLab Pro</title>
+<meta name="description" content="从一帧复数 ADC 采样查看距离谱、距离多普勒、二维 CA-CFAR 检测和阵列测角点云。支持本地 CSV、TXT、TSV 和交错 int16 BIN。">
+<link rel="icon" href="../assets/radar.svg">
+<link rel="stylesheet" href="../assets/flow.css">
+<script type="module" src="../assets/flow-app.mjs"></script>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <a class="logo" href="../" aria-label="返回 Pro 工具首页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><img src="../assets/radar.svg" width="31" height="31" alt="">RadarLab <b>Pro</b></a>
+  <span class="sub">雷达分析</span>
+  <div class="tools">
+   <button id="learn"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>处理原理</button>
+   <button id="load" class="main"><svg viewBox="0 0 24 24"><path d="M3 17v3h18v-3M12 15V3M6 9l6-6 6 6"/></svg>导入数据</button>
+   <button id="export" class="outline"><svg viewBox="0 0 24 24"><path d="M3 17v3h18v-3M12 3v12m-6-6 6 6 6-6"/></svg>导出</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="intro">
+  <div><h1>从 ADC 到点云</h1><div class="caption" id="summary">载入中…</div></div>
+  <div class="source"><span id="sourceType">仿真</span><select id="source" aria-label="切换数据来源">
+    <option value="cross">同距双车与静止目标</option><option value="weak">弱回波挑战</option><option value="mono">单通道对照</option>
+  </select></div>
+ </div>
+ <div id="notice" role="status" hidden></div>
+ <nav id="steps" aria-label="信号处理步骤">
+  <button><span>01</span><b>I/Q 采样</b><small>ADC</small><canvas aria-hidden="true"></canvas></button>
+  <button><span>02</span><b>距离谱</b><small>Range FFT</small><canvas aria-hidden="true"></canvas></button>
+  <button><span>03</span><b>距离速度</b><small>Doppler FFT</small><canvas aria-hidden="true"></canvas></button>
+  <button><span>04</span><b>目标检测</b><small>CA-CFAR</small><canvas aria-hidden="true"></canvas></button>
+  <button><span>05</span><b>三维点云</b><small>AoA</small><canvas aria-hidden="true"></canvas></button>
+ </nav>
+ <div class="workspace">
+  <section class="card plots">
+   <div class="line plotHead"><h2 id="plotTitle">距离–多普勒图</h2><div id="switch" class="seg" hidden><button id="map">二维检测</button><button id="cut">门限切片</button></div>
+    <div id="views" hidden><button id="zoomOut" aria-label="缩小点云">−</button><button id="zoomIn" aria-label="放大点云">+</button><button id="topView">俯视</button><button id="resetView">重置视角</button></div>
+    <div id="rx" hidden><label>通道 <select id="channel"></select></label><label>第 <input type="number" id="chirp" value="1" min="1" step="1"> 条</label></div>
+   </div>
+   <div id="screen">
+    <canvas tabindex="0" id="plot" aria-label="雷达信号图"></canvas>
+    <div id="unavailable" hidden><strong></strong><p></p><button id="restoreDemo">查看四通道示例</button></div>
+   </div>
+   <div class="line readout"><output id="reading"></output><span id="legend"></span></div>
+   <div class="narrative"><div><strong id="keyIdea"></strong><p id="why"></p></div><button id="next"></button></div>
+  </section>
+  <aside class="card panel">
+   <div class="line"><h2>处理参数</h2><button id="restore" class="link">恢复默认</button></div>
+   <label class="toggle"><input type="checkbox" id="dc">去静态杂波 <span>慢时间减均值</span></label>
+   <div class="line"><label for="pfa">标称虚警概率</label><select id="pfa"><option value="0.01">10⁻²</option><option value="0.001">10⁻³</option><option value="0.0001">10⁻⁴</option><option value="0.00001" selected>10⁻⁵</option><option value="0.000001">10⁻⁶</option><option value="0.00000001">10⁻⁸</option></select></div>
+   <div class="sliders">
+    <label>训练宽度 <output id="trainN"></output><input id="train" type="range" min="1" max="10" value="4" step="1"></label>
+    <label>保护宽度 <output id="guardN"></output><input id="guard" type="range" min="0" max="5" value="1" step="1"></label>
+   </div>
+   <div class="mask"><canvas id="window" aria-label="训练格、保护格与检测格示意"></canvas>
+    <div><b id="count"></b><span><i></i>训练格 <i></i>保护格 <i></i>待检格</span><small id="coefficient"></small></div>
+   </div>
+   <div class="metrics" aria-live="polite">
+    <div>受检单元<strong id="tested"></strong></div><div>检测峰<strong id="found"></strong></div><div>有效点<strong id="valid"></strong></div>
+   </div>
+   <div id="meta"></div>
+   <button id="params" class="link">采集参数与阵列布局 →</button>
+  </aside>
+  <section class="card results">
+    <div class="line"><h2>检测结果</h2><span id="tip"></span><button id="downloadHits" class="link">导出检测表 ↓</button></div>
+    <div id="table" tabindex="0" aria-label="检测峰列表，可横向滚动">
+     <table><thead><tr><th>编号</th><th>距离 m</th><th>径向速度 m/s</th><th>信噪比 dB</th><th>方位 °</th><th>俯仰 °</th><th>X m</th><th>Y m</th><th>Z m</th></tr></thead>
+     <tbody id="body"></tbody></table>
+    </div>
+    <p id="explain"></p>
+  </section>
+ </div>
+ <footer><span>文件在本机内存中处理，刷新后清除</span><a href="../lab/#rd">双车距速实验 ↗</a><a href="../#bench/cloud">三维点云查看器 ↗</a></footer>
+ <noscript>需要启用 JavaScript 才能进行本机信号处理。</noscript>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+ <div class="line bar"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+ <div id="content"></div>
+</dialog>
+</body>
+</html>

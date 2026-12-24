@@ -260,6 +260,7 @@ export function setupDeskSearch() {
     }).then(data => {
       index = indexRows([
         ...labRows,
+        {kind:'tool',source:'雷达分析',href:'./pipeline/',title:'信号处理 · 从 ADC 到点云',tags:'处理流水线 处理流程 原始回波 四通道 2D CFAR 目标检测 CA-CFAR 距离速度 角度估计 三维坐标 2x2 阵列 BIN I/Q',body:'同一帧数据逐步查看距离谱、多普勒、检测门限与测角点云。支持导入复数采样。'},
         {kind:'tool',source:'三维点云',href:'#bench/cloud?lab=walk',title:'人体行走点云 · 教学仿真',tags:'步态 人体点云 运动轨迹 回放 动态点云 行人',body:'旋转视角，逐帧看 3 秒的步态变化，下载示例 CSV。'},
         ...data.filter(validTarget),
         {kind:'basic',source:'入门',href:'#roadmap',title:'新手学习路线 · 没有雷达开发板也能学',tags:'零基础 硬件',body:'先用浏览器里的单目标实验试着测距离，再按路线学习测速、测角和检测。'},

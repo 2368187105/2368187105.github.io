@@ -284,6 +284,20 @@ export function mount({preview,query,report,readers,visible,stepEvent,clear}){
     e.preventDefault();
     if(event==='drop'&&!document.querySelector('dialog[open]'))load(e.dataTransfer.files[0]);
   });
+  $('Pipeline').onclick=()=>{
+    const frame={type:'pro-rd-frame',cfg:conf(),iq,sim:!file,dc:file?fileDC:!!p.dc};
+    const target=window.open('../pipeline/#from-rd','_blank');
+    if(!target){
+      popup('浏览器拦截了新窗口','<p>可以先将本帧导出为 I/Q 样本 CSV，然后前往 <a href="../pipeline/">信号处理</a> 导入。</p>');return;
+    }
+    function handoff(e){
+      if(e.source!==target||e.origin!==location.origin||e.data?.type!=='pro-rd-ready')return;
+      window.removeEventListener('message',handoff);
+      target.postMessage(frame,location.origin);
+    }
+    window.addEventListener('message',handoff);
+    setTimeout(()=>window.removeEventListener('message',handoff),15000);
+  };
   return {enter(){show();motion()}};
 }
 

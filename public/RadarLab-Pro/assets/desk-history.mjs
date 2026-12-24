@@ -1,7 +1,7 @@
 const key='radarlab-pro-desk-history-v1';
 const known = item => item && typeof item.title==='string' && typeof item.href==='string'
   && item.title.length<=240 && item.href.length<=420
-  && /^(?:#bench\/cloud\?lab=(?:walk|pair)|#[\w/-]+|(?:\.\/lessons\/[\w-]+\.html|\?lesson=[\w-]+)(?:#[\w-]+)?|\.\/lab\/(?:\?[A-Za-z0-9.&=_-]{1,240})?#(?:range|speed|angle|cfar|multipath|breath|mapping|rd)|https:\/\/[^\s]+)$/.test(item.href);
+  && /^(?:\.\/pipeline\/|#bench\/cloud\?lab=(?:walk|pair)|#[\w/-]+|(?:\.\/lessons\/[\w-]+\.html|\?lesson=[\w-]+)(?:#[\w-]+)?|\.\/lab\/(?:\?[A-Za-z0-9.&=_-]{1,240})?#(?:range|speed|angle|cfar|multipath|breath|mapping|rd)|https:\/\/[^\s]+)$/.test(item.href);
 function readVisits(){
   try{return JSON.parse(localStorage.getItem(key)||'[]').filter(known).slice(0,4)}catch{return []}
 }
