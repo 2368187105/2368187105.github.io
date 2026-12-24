@@ -70,18 +70,29 @@ export function drawSpectrum(canvas,result,cursor,{baseline,targets,focus}={}){
   label((baseline?'B  ':'')+(k*result.dr).toFixed(size)+' m    '+result.db[k].toFixed(1)+' dB',right,22,accent,'right');
 }
 
-export const defaultView=()=>({az:-.46,el:.54,zoom:1});
+export const defaultView=data=>data?.demo==='walk'?{az:-.42,el:.18,zoom:1}:{az:-.46,el:.54,zoom:1};
 export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null){
   const s=surface(canvas);if(!s)return;
   const {w,h,c,line,label}=s;
+  const walking=data.demo==='walk';
   const centered=data.pair&&view.el===Math.PI/2&&view.az===0;
-  const r=centered?1.42:Math.max(.01,data.radius),centerY=centered?2.8:0;
+  const far=Math.max(.01,data.radius),r=centered?1.42:far;
+  // Frame the whole 3.3 m walk, centred 2.2 m to the left of the path's
+  // heading. Keep the ground and radar origin fixed as the person moves.
+  const heading=.745,centerX=walking?-2.2*Math.sin(heading):0;
+  const centerY=walking?2.2*Math.cos(heading):centered?2.8:0,centerZ=walking ? .89 : 0;
   // Bound the work for exceptionally large coordinate ranges. Label the actual drawn grid.
   const spacing=grid*Math.max(1,Math.ceil(r/(grid*400)));
-  const scale=Math.min(w*.44,h*.43)/r*view.zoom;
   const ca=Math.cos(view.az),sa=Math.sin(view.az),ce=Math.cos(view.el),se=Math.sin(view.el);
+  let scale=Math.min(w*.44,h*.43)/r*view.zoom;
+  if(walking){
+    const forward=Math.abs(Math.cos(view.az+heading)),lateral=Math.abs(Math.sin(view.az+heading));
+    const halfWidth=2.14*forward+.29*lateral;
+    const halfHeight=Math.abs(se)*(2.14*lateral+.29*forward)+.9*ce;
+    scale=Math.min(w*.44/halfWidth,h*.36/halfHeight)*view.zoom;
+  }
   const project=(x,y,z)=>{
-    y-=centerY;
+    x-=centerX;y-=centerY;z-=centerZ;
     return [w*.5+scale*(x*ca-y*sa),h*.51-scale*((x*sa+y*ca)*se+z*ce)];
   };
   const half=Math.ceil((r+centerY)/spacing),edge=spacing*half;
@@ -100,6 +111,7 @@ export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null){
   const points=data.map.get(frame);
   const colors=Array.from({length:128},(_,i)=>'hsl('+(207-174*i/127)+' 90% 65%)');
   const size=points.length>10000?1.65:3.6;
+  const near=walking?2:0;
   let index=0;
   for(const p of points){
     if(p.range>limit)continue;
@@ -111,7 +123,12 @@ export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null){
       const radius=points.length<100?Math.min(4.5,Math.max(2,scale*.033)):2.8;
       if(id%2)c.fillRect(x-radius,y-radius,2*radius,2*radius);
       else{c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.fill()}
-    }else c.fillStyle=colors[Math.round(127*p.range/r)];
+    }else{
+      c.fillStyle=colors[Math.round(127*(p.range-near)/(far-near))];
+      if(walking){
+        c.beginPath();c.arc(x,y,Math.min(4.2,Math.max(1.8,scale*.035)),0,Math.PI*2);c.fill();
+      }else c.fillRect(x-size/2,y-size/2,size,size);
+    }
   }
   c.fillStyle='#fff';c.beginPath();c.arc(...origin,3,0,Math.PI*2);c.fill();
   if(clusters){
@@ -126,7 +143,7 @@ export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null){
   const g=c.createLinearGradient(16,0,122,0);
   colors.forEach((color,i)=>g.addColorStop(i/127,color));
   c.fillStyle=g;c.fillRect(16,h-32,106,5);
-  label('0 m',16,h-10);label(Number(r.toPrecision(3))+' m',122,h-10,ink,'right');
+  label(near+' m',16,h-10);label(Number(far.toPrecision(3))+' m',122,h-10,ink,'right');
   label('到原点的距离',132,h-26,ink);
 }
 

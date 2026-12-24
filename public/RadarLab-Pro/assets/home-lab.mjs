@@ -1,6 +1,7 @@
-import {virtualLabs} from './virtual-labs.mjs';
+import {virtualLabs} from './virtual-labs.mjs?v=2';
+import {drawMap} from './rd-plot.mjs';
 import {previewPlot} from './preview-plot.mjs';
-import {setupResume} from './lab-book.mjs?v=1';
+import {setupResume} from './lab-book.mjs?v=2';
 setupResume();
 const root = document.getElementById('homeLab');
 const frame = root.querySelector('iframe');
@@ -9,6 +10,7 @@ const link = root.querySelector('.vl-go');
 const result = root.querySelector('.vl-out');
 const side = document.querySelector('.vl-nav');
 const charts = {
+  rd:['距离 × 速度','横轴 m · 纵轴 m/s'],
   range:['距离谱','归一化幅度'],
   speed:['速度谱','A 车','B 车'],
   angle:['方位角谱','响应','真实方位'],
@@ -50,18 +52,26 @@ function drawCurve(){
     head.querySelector('span').replaceChildren(...labels.map(label=>{
       const tag=document.createElement('b');tag.textContent=label;return tag;
     }));
-    spark.innerHTML=previewPlot(current.id,curve.plot);
+    if(current.id==='rd'){
+      const c=document.createElement('canvas');
+      c.setAttribute('role','img');c.setAttribute('aria-label','距离多普勒热力图');
+      spark.replaceChildren(c);drawMap(c,curve.plot,{mini:true});
+    }else spark.innerHTML=previewPlot(current.id,curve.plot);
     const msg=curve.why||'';
     insight.querySelector('p').textContent=msg;
     step.textContent=curve.step+' →';
   });
 }
 let current;
+new ResizeObserver(()=>{
+  if(current?.id==='rd'&&curve?.plot&&spark.firstElementChild&&expanded)
+    drawMap(spark.firstElementChild,curve.plot,{mini:true});
+}).observe(spark);
 // Both doorways open the scene and settings currently on screen.
 function destination(href, title) {
   for(const a of [link,side]) {a.href=href; a.dataset.visit=title}
 }
-const pick = id => virtualLabs.find(lab => lab.id === id) || virtualLabs[1];
+const pick = id => virtualLabs.find(lab => lab.id === id) || virtualLabs.find(l=>l.id==='rd');
 function select(lab) {
   current = lab;
   curve=null; spark.replaceChildren();
@@ -69,12 +79,12 @@ function select(lab) {
   for(const btn of tabs.children) btn.setAttribute('aria-pressed',String(btn.dataset.lab===lab.id));
   root.querySelector('h2').textContent = lab.question;
   root.querySelector('.vl-hint').textContent = lab.hint;
-  root.querySelector('.vl-num').textContent = '0'+(virtualLabs.indexOf(lab)+1)+' / 07';
+  root.querySelector('.vl-num').textContent = '0'+(virtualLabs.indexOf(lab)+1)+' / '+String(virtualLabs.length).padStart(2,'0');
   destination('./lab/#'+lab.id,lab.title);
   link.querySelector('span').textContent = '进入'+lab.short+'实验';
   result.textContent = '';
   frame.title = lab.title+' · '+lab.hint;
-  const initial=new URL('./lab/?preview=1&rev=2',document.baseURI);
+  const initial=new URL('./lab/?preview=1&rev=3',document.baseURI);
   if (!frame.hasAttribute('src')) {
     try {
       const settings=new URLSearchParams(sessionStorage.getItem('pro-home-last')||'');

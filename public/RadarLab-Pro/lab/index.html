@@ -224,7 +224,7 @@ dialog.wide{width:min(940px,94vw)}dialog::backdrop{background:#071c2d82;backdrop
 /* Seven experiments share the layout and typography of the original range lab. */
 #oldNav[hidden],#newNav[hidden]{display:none}
 .switchBand{background:#fff;border-bottom:1px solid var(--line)}
-#experiments{display:grid;grid-template-columns:repeat(7,1fr);padding:0;gap:5px}
+#experiments{display:grid;grid-template-columns:repeat(8,1fr);padding:0;gap:5px}
 #experiments a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;font-weight:560;font-size:14px;color:#476076;height:46px}
 #experiments a:hover{background:#f2faf8;color:var(--brand)}
 #experiments a[aria-current]{color:#006f65;background:linear-gradient(0deg,#e8f8f5,transparent);font-weight:670}
@@ -385,6 +385,7 @@ html.preview,html.preview body{background:transparent;width:100%;height:100%;mar
 @media(max-width:480px){.preview #sceneHead,.preview #labStatus{inset:1px 7px auto auto}}
 </style>
 <link rel="stylesheet" href="../assets/lab-book.css?v=1">
+<link rel="stylesheet" href="../assets/rd-lab.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -424,6 +425,10 @@ html.preview,html.preview body{background:transparent;width:100%;height:100%;mar
 <button id="theory"><svg class="ic"><use href="#book"/></svg>实验原理</button>
 <div class="drop"><button class="outline" id="downloads" aria-expanded="false" aria-controls="suiteExports"><svg class="ic"><use href="#export"/></svg>导出<svg class="ic tiny"><use href="#down"/></svg></button>
 <div id="suiteExports" hidden><button data-out="one">当前实验图 PNG</button><button data-out="both">实验对照图 PNG</button><button data-out="csv">图表数据 CSV</button><button data-out="py">Python 绘图脚本</button></div></div>
+</nav><nav hidden id="rdNav" aria-label="距离多普勒实验操作">
+ <button id="rdWhy"><svg class="ic"><use href="#book"/></svg>实验原理</button>
+ <button id="rdLoad"><svg class="ic"><use href="#folder"/></svg>导入数据</button>
+ <button class="outline" id="rdExport"><svg class="ic"><use href="#export"/></svg>导出</button>
 </nav>
 
  </div>
@@ -611,6 +616,52 @@ html.preview,html.preview body{background:transparent;width:100%;height:100%;mar
   </section>
  </div>
  <div class="labFoot"><span id="record"></span><a class="labCourse" id="labCourse"></a><button class="link" id="advance"></button></div>
+</main>
+
+<main class="wrap" id="rdLab" hidden>
+ <div class="intro">
+  <div><div class="eyebrow" id="rdTag">实验 08 <i></i> 距离–多普勒</div><h1 id="rdTitle">两辆车一样远，雷达能分开吗？</h1></div>
+  <div class="actions">
+   <button id="rdPin" class="outline"><svg class="ic"><use href="#pin"/></svg><span>固定当前结果</span></button>
+   <button id="rdCompare" class="primary"><svg class="ic"><use href="#compare"/></svg>对比实验</button>
+  </div>
+ </div>
+ <div class="rd-grid">
+  <div id="rdScene">
+   <div class="rd-scene-top"><span><i class="live"></i>仿真场景</span><button id="rdPause" aria-label="暂停动画"><svg class="ic"><use href="#pause"/></svg></button></div>
+   <svg id="rdRoad" viewBox="0 0 860 312" role="group" aria-label="左右拖动车辆调距离，也可用下方滑块调整距离和速度" xmlns="http://www.w3.org/2000/svg"></svg>
+   <div class="rd-gesture">↔　左右拖动车辆，改变距离</div>
+  </div>
+  <section class="card" id="rdChart">
+   <div class="rd-line"><h2 id="rdMapName">距离–多普勒图</h2><div class="rd-modes"><button id="rdOnly" aria-pressed="false">只看距离</button><button id="rdBoth" aria-pressed="true">距离 × 速度</button></div></div>
+   <canvas tabindex="0" id="rdHeat" aria-label="距离与径向速度热力图，方向键移动读数位置"></canvas>
+   <div class="rd-line rd-under"><output id="rdCoord"></output><button id="rdBig" class="link">放大图表</button></div>
+  </section>
+  <aside class="card" id="rdPanel">
+   <div id="rdSim">
+    <div class="rd-line"><h2>实验参数</h2><button id="rdReset" class="link">重置</button></div>
+    <div id="rdPreset" class="rd-modes"><button data-preset="0">同距异速</button><button data-preset="1">同距同速</button><button data-preset="2">一动一停</button></div>
+    <div id="rdTune"></div>
+   </div>
+   <div id="rdFile" hidden>
+    <h2>导入的 I/Q 数据</h2><strong id="rdFileName"></strong><p id="rdMeta"></p>
+    <div class="rd-line"><button class="link" id="rdConfig">调整采集参数</button><button id="rdBack" class="outline">返回仿真</button></div>
+   </div>
+   <label class="rd-check"><input type="checkbox" id="rdDC">去静态杂波 <small>沿慢时间减均值</small></label>
+   <div class="rd-results">
+    <div class="rd-line"><h2 id="rdPeakLabel">候选峰</h2><small>点击定位 · 相对峰值</small></div>
+    <div id="rdPeaks"></div>
+    <div id="rdNote" aria-live="polite"><strong id="rdConclusion"></strong><p id="rdExplain"></p></div>
+    <button id="rdTry"></button>
+    <small id="rdGrid"></small>
+   </div>
+  </aside>
+ </div>
+ <div class="labFoot"><span id="rdFoot"></span><a href="../lessons/doppler.html" class="labCourse">学习多普勒原理 ↗</a><a class="link" href="#range">回到双目标测距 →</a></div>
+ <dialog id="rdDialog" aria-labelledby="rdDialogTitle">
+   <div class="bar sticky"><h2 id="rdDialogTitle"></h2><button class="close" aria-label="关闭"><svg class="ic"><use href="#close"/></svg></button></div>
+   <div id="rdContent" class="content"></div>
+ </dialog>
 </main>
 <dialog id="details" aria-labelledby="dialogName">
   <div class="bar sticky"><h2 id="dialogName"></h2><button class="close" aria-label="关闭"><svg class="ic"><use href="#close"/></svg></button></div>
@@ -2523,6 +2574,8 @@ const defs=[
  ['multipath','多径虚像','多径','M2 4h20M3 18L12 5l9 13m-18 0h18M16 17l5 1-1-5'],
  ['breath','呼吸微动','微动','M3 12h4l2-5 4 10 2-5h6M5 17l7 5 7-5M3 8C2 3 8 0 12 5c4-5 10-2 9 3'],
  ['mapping','室内建图','建图','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3V5m7-3v17m6 3V5']
+,
+ ['rd','距离多普勒','距速','M3 3v18h18M8 8h3v3H8zM15 14h3v3h-3zM15 5h3v3h-3z']
 ];
 const switcher=$l('experiments'),arena=$l('playground'),drawing=$l('drawing'),chart=$l('diagram'),modal7=$l('details');
 const presets=new Map(),pins=new Map();
@@ -2739,8 +2792,9 @@ labReaders.other=()=>active?({
 window.addEventListener('message',e=>{
  if(active&&isStepRequest(e,active.id))update7(value.next[1]);
 });
+let rdPending;
 function route(){
- const hash=location.hash.slice(1),key=hash==='range'||labs.has(hash)?hash:'speed';
+ const hash=location.hash.slice(1),key=hash==='range'||hash==='rd'||labs.has(hash)?hash:'speed';
  const i=defs.findIndex(d=>d[0]===key);
  const special=key==='range';
  active=labs.get(key);
@@ -2750,7 +2804,20 @@ function route(){
  drag7=null;expandScene(false);
  Array.from(switcher.children).forEach((a,k)=>{if(k===i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $l('oldNav').hidden=!special;$l('oldLab').hidden=!special;
- $l('newLab').hidden=special;$l('newNav').hidden=special;
+ 
+ const rd=key==='rd';
+ $l('newLab').hidden=special||rd;$l('newNav').hidden=special||rd;
+ $l('rdLab').hidden=$l('rdNav').hidden=!rd;
+ if(rd){
+   rdPending??=import('../assets/rd-lab.mjs?v=1').then(m=>m.mount({
+     preview,query:labQuery,report:sendPreview,readers:labReaders,visible:()=>visibleLab,
+     stepEvent:e=>isStepRequest(e,'rd'),clear:()=>lastSimulation=null
+   }));
+   rdPending.then(api=>{if(!$l('rdLab').hidden)api.enter()}).catch(err=>{
+     $l('rdTitle').textContent='实验未能加载，请刷新重试';console.error(err);
+   });
+ }
+
  document.title=defs[i][1]+' · 虚拟雷达实验室 | RadarLab Pro';
  if(active){
   params7=presets.get(key)||controlsOf(active);
@@ -2786,8 +2853,8 @@ window.addEventListener('hashchange',route);route();
 </script>
 <script type="module">
 if(!preview){
- const {setupLabSave}=await import('../assets/lab-book.mjs?v=1');
- setupLabSave(()=>document.getElementById('oldLab').hidden?labReaders.other():labReaders.range());
+ const {setupLabSave}=await import('../assets/lab-book.mjs?v=2');
+ setupLabSave(()=>!document.getElementById('rdLab').hidden?labReaders.rd?.():document.getElementById('oldLab').hidden?labReaders.other():labReaders.range());
 }
 </script>
 </body>

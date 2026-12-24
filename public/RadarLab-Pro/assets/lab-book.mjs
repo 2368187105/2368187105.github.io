@@ -1,9 +1,9 @@
-import {virtualLabs} from './virtual-labs.mjs';
+import {virtualLabs} from './virtual-labs.mjs?v=2';
 
 // One key per explicit save. Nothing from uploaded files belongs to a virtual experiment.
 const prefix='radarlab-pro-lab-book-v1/';
 const fields = new Map(Object.entries({
-  range:['bw','sep','nfft','win'],speed:['a','b','pri'],angle:['sep','m','gap'],
+  rd:['ra','rb','va','vb','dc'],range:['bw','sep','nfft','win'],speed:['a','b','pri'],angle:['sep','m','gap'],
   cfar:['range','echo','fixed','pfa'],multipath:['x','y','plate','view'],
   breath:['amp','rate','motion'],mapping:['travel','bias','range','fit']
 }));
@@ -92,6 +92,7 @@ function recordTitle({id,params:p,base:b}){
     case 'cfar':return '小船 '+compare('range','m')+' · 回波 '+compare('echo','dB');
     case 'multipath':return ['无板','有板','叠加虚像'][p.view]+' · 反射板位置 '+p.plate+' m';
     case 'breath':return compare('rate','次/分')+' · '+compare('amp','mm')+' · '+['静卧','偶尔挪身','频繁挪身'][p.motion];
+    case 'rd':return 'A '+compare('va','m/s')+' · B '+compare('vb','m/s')+(p.dc?' · 已去静态':'');
     case 'mapping':return '行驶 '+compare('travel','m')+' · '+(p.fit?'逐帧配准':'仅里程计');
     default:return labName(id);
   }

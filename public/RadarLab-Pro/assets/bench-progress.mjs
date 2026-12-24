@@ -34,7 +34,8 @@ export function validProgress(tool,entry){
     if(tool==='cloud'){
       const {az,el,zoom}=s.view;
       if(s.cluster!=null&&(!integer(s.cluster.radius,1,200)||!integer(s.cluster.min,2,20)||typeof s.cluster.enabled!=='boolean'))return false;
-      if(s.demo!=null&&(s.demo!=='pair'||source))return false;
+      if(s.demo!=null&&(!['pair','walk'].includes(s.demo)||source))return false;
+      if(s.demo==='walk'&&s.frame>=48)return false;
       return s.kind==='cloud'&&(!source||['csv','pcd','json'].includes(source.ext)&&source.size<=16777216)&&
         Number.isFinite(az)&&Number.isFinite(el)&&Math.abs(el)<=Math.PI/2&&Number.isFinite(zoom)&&zoom>=.35&&zoom<=12&&
         ['0.1','0.2','0.5','1'].includes(s.grid)&&integer(s.limit,0,1000)&&integer(s.frame,0);
@@ -64,7 +65,7 @@ export function validProgress(tool,entry){
 function describe(s){
   switch(s.kind){
     case 'config':return '基准 A '+s.reference.bw+' GHz · 当前 B '+s.config.bw+' GHz';
-    case 'cloud':return '帧号 '+s.frame+' · '+s.grid+' m 网格 · '+Number(s.view.zoom.toFixed(2))+'×';
+    case 'cloud':return (s.demo==='walk'?'行走仿真 · ':'')+'帧号 '+s.frame+' · '+s.grid+' m 网格 · '+Number(s.view.zoom.toFixed(2))+'×';
     case 'course':return '双目标 · '+s.bw+' GHz · 间隔 '+s.sep+' cm · '+s.nfft+' 点';
     case 'profile':return '实测距离谱 · 帧号 '+s.number+(s.units==='custom'?' · '+s.spacing+' m/格':'');
     case 'distribution':return 'XYZ 点云 · 检测点距离分布';

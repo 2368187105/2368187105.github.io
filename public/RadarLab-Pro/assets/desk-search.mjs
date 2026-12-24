@@ -1,5 +1,5 @@
 // Search runs on the device. Rebuild the static entries with scripts/build-radarlab-pro-index.py.
-import {labRows} from './virtual-labs.mjs';
+import {labRows} from './virtual-labs.mjs?v=2';
 import {latestFeed} from './feed.mjs';
 
 function appendPreprints(index, papers) {
@@ -260,6 +260,7 @@ export function setupDeskSearch() {
     }).then(data => {
       index = indexRows([
         ...labRows,
+        {kind:'tool',source:'三维点云',href:'#bench/cloud?lab=walk',title:'人体行走点云 · 教学仿真',tags:'步态 人体点云 运动轨迹 回放 动态点云 行人',body:'旋转视角，逐帧看 3 秒的步态变化，下载示例 CSV。'},
         ...data.filter(validTarget),
         {kind:'basic',source:'入门',href:'#roadmap',title:'新手学习路线 · 没有雷达开发板也能学',tags:'零基础 硬件',body:'先用浏览器里的单目标实验试着测距离，再按路线学习测速、测角和检测。'},
         {kind:'tool',source:'雷达分析',href:'#bench/config',title:'FMCW 参数对比',tags:'配置 帧率 采样窗口',body:'比较两套雷达配置的测距、测速和数据量。'},
