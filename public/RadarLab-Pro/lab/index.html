@@ -18,9 +18,18 @@ if (preview) {
     window.dispatchEvent(new Event('lab-motion'));
   });
 }
+
+const labReaders={};
+function isStepRequest(e,id){
+  return preview && e.origin===location.origin && e.source===parent && e.data?.type==='lab-step' && e.data.id===id;
+}
+function referenceValues(keys){
+  if(!keys.every(k=>labQuery.get('ref_'+k)))return null;
+  return Object.fromEntries(keys.map(k=>[k,k==='win'?labQuery.get('ref_'+k):Number(labQuery.get('ref_'+k))]));
+}
 let lastSimulation;
-function sendPreview(id, params, caption) {
-  if (preview) parent.postMessage({type:'radarlab-preview',id,params,caption},location.origin);
+function sendPreview(id, params, caption, curve) {
+  if (preview) parent.postMessage({type:'radarlab-preview',id,params,caption,curve},location.origin);
   else lastSimulation = new URLSearchParams({from:id,...params});
 }
 // Keep only numerical simulation settings and the window type. No uploaded samples.
@@ -375,6 +384,7 @@ html.preview,html.preview body{background:transparent;width:100%;height:100%;mar
 .preview #dragInfo{display:none}
 @media(max-width:480px){.preview #sceneHead,.preview #labStatus{inset:1px 7px auto auto}}
 </style>
+<link rel="stylesheet" href="../assets/lab-book.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -973,6 +983,20 @@ if (labQuery.get('from')==='range') {
  if ([256,512,1024].includes(nfft)) choice.nfft=nfft;
  if (labQuery.get('win')==='hann') choice.win='hann';
 }
+if(labQuery.get('from')==='range'&&!preview){
+ const base=referenceValues(['bw','sep','nfft','win']);
+ if(base&&[.5,1,2,4].includes(base.bw)&&[256,512,1024].includes(base.nfft)&&['rect','hann'].includes(base.win)
+    &&Number.isInteger(base.sep)&&base.sep>0&&base.sep<=60) pinned=analyze(simulation(base));
+}
+labReaders.range=()=>imported ? null : ({
+ id:'range',params:snapshot(choice),base:pinned?snapshot(pinned):null,
+ finding:describe(current),settings:params(current),baseline:pinned?params(pinned):''
+});
+window.addEventListener('message',e=>{
+ if(!isStepRequest(e,'range')||$('oldLab').hidden||imported)return;
+ if(current.split){choice={...initial};render()}
+ else $('next').click();
+});
 let drag=null,board={}, paused=matchMedia('(prefers-reduced-motion: reduce)').matches, frame=0;
 const win=$('win'), fft=$('fft'), slider=$('sep'), graph=$('graph'), modal=$('modal'), stage=$('stage'), far=$('farCan');
 function toast(msg){
@@ -1102,7 +1126,6 @@ function nextStep(r){
 }
 function render(){
  const r=current=analyze(imported||simulation(choice));
- if(!imported)sendPreview('range',choice,'间距 '+choice.sep+' cm · '+describe(r));
  cursor=-1;win.value=r.win;fft.value=r.nfft;
  if(!imported){
   position();slider.value=r.sep;slider.style.setProperty('--progress',100*(r.sep-1)/59+'%');
@@ -1121,6 +1144,15 @@ function render(){
  $('gridSize').innerHTML=cm(r.grid)+' <span>cm</span>';
  $('finding').textContent=describe(r);$('mobileStatus').textContent=describe(r);$('mobileStatus').classList.toggle('ok',r.split);$('finding').classList.toggle('ok',r.split||r.measured&&r.best>0);
  $('reason').textContent=why(r);nextStep(r);
+ if(!imported){
+   let curve;
+   if(preview){
+     const points=r.db.slice(0,Math.ceil(2.2/r.grid)+1).map((y,i)=>[i*r.grid,y]);
+     const explanation=r.split?'两罐相距 '+r.sep+' cm。在 '+choice.bw+' GHz 带宽下，理想距离分辨率约为 '+(100*r.res).toFixed(1)+' cm，两个主峰之间的谷深为 '+r.valley.toFixed(1)+' dB。':why(r);
+     curve={plot:{x:r.grid<.08?[.6,1.8]:[0,2.2],y:[-35,0],series:[{type:'line',points}]},why:explanation,step:r.split?'恢复起始设置':$('next').textContent};
+   }
+   sendPreview('range',choice,'间距 '+choice.sep+' cm · '+describe(r),curve);
+ }else lastSimulation=null;
  $('peakLabel').innerHTML=(r.measured?'':'主峰位置　')+'<strong>'+peakText(r)+'</strong>';
  graph.setAttribute('aria-label',describe(r)+'，'+peakText(r)+'。使用方向键逐点读取。');
  $('basis').textContent=pinned?'已固定基准组　'+params(pinned):r.measured?'导入模式 · 数据只保留到刷新或退出':'仿真条件　256 个采样点　·　6.4 MS/s　·　40 μs';
@@ -1128,6 +1160,7 @@ function render(){
 }
 function switchMode(data){
  imported=data;pinned=null;full=false;
+ $('oldLab').classList.toggle('using-file',!!data);
  for(const id of ['scene','simControl','showTruth','zoom','workbench'])$(id).hidden=!!data;
  for(const id of ['acquired','measuredControl','privacy'])$(id).hidden=!data;
  $('title').textContent=data?'我的距离谱':'两个金属罐，为什么只有一个峰？';
@@ -2543,7 +2576,12 @@ function pinInfo(){
 }
 function render7(){
  value=calc7(params7);
- sendPreview(active.id,params7,value.finding);
+ let message=value.reason;
+ if(preview&&active.id==='speed'&&value.aliased){
+   const i=Math.abs(params7.a-value.folds[0])>.001?0:1,v=i?params7.b:params7.a;
+   message=(i?'B':'A')+' 车以 '+Math.abs(v)+' m/s '+(v<0?'靠近':'远离')+'，超出约 ±'+value.limit.toFixed(1)+' m/s 的测速范围，读数折叠为 '+value.metrics[i][1]+' m/s。';
+ }
+ sendPreview(active.id,params7,value.finding,preview?{plot:value.plot,why:message,step:value.next[0]}:null);
  sync7();
  drawing.innerHTML=active.scene(params7,value);
  active.animate?.(drawing,params7,value,time);
@@ -2694,6 +2732,13 @@ switcher.innerHTML=defs.map(([id,label,shortLabel,path])=>'<a href="#'+id+'" ari
 const phone=matchMedia('(max-width:590px)');
 function tabs7(){Array.from(switcher.children).forEach((a,i)=>{a.lastChild.textContent=defs[i][phone.matches?2:1]})}
 phone.addEventListener('change',tabs7);tabs7();
+labReaders.other=()=>active?({
+ id:active.id,params:{...params7},base:ref?{...ref.p}:null,
+ finding:value.finding,settings:value.settings,baseline:ref?.settings||''
+}):null;
+window.addEventListener('message',e=>{
+ if(active&&isStepRequest(e,active.id))update7(value.next[1]);
+});
 function route(){
  const hash=location.hash.slice(1),key=hash==='range'||labs.has(hash)?hash:'speed';
  const i=defs.findIndex(d=>d[0]===key);
@@ -2713,6 +2758,14 @@ function route(){
    const values=Object.fromEntries([...labQuery].filter(([,v])=>v!=='').map(([k,v])=>[k,Number(v)]));
    params7=normalize(params7,values);
   }
+  if(!preview&&!presets.has(key)&&labQuery.get('from')===key){
+   const keys=active.controls.map(c=>c.key),base=referenceValues(keys);
+   if(base){
+     const checked=normalize(controlsOf(active),base);
+     if(keys.every(k=>checked[k]===base[k]))pins.set(key,calc7(checked));
+   }
+  }
+  presets.set(key,params7);
   const course={speed:'doppler',angle:'aoa',cfar:'cfar',multipath:'multipath',breath:'vital',mapping:'autonomous-slam'};
   $l('labCourse').href='../lessons/'+course[key]+'.html';
   $l('labCourse').textContent='学习'+defs[i][2]+'原理 ↗';
@@ -2730,6 +2783,12 @@ function route(){
 window.addEventListener('hashchange',route);route();
 
 })();
+</script>
+<script type="module">
+if(!preview){
+ const {setupLabSave}=await import('../assets/lab-book.mjs?v=1');
+ setupLabSave(()=>document.getElementById('oldLab').hidden?labReaders.other():labReaders.range());
+}
 </script>
 </body>
 </html>

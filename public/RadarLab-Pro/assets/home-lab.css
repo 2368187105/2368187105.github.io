@@ -90,3 +90,50 @@
  #deskHome .bench-links .entry-description{grid-column:2}
  #deskHome .bench-links .entry-icon,#deskHome .bench-links .entry>.ui-icon{grid-row:1/3}
 }
+.vl-actions{display:flex;align-items:center;gap:17px;margin-top:22px}
+.vl-actions .vl-go{margin-top:0}
+.vl-fold,.vl-step{appearance:none;background:none;color:#a2e9e2;border:0;padding:5px 0;display:inline-flex;align-items:center;gap:8px;font:600 13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer}
+.vl-fold{color:#dfedf6}
+.vl-fold::after{content:"";width:6px;height:6px;border:1.5px solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 0}
+.vl-fold[aria-expanded=true]::after{transform:rotate(225deg);margin-top:3px}
+.vl-step:hover,.vl-fold:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.vl-insight{background:#0c2639;color:#ebf9ff;border-top:1px solid #214456;display:grid;grid-template-columns:40% 60%;align-items:center;min-height:112px;padding:12px 0}
+.vl-chartbox{padding:0 3cqw;min-width:0}
+.vl-charthead{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e0eff6;font-size:13px}
+.vl-charthead span,.vl-charthead b{display:inline-flex;align-items:center;gap:11px}
+.vl-charthead b{gap:5px;font-size:12px;color:#b4cdde;font-weight:500;white-space:nowrap}
+.vl-charthead b:before{content:"";width:13px;height:2px;border-radius:2px;background:#60e4d1}
+.vl-charthead b+b:before{background:#ffb66a}
+.vl-spark{margin:2px -3% 0;min-height:60px}
+.vl-spark svg{display:block;width:100%;height:auto;max-height:83px}
+.vl-story{min-width:0;padding:0 3.2cqw;border-left:1px solid #284a5e}
+#homeLab .vl-story p{font-size:14px;color:#d1e5ef;line-height:1.75;margin:0 0 5px;text-wrap:pretty}
+.vl-step{color:#70e9d2;min-height:33px}
+@container(max-width:850px){
+ .vl-actions{gap:12px}
+ .vl-go{padding:10px 12px;gap:6px}
+ #homeLab .vl-story p{font-size:13px}
+ .vl-charthead b{font-size:11px}
+ .vl-charthead span{gap:6px}
+}
+@container(max-width:670px){
+ .vl-actions{display:contents}
+ .vl-copy{grid-template-columns:1fr auto auto}
+ .vl-label{grid-column:1;gap:5px}
+ .vl-go{grid-column:3;grid-row:1}
+ .vl-fold{grid-column:2;grid-row:1;font-size:12px;margin-right:5px;gap:5px;min-height:36px}
+ .vl-num{display:none}
+ .vl-insight{grid-template-columns:100%;gap:7px;padding:12px 15px 8px}
+ .vl-chartbox{padding:0;max-width:365px;width:100%;margin:auto}
+ .vl-story{border:0;padding:0}
+ #homeLab .vl-story p{font-size:12px;line-height:1.65;margin:0}
+ .vl-spark svg{max-height:76px}
+ .vl-step{min-height:38px;font-size:12px}
+}
+@container(max-width:350px){
+ .vl-copy{padding:11px 9px 0;gap:0 4px}
+ .vl-label{font-size:11px}
+ .vl-go{font-size:11px;padding:8px 7px}
+ .vl-go svg,.vl-label i{display:none}
+ .vl-fold{font-size:11px}
+}
