@@ -1,4 +1,5 @@
 // Search runs on the device. Rebuild the static entries with scripts/build-radarlab-pro-index.py.
+import {labRows} from './virtual-labs.mjs';
 import {latestFeed} from './feed.mjs';
 
 function appendPreprints(index, papers) {
@@ -82,6 +83,14 @@ function beginnerGuide(subject, aliases, intent) {
   if (noBoard || /^(?:零基础|新手)(?:怎么入门|怎么学|从哪[里儿]?开始学?)?$/.test(q) || /^(?:怎么|如何)学习?(?:毫米波)?雷达$/.test(q))
     return {topic:'学习路线', links:['#roadmap','#teaching/range','./lessons/fmcw.html']};
 
+  if (!intent || intent === '实验') {
+    if (/^(?:一个人|一个目标)(?:为什么|怎么)(?:会)?有两(?:个|条)回波$/.test(q))
+      return {topic:'多径',links:['./lab/#multipath','./lessons/multipath.html']};
+    if (/^(?:毫米波)?雷达(?:怎么|如何)(?:测量|测|检测)呼吸(?:率)?$/.test(q))
+      return {topic:'呼吸',links:['./lab/#breath','./lessons/vital.html']};
+    if (/^(?:雷达)?(?:怎么|如何)?测(?:量)?(?:方位)?角(?:度)?$/.test(q))
+      return {topic:'测角',links:['./lab/#angle','#teaching/aoa','./lessons/aoa.html']};
+  }
   const pair = q.replace(/(?:为什么|怎么|怎样)(?:总是|才能|能)?/,'');
   if (/^(?:dbscan|点云(?:聚类)?)?(?:两个目标|2个目标|双目标)只剩(?:下)?一簇$/.test(pair))
     return {topic:'DBSCAN', links:['#bench/cloud?lab=pair','#bench/cloud']};
@@ -93,16 +102,16 @@ function beginnerGuide(subject, aliases, intent) {
   if (action === q && intent !== '代码') return;
   const measure = action.replace(/(?:目标|物体|人)的?/,'');
   if (/^(?:fmcw|调频连续波|rangefft|距离fft)?(?:测(?:量|出)?(?:距|距离)|知道有多远|判断距离)$/.test(measure))
-    return {topic:'FMCW', links:['#teaching/range','./lessons/fmcw.html','./lessons/fmcw.html#overview']};
+    return {topic:'FMCW', links:['#teaching/range','./lab/#range','./lessons/fmcw.html','./lessons/fmcw.html#overview']};
   if (/^(?:doppler|多普勒|dopplerfft|速度fft)?(?:测(?:量|出)?(?:速|速度|车速)|知道车?有多快)$/.test(measure))
-    return {topic:'Doppler', links:['#teaching/doppler','./lessons/doppler.html','./lessons/doppler.html#phase']};
+    return {topic:'Doppler', links:['#teaching/doppler','./lab/#speed','./lessons/doppler.html','./lessons/doppler.html#phase']};
   if (/^(?:(?:知道|判断|测出|看出)(?:人|物体|目标|我)(?:在哪[里儿]?|在什么位置|的位置)|定位(?:人|物体|目标))$/.test(action))
     return {topic:'测角', links:['#teaching/range','#teaching/aoa','./lessons/aoa.html#intro','./lessons/radar-maps.html#xy']};
 }
 
 // Keep the topic and the desired type separate, e.g. “ICP 代码” or “CFAR推导”.
 function parseQuery(query, aliases) {
-  const raw = query.normalize('NFKC').replace(/[?!,;:。、“”‘’「」"']+|\.+$/g,' ').trim();
+  const raw = query.replace(/^(?:工具|找实验|虚拟(?:雷达)?实验室)\s*[：:]?\s*(?=\S)/,'').normalize('NFKC').replace(/[?!,;:。、“”‘’「」"']+|\.+$/g,' ').trim();
   const intent = [
     ['代码', /(?:python(?:\s*(?:代码|示例|脚本))?|源码|代码|脚本|\.py)$/i],
     ['实验', /(?:交互实验|交互仿真|实验|仿真)$/],
@@ -124,11 +133,13 @@ function rank(index, search) {
   if (!search.words.length) return [];
   if (search.guide?.links) {
     const picks = search.guide.links.map(href => index.rows.find(row => row.href === href)).filter(Boolean);
+    if (search.intent === '实验') picks.sort((a,b)=>Number(b.href.startsWith('./lab/#'))-Number(a.href.startsWith('./lab/#')));
     if (picks.length && (!search.intent || picks.some(row => row.group === search.intent))) return picks;
   }
   const hits = [];
   for (const row of index.rows) {
     let score = (boosts[row.kind] ?? 32) + (row.href.startsWith('#teaching/') ? 14 : 0);
+    if (row.href.startsWith('./lab/#')) score += 26;
     if (search.guide?.definition && row.kind === 'term' &&
         row.title.split(/[·/／]/).some(name => search.words[0].includes(normalize(name)))) score += 100;
     let matched = true;
@@ -231,7 +242,7 @@ export function setupDeskSearch() {
   const results = document.getElementById('deskResults');
   const home = document.getElementById('deskHome');
   if (!input || !form || !results || !home) return;
-  const smallScreen = matchMedia('(max-width: 380px)');
+  const smallScreen = matchMedia('(max-width: 470px), (min-width: 741px) and (max-width: 1100px)');
   const hint = input.placeholder;
   function fitSearchHint() { input.placeholder = smallScreen.matches ? '试试“雷达怎么测距离”' : hint; }
   fitSearchHint();
@@ -248,6 +259,7 @@ export function setupDeskSearch() {
       return response.json();
     }).then(data => {
       index = indexRows([
+        ...labRows,
         ...data.filter(validTarget),
         {kind:'basic',source:'入门',href:'#roadmap',title:'新手学习路线 · 没有雷达开发板也能学',tags:'零基础 硬件',body:'先用浏览器里的单目标实验试着测距离，再按路线学习测速、测角和检测。'},
         {kind:'tool',source:'雷达分析',href:'#bench/config',title:'FMCW 参数对比',tags:'配置 帧率 采样窗口',body:'比较两套雷达配置的测距、测速和数据量。'},

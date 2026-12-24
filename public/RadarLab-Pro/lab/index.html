@@ -1,0 +1,2735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>双目标测距 · 虚拟雷达实验室 | RadarLab Pro</title>
+<link rel="icon" href="../assets/radar.svg">
+<script>
+const labQuery = new URLSearchParams(location.search);
+const preview = self !== top && labQuery.get('preview')==='1';
+let visibleLab = true;
+if (preview) {
+  document.documentElement.classList.add('preview');
+  window.addEventListener('message',e=>{
+    if (e.origin!==location.origin || e.source!==parent || e.data?.type!=='lab-visibility')return;
+    visibleLab = !!e.data.show;
+    window.dispatchEvent(new Event('lab-motion'));
+  });
+}
+let lastSimulation;
+function sendPreview(id, params, caption) {
+  if (preview) parent.postMessage({type:'radarlab-preview',id,params,caption},location.origin);
+  else lastSimulation = new URLSearchParams({from:id,...params});
+}
+// Keep only numerical simulation settings and the window type. No uploaded samples.
+window.addEventListener('pagehide',()=>{
+ if (preview || !lastSimulation) return;
+ try {
+  sessionStorage.setItem('pro-home-lab',lastSimulation.get('from'));
+  sessionStorage.setItem('pro-home-last',lastSimulation.toString());
+ } catch {}
+});
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122b40;--muted:#566d80;--line:#dae3e9;--brand:#007e73;--soft:#e7f7f3;--bg:#f3f7f9;color:var(--ink);background:var(--bg);font:15px/1.55 Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;accent-color:var(--brand)}
+body,h1,h2,h3,p{margin:0}button,input,select{font:inherit;color:inherit}button,a,select,input[type=range],input[type=checkbox]{cursor:pointer}
+a{text-decoration:none;color:var(--brand)}a:hover{text-decoration:underline}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;background:none;border:1px solid transparent;font-size:14px;font-weight:550;border-radius:9px;white-space:nowrap;transition:background .15s,border-color .15s}
+button:hover{background:#eaf2f5}button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #008caa;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1280px,92%);margin:auto}
+.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.tiny{width:14px;height:14px}
+header{background:white;border-bottom:1px solid var(--line)}
+.nav,.brand,nav,.actions,.bar,.field,.intro,.legend,.foot,.minmax,#basebar,#sceneHead,#guide{display:flex;align-items:center}
+.nav{height:64px;gap:18px}
+.brand{font-size:21px;letter-spacing:-.65px;font-weight:750;gap:5px;white-space:nowrap;line-height:1}
+.brand .ic{color:var(--brand);width:32px;height:32px;margin-right:4px}.brand b{color:var(--brand);font-weight:650}
+.sectionName{border-left:1px solid var(--line);padding-left:18px;line-height:20px;font-weight:520;color:#536378}
+nav{margin-left:auto;gap:8px}
+.outline{background:white;border-color:#cfdce3;box-shadow:0 1px 2px #09254308}
+.primary{color:#fff;background:var(--brand);border-color:var(--brand);box-shadow:0 2px 3px #00635d17}
+.primary:hover{background:#00675e}
+.drop{position:relative}#exportMenu{width:210px;position:absolute;z-index:12;top:calc(100% + 8px);right:0;border-radius:13px;background:white;padding:6px;border:1px solid var(--line);box-shadow:0 12px 45px #13304924}
+#exportMenu button{display:flex;justify-content:start;width:100%;padding:10px 14px;font-weight:500}
+#exportMenu small{display:block;padding:6px 12px}
+.intro{justify-content:space-between;align-items:end;padding:24px 0 20px;gap:12px}
+h1{font-size:clamp(25px,2.3vw,32px);line-height:1.3;letter-spacing:-.6px}
+.eyebrow{font-size:13px;letter-spacing:.65px;color:var(--brand);font-weight:650;display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.eyebrow i{height:3px;width:3px;border-radius:50%;background:currentColor}
+.actions{gap:10px}.actions button{padding:9px 15px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,28vw,382px);gap:18px;align-items:stretch}
+.bench>*{min-width:0}
+.card,#scene{border-radius:16px;box-shadow:0 3px 7px #243f5305,0 1px 2px #243f5303;overflow:hidden}
+.card{background:#fff;border:1px solid var(--line)}
+#scene{position:relative;background:#0b2034;display:flex;align-items:center;justify-content:center;color:#eafaff;isolation:isolate;min-height:260px;user-select:none;-webkit-user-select:none}
+#sceneHead{position:absolute;inset:15px 18px auto;justify-content:space-between;z-index:1;font-size:13px;font-weight:580;letter-spacing:1px;pointer-events:none}
+#sceneHead span{display:flex;align-items:center;gap:9px}.live{width:7px;height:7px;border-radius:50%;background:#45efd0;box-shadow:0 0 0 4px #45efd018,0 0 10px #45efd087}
+#toggleMotion{background:#ffffff0b;color:#d0e1eb;border-color:#c0edff40;padding:6px;pointer-events:auto}
+#toggleMotion:hover{background:#ffffff26}
+#toggleMotion .ic{width:16px;height:16px}
+#stage{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+#farCan{touch-action:none;cursor:grab}#farCan:active{cursor:grabbing}#farCan:focus-visible{outline-color:#fff6;outline-offset:2px}
+#farCan:hover>ellipse,#farCan:focus-visible>ellipse{stroke-width:3.5}
+.letter{fill:white;font-size:22px;font-weight:760;text-anchor:middle;paint-order:stroke;stroke:#0038452e;stroke-width:1.6}
+#mobileStatus{display:none}
+#dragInfo{position:absolute;top:17px;right:64px;background:#071e30aa;color:#ffe4bc;padding:2px 10px;border-radius:6px;font-weight:600;font-size:14px;pointer-events:none}
+.measure{font:600 17px "Segoe UI",sans-serif;text-anchor:middle;letter-spacing:.5px}
+#guide,.scaleNote{position:absolute;pointer-events:none;bottom:15px;font-size:13px;color:#d7e7ef;line-height:18px}
+#guide{left:20px}#guide svg{margin-right:7px;color:#61ebd9}.scaleNote{right:20px;color:#a6becc;font-size:12px}
+aside{grid-column:2;grid-row:1/3;display:flex;flex-direction:column}
+#settings,#result{padding:20px 24px 23px}
+.bar,.field,.minmax,.foot,#basebar{justify-content:space-between;gap:10px}
+h2{font-size:18px;letter-spacing:-.25px}
+.link{padding:3px 0;color:var(--brand);font-size:13px;border-radius:3px}.link:hover{background:none;text-decoration:underline}.link .ic{width:16px;height:16px}
+.field,.dual{margin-top:20px}.field,.dual label{font-weight:570;font-size:14px}
+small,.minmax{font-size:12px;color:var(--muted);font-weight:400}
+#sepOut{font-size:18px;font-weight:700;color:var(--brand)}
+input[type=range]{display:block;width:100%;margin:4px 0 0;appearance:none;background:transparent;height:24px}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--brand) 0 var(--progress),#dfe9ec var(--progress) 100%);border-radius:9px}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:18px;width:18px;background:white;border:4px solid var(--brand);border-radius:50%;box-shadow:0 1px 4px #0b293532;margin-top:-6.5px}
+input[type=range]::-moz-range-track{background:#dfe9ec;height:5px}input[type=range]::-moz-range-progress{background:var(--brand);height:5px}
+.choices{display:flex;gap:7px;margin-top:9px}
+.choices button{flex:1 1 0;padding:8px 0;font-weight:600;border:1px solid var(--line);border-radius:8px}
+.choices button[aria-pressed=true]{background:var(--soft);color:#006d62;box-shadow:inset 0 0 0 .5px var(--brand);border-color:var(--brand)}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+select,input[type=number]{margin-top:8px;width:100%;font-weight:480;border:1px solid #cfdce2;background:#fff;border-radius:8px;padding:8px 10px;height:40px}
+#result{border-top:1px solid var(--line);display:flex;flex:1;flex-direction:column;justify-content:center;gap:18px}
+.metrics{background:#f2f6f8;border-radius:10px;padding:14px 0;display:grid;grid-template-columns:1fr 1fr;color:#496077;font-size:13px}
+.metrics>div{padding-left:16px}.metrics>div+div{border-left:1px solid #d5e0e6}
+.metrics strong{display:block;color:var(--ink);font-size:22px;letter-spacing:-.35px;line-height:1.3;margin-top:4px}
+.metrics strong span{font-size:13px;font-weight:500;letter-spacing:0}
+h3{font-size:17px;display:flex;align-items:center;gap:8px}
+#finding:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px;background:#e58c25;box-shadow:0 0 0 4px #fff3e2}
+#finding.ok:before{background:var(--brand);box-shadow:0 0 0 4px var(--soft)}
+#reason{font-size:14px;color:#506378;margin-top:7px;line-height:1.75}
+#next{background:#e7f6f2;color:#006f63;width:100%;padding:10px 14px;justify-content:space-between}
+#next:hover{background:#d5f1ea}
+#next .ic{transition:transform .15s}#next:hover .ic{transform:translateX(3px)}
+.chartPanel,#acquired{padding:17px 21px 11px;display:flex;flex-direction:column}
+.legend{gap:18px;font-size:13px;color:var(--muted)}
+.legend label,.trace{display:flex;align-items:center;gap:7px;cursor:pointer}.trace{cursor:default}
+.legend input{width:15px;height:15px;margin:0}
+.trace:before{content:"";width:21px;height:3px;background:#087dbe;border-radius:2px}
+.chartWrap{position:relative;flex:1;min-height:198px;margin:8px 0 4px}
+canvas{display:block;width:100%}#graph{position:absolute;inset:0;height:100%;cursor:crosshair;touch-action:pan-y}
+#cursor{position:absolute;pointer-events:none;top:32%;background:#102d43ee;color:#fff;border-radius:7px;padding:6px 11px;box-shadow:0 2px 5px #08233617;font-size:12px;white-space:nowrap}
+.foot{font-size:13px;color:var(--muted);border-top:1px solid #edf1f3;padding-top:7px;min-height:33px}
+#peakLabel strong{font-weight:600;color:#203e55}
+#basebar{padding:13px 2px 24px;font-size:13px;color:var(--muted)}
+#basebar a{white-space:nowrap;font-weight:550}
+#filename,#signalInfo{overflow-wrap:anywhere;color:var(--muted);font-size:13px}
+#waveform{height:172px;margin:12px 0}#acquired{min-height:287px}#editCapture{margin-top:15px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0b3046;color:#fff;padding:11px 20px;border-radius:10px;z-index:15;max-width:92%;width:max-content;font-size:14px;box-shadow:0 6px 20px #16375130}
+dialog{border:0;width:min(560px,94vw);max-height:90vh;max-height:90dvh;border-radius:17px;color:var(--ink);padding:0;box-shadow:0 18px 80px #0419263b}
+dialog.wide{width:min(940px,94vw)}dialog::backdrop{background:#071c2d82;backdrop-filter:blur(3px)}
+.sticky{position:sticky;top:0;z-index:3;background:white;padding:15px 23px;border-bottom:1px solid var(--line)}
+.close{padding:8px}
+.content{padding:20px 24px 25px;color:#435c71;font-size:14px;line-height:1.75}
+.content h3{margin:18px 0 4px;font-size:15px;color:var(--ink)}
+.content h3:first-child{margin-top:0}
+.content p+p{margin-top:10px}
+.content a{font-weight:600}
+.callout{background:#eef7f6;color:#185753;padding:13px 16px;border-radius:10px;margin:15px 0}
+#dropZone{border:1.5px dashed #79b6b2;padding:20px 10px;background:#f2fbfa;display:grid;gap:6px;text-align:center;cursor:pointer;border-radius:12px;overflow-wrap:anywhere}
+#dropZone:hover,#dropZone.hover{border-color:var(--brand);background:#e4f7f4}
+#dropZone strong{color:var(--brand);overflow-wrap:anywhere}#dropZone input{width:100%;font-size:13px}
+#loadForm .dual{margin:12px 0 18px}
+#loadForm input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+#dropZone:focus-within{outline:2px solid var(--brand)}
+.error{color:#a53312;font-size:14px;margin-top:12px}
+.dialogBtns{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end;margin-top:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.pair article{min-width:0;border:1px solid var(--line);padding:13px;border-radius:10px}
+.pair article h3{margin-top:0;font-size:16px}
+.pair canvas{height:186px}.pair small{display:block;margin-top:7px}
+.content .link{padding:5px 7px}
+@media(min-width:961px) and (max-height:825px){
+ .nav{height:56px}.intro{padding:15px 0 16px}h1{font-size:26px}
+ #settings,#result{padding:15px 20px}#result{gap:11px}.field,.dual{margin-top:12px}.metrics{padding:10px 0}
+ .chartWrap{min-height:165px}.chartPanel{padding:12px 18px 8px}.bench{gap:14px}
+ #scene{min-height:242px}#stage{max-height:clamp(245px,35vh,300px)}
+}
+@media(max-width:1110px){.wrap{width:94%}.bench{gap:14px}#settings,#result{padding:17px 19px}#result{gap:14px}#scene{min-height:243px}}
+@media(max-width:960px){
+ .bench{grid-template-columns:minmax(0,1fr) 290px;gap:12px}.sectionName{display:none}
+ .actions button{font-size:13px;padding:8px}.intro{padding:16px 0}h1{font-size:23px}
+ #settings,#result{padding:15px}#result{gap:12px}.field,.dual{margin-top:12px}
+ .chartPanel{padding:14px 12px}.legend{gap:9px;font-size:12px}h2{font-size:17px}
+ #guide span{display:none}.metrics>div{padding-left:12px}.metrics strong{font-size:20px}
+}
+@media(max-width:785px){
+ .wrap{width:min(94%,670px)}.bench{grid-template-columns:minmax(0,1fr);gap:12px}
+ .intro{display:grid;gap:13px;padding:16px 0}.actions{position:static}.actions button{padding:6px 12px}
+ aside{grid-column:1;grid-row:auto;display:grid;grid-template-columns:1fr 1fr}
+ #result{border:0;border-left:1px solid var(--line)}
+ #scene{min-height:0}.chartWrap{min-height:184px}
+ #basebar{flex-wrap:wrap}.nav{height:57px}.brand{font-size:18px}.brand .ic{width:28px;height:28px}
+ nav{gap:4px}nav button{font-size:13px;padding:7px}.pair{grid-template-columns:1fr}
+ .pair canvas{height:150px}.content{padding:15px}.sticky{padding:10px 15px}
+}
+@media(max-width:590px){
+ #mobileStatus{display:inline-flex;align-items:center;color:#ae5708;background:#fff4e3;padding:2px 7px;font-size:11px;font-weight:600;border-radius:6px}
+ #mobileStatus.ok{background:var(--soft);color:#006b61}
+ .chartPanel .legend{margin-left:auto}
+ .chartPanel .legend .trace{display:none}
+ #dragInfo{top:10px;right:47px;font-size:11px}
+ .wrap{width:calc(100% - 24px)}.nav{gap:3px}.brand{font-size:16px;gap:3px}.brand .ic{margin-right:2px;width:25px;height:25px}
+ nav button{gap:4px;padding:7px 5px;font-size:12px}nav button .ic{display:none}
+ .intro{display:flex;align-items:center;position:relative;padding:16px 0 14px}
+ .eyebrow{font-size:11px;margin-bottom:7px}
+ h1{font-size:clamp(18px,5.5vw,24px)}
+ .actions{position:absolute;right:0;top:7px;gap:2px}.actions button{font-size:12px;padding:5px 4px;color:var(--brand);background:transparent;border:none;box-shadow:none;gap:4px}
+ .actions .ic{width:14px;height:14px}
+ .card,#scene{border-radius:12px}.bench{gap:10px}
+ #sceneHead{inset:9px 12px auto;font-size:11px}.scaleNote,#guide{font-size:10px;bottom:6px}
+ #guide{left:11px}.scaleNote{right:11px}#guide svg{width:13px;margin-right:4px}
+ #toggleMotion{padding:4px}
+ aside{display:contents}#settings,.chartPanel,#result{background:white;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+ #settings{grid-row:2}#result{grid-row:4;display:flex;gap:11px}#simControl{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+ .field{font-size:13px;gap:9px;margin-top:9px}.field small{font-size:10px}.minmax{display:none}
+ #sepOut{font-size:14px}.choices{gap:4px;margin-top:8px}.choices button{padding:5px 0;font-size:13px}
+ input[type=range]{margin-top:9px}
+ .dual{gap:10px;margin-top:10px}
+ .dual label{font-size:12px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+ select{font-size:13px;padding:4px;height:32px;margin:0;min-width:0}
+ .bar h2{font-size:16px}#settings .bar .link{font-size:12px}
+ .chartWrap{min-height:160px;margin:4px 0 0}.legend,.foot{font-size:11px}.foot .link{font-size:12px}
+ .legend{gap:9px}.legend label,.trace{gap:4px}.legend input{width:13px;height:13px}.trace:before{width:15px}
+ #basebar{font-size:12px}
+ #loadForm .dual label{display:block}#loadForm input[type=number]{font-size:16px}
+}
+@media(max-width:385px){
+ nav button{font-size:11px;padding:5px 3px}nav{gap:2px}.brand{font-size:15px}
+ #mobileStatus{font-size:10px;padding:2px 4px}
+ .actions .ic{display:none}.actions button{font-size:11px}.eyebrow{font-size:10px}
+ #settings,.chartPanel{padding:10px}.dual label{font-size:11px}
+ #simControl{column-gap:8px}.scaleNote{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Seven experiments share the layout and typography of the original range lab. */
+#oldNav[hidden],#newNav[hidden]{display:none}
+.switchBand{background:#fff;border-bottom:1px solid var(--line)}
+#experiments{display:grid;grid-template-columns:repeat(7,1fr);padding:0;gap:5px}
+#experiments a{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap;font-weight:560;font-size:14px;color:#476076;height:46px}
+#experiments a:hover{background:#f2faf8;color:var(--brand)}
+#experiments a[aria-current]{color:#006f65;background:linear-gradient(0deg,#e8f8f5,transparent);font-weight:670}
+#experiments a[aria-current]:after{content:'';position:absolute;inset:auto 8px -1px;height:3px;border-radius:2px;background:#008978}
+#experiments .ic{width:19px;height:19px}
+#newLab .intro,#oldLab .intro{padding:17px 0}
+#newLab h1,#oldLab h1{font-size:clamp(24px,2.15vw,30px)}
+#suiteExports{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);padding:6px;width:200px;border-radius:12px;z-index:8;box-shadow:0 10px 32px #142d431f}
+#suiteExports button{display:flex;width:100%;justify-content:flex-start;padding:10px 14px;font-weight:500}
+#arena{background:radial-gradient(ellipse at 52% 48%,#173e56,#0a2035 76%);position:relative;display:flex;align-items:center;justify-content:center;color:white;isolation:isolate;overflow:hidden;user-select:none;-webkit-user-select:none;min-height:244px;border-radius:16px}
+#labStatus,.hint,#labStatus span,.labFoot,#keys,.graphKey{display:flex;align-items:center}
+#labStatus{position:absolute;top:14px;left:18px;right:18px;justify-content:space-between;z-index:1;pointer-events:none;letter-spacing:1px;font-size:13px;font-weight:600}
+#labStatus span{gap:8px}
+#animate{background:#ffffff0f;pointer-events:auto;padding:6px;border-color:#addcec36;color:#e0fdff}
+#animate .ic{width:15px;height:15px}
+#animate:hover{background:#ffffff25}
+.panScene{width:100%;min-width:0}
+#zoomScene{display:none;border-color:#bedfea55;color:white;font-size:11px;font-weight:500;padding:3px 7px;pointer-events:auto;background:#0c2d4490}
+@media(max-width:955px){
+ #zoomScene{display:inline-flex}
+ #arena.zoomed{padding:38px 0 35px}
+ #arena.zoomed .panScene{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#87babb #10293d}
+ #arena.zoomed #playground{width:830px;min-width:100%;max-height:none;touch-action:auto}
+ #arena.zoomed .hint{bottom:9px}
+ #arena.zoomed #labStatus{top:7px}
+}
+#playground{display:block;width:100%;height:auto;touch-action:pan-y}
+#playground text{pointer-events:none;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+#playground [data-drag]{cursor:grab;touch-action:none}
+#playground [data-drag]:active{cursor:grabbing}
+#playground [data-drag]:hover{filter:drop-shadow(0 0 6px #8bcdd666)}
+.hint{position:absolute;bottom:13px;left:19px;font-size:13px;gap:7px;color:#e1f3fe;pointer-events:none}
+.hint .ic{color:#5ee7d2}
+#tuner,#readout{padding:18px 21px 20px}
+#controls .field{margin-top:14px;min-height:22px}
+#controls .field output{color:var(--brand);font-weight:650;font-size:16px}
+#controls input{margin:1px 0 0}
+#controls .choices{margin-top:7px}
+#controls .choices button{font-size:14px;height:37px}
+#readout{border-top:1px solid var(--line);display:flex;justify-content:center;flex-direction:column;gap:15px;flex:1}
+#metrics>div{font-size:13px;padding:0 4px 0 13px}
+#metrics strong{font-size:21px;white-space:nowrap}#metrics strong.long{font-size:17px}
+#decision{font-size:17px;line-height:1.45}
+#decision:before{content:'';display:block;flex:none;width:9px;height:9px;margin:0 4px;border-radius:50%;background:#e58c25;box-shadow:0 0 0 4px #fff3e2}
+#decision.ok:before{background:var(--brand);box-shadow:0 0 0 4px var(--soft)}
+#explanation{font-size:14px;line-height:1.7;margin-top:6px;color:#506378}
+#try{background:#e7f6f2;color:#006f63;width:100%;padding:10px 14px;justify-content:space-between;white-space:normal;text-align:left}
+#try:hover{background:#d5f1ea}
+#keys,.graphKey{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px;color:#50657c}
+#keys{justify-content:flex-end}
+.graphKey span,#keys span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.graphKey i,#keys i{width:18px;border-top:2px solid var(--curve);height:0}
+#chartName{white-space:nowrap}
+#quick{display:none}
+#diagram{position:absolute;inset:0;height:100%;cursor:crosshair;touch-action:pan-y}
+#scopeTip{position:absolute;top:13%;border-radius:8px;background:#0c2a40ed;color:#fff;box-shadow:0 4px 12px #0f304328;padding:8px 12px;font-size:12px;white-space:pre;pointer-events:none;max-width:95%}
+.labFoot{justify-content:space-between;gap:15px;padding:10px 0 22px;color:#526b80;font-size:13px}
+#plotInfo{font-size:13px}
+#record{overflow-wrap:anywhere}
+#details.wide{width:min(1090px,95vw)}#details .graphKey{margin:9px 0}
+#details .pair canvas{height:205px}
+#details article{padding:12px 15px}#details .pair article h3{margin:0;line-height:1.4}
+#details article small{min-height:26px}
+#details .enlarged{height:min(55vh,445px)}
+#details .context{padding-top:10px;line-height:1.7;font-size:13px}
+#details .op{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#details [data-apply]{white-space:nowrap}
+#details form{margin:0}
+#details h3{line-height:1.55}
+#newLab .bar{flex-wrap:wrap}
+#freeze.active{color:var(--brand);border-color:#7fbfb9}
+@media(min-width:961px) and (max-height:850px){
+ .nav{height:53px}#experiments a{height:40px}
+ #newLab .intro,#oldLab .intro{padding:12px 0}#newLab h1,#oldLab h1{font-size:25px}
+ #labStatus{top:10px}
+ #tuner,#readout{padding:13px 18px}
+ #tuner:has(.ctrl:nth-child(4)) .minmax{display:none}
+ #tuner:has(.ctrl:nth-child(4)) .field{margin-top:9px}
+ #readout{gap:10px}
+ #controls .field{margin-top:8px}
+ #controls .choices{margin-top:5px}#controls .choices button{height:34px}
+ #newLab .chartWrap{min-height:159px}
+ #playground{max-height:clamp(228px,33vh,288px)}
+ #arena{min-height:230px}
+ #try{padding:8px 13px}
+ #newLab .chartPanel{padding:12px 17px 8px}
+ #newLab .bench{gap:14px}
+}
+@media(max-width:1050px){
+ #experiments a{font-size:13px;gap:5px}#experiments .ic{width:16px}
+ #readout,#tuner{padding:15px 16px}#controls .field{margin-top:9px}#readout{gap:10px}#decision{font-size:16px}
+ #metrics strong{font-size:18px}#metrics>div{padding-left:9px}
+ .hint{font-size:12px;left:14px;bottom:9px}
+ #arena{min-height:225px}
+ #plotInfo{font-size:12px}#newLab .chartWrap{min-height:180px}
+ #newLab h1,#oldLab h1{font-size:23px}
+}
+@media(max-width:880px){#experiments .ic{display:none}#experiments a{height:40px}}
+@media(max-width:785px){
+ #arena{min-height:0}#readout{border:0;border-left:1px solid var(--line)}
+ #experiments a{font-size:12px;gap:0}
+ #experiments a[aria-current]:after{left:2px;right:2px}
+ #newLab .intro,#oldLab .intro{padding:13px 0}
+ #details .pair canvas{height:164px}
+ #details .pair article small{min-height:0}
+}
+@media(max-width:590px){
+ #experiments{display:flex;justify-content:space-between;gap:1px}
+ #experiments a{flex-direction:column;font-size:11px;padding:6px 3px;height:51px;flex:1;gap:4px}
+ #experiments .ic{display:block;width:18px;height:18px}
+ #newLab h1,#oldLab h1{font-size:clamp(17px,5.05vw,24px);letter-spacing:-.5px}
+ #newLab .intro,#oldLab .intro{padding:15px 0 12px}
+ #arena{border-radius:12px;display:block;padding:19px 0 20px}
+ #labStatus{top:7px;left:12px;right:10px;font-size:11px}
+ #animate{padding:4px}.hint{font-size:11px;left:12px;bottom:6px}
+ .hint svg{width:14px;height:14px}
+ #tuner,#readout{background:white;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+ #tuner{grid-row:2}#readout{grid-row:4;display:flex}
+ #controls{display:grid;gap:9px;margin-top:7px}
+ #controls .ctrl{display:grid;grid-template-columns:minmax(105px,37%) minmax(0,1fr);align-items:center;gap:12px}
+ #controls .field{margin:0;gap:4px;font-size:12px;flex-wrap:wrap}
+ #controls .field output{font-size:13px}
+ #controls .minmax{display:none}
+ #controls .choices{margin:0}#controls .choices button{font-size:12px;height:31px;padding:2px 1px}
+ #quick{display:inline-flex;align-items:center;color:#a3530b;background:#fff4e3;padding:2px 7px;font-size:11px;font-weight:600;border-radius:6px}
+ #quick.ok{background:var(--soft);color:#006b61}
+ #keys{width:100%;justify-content:flex-start;font-size:11px;gap:4px 10px}
+ #keys i{width:11px}#keys span{gap:4px}
+ #newLab .chartWrap{min-height:154px}
+ #plotInfo{font-size:11px}.labFoot{font-size:12px;flex-wrap:wrap;gap:4px}
+ #details .pair{gap:10px}#details .pair article{padding:10px}#details article h3{font-size:14px}
+ #details .dialogBtns{gap:5px}
+ #details .dialogBtns button{font-size:12px}
+ #newLab .actions{gap:4px}
+}
+@media(max-width:380px){#experiments a{padding-inline:0;font-size:10px}#controls .ctrl{gap:8px}#controls .field{font-size:11px}#tuner,#readout{padding:9px 10px}#controls .choices button{font-size:11px}#newLab h1,#oldLab h1{font-size:17px}#quick{font-size:10px}#experiments .ic{width:16px}}
+
+
+
+.nav .brand{color:#122b40}
+.nav .brand:hover{text-decoration:none;color:var(--brand)}
+.brand .back{width:18px;height:18px;margin:0 -4px 0 0}
+.labCourse{font-size:13px;white-space:nowrap;flex:none;font-weight:600}
+.labFoot,#basebar{gap:8px 15px;flex-wrap:wrap}
+#record,#basis{margin-right:auto}
+@media(max-width:600px){.brand .back{width:15px}.nav .brand .ic:not(.back){display:none}.labFoot #record,#basebar #basis{width:100%}}
+html.preview,html.preview body{background:transparent;width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+.preview header,.preview .switchBand,.preview main>:not(.bench),.preview .bench>:not(#scene,#arena),.preview #zoomScene,.preview .hint,.preview #guide,.preview #sceneHead>span,.preview #labStatus>span:first-child,.preview #toast{display:none!important}
+.preview main.wrap,.preview .bench,.preview #arena,.preview #scene{background:none;padding:0;box-shadow:none;border:0;border-radius:0;width:100%;height:100%;margin:0;min-height:0;max-height:none;max-width:none;min-width:0}
+.preview main.wrap:not([hidden]),.preview .bench{display:flex;align-items:center;justify-content:center}
+.preview #sceneHead,.preview #labStatus{inset:9px 11px auto auto}
+.preview #toggleMotion,.preview #animate{width:29px;height:29px}
+.preview .panScene{height:100%}
+.preview #playground,.preview #stage{width:100%;height:100%;max-height:none}
+.preview #stage>rect[fill="url(#floor)"]{display:none}
+.preview .scaleNote{font-size:10px;bottom:0}
+.preview #dragInfo{display:none}
+@media(max-width:480px){.preview #sceneHead,.preview #labStatus{inset:1px 7px auto auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="radarIcon" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" stroke-width="2.3"/><path d="M16 16L27 6M16 8a8 8 0 1 0 7.6 5.5" stroke-width="2.3"/><circle cx="16" cy="16" r="2.7" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="3.1" fill="#fa9336" stroke="#fff" stroke-width="1.2"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M3 3v6h6M4 8a9 9 0 1 1-.5 7"/></symbol>
+  <symbol id="arrows" viewBox="0 0 24 24"><path d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="compare" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/><path d="M5 14v-4m12 6V8"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h6l3 3h7a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M12 17v-6m-3 3 3-3 3 3"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 3-8h6"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M8 4h8l-1 8 3 3H6l3-3-1-8Zm4 11v6"/></symbol>
+ </defs>
+</svg>
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="../" aria-label="返回 Pro 工具首页" title="返回 Pro 工具首页"><svg class="ic back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><svg class="ic"><use href="#radarIcon"/></svg>RadarLab <b>Pro</b></a>
+  <span class="sectionName">虚拟雷达实验室</span>
+  <nav id="oldNav" aria-label="实验室操作">
+   <button id="help"><svg class="ic"><use href="#book"/></svg><span>实验原理</span></button>
+   <button id="import"><svg class="ic"><use href="#folder"/></svg><span>导入数据</span></button>
+   <div class="drop">
+    <button class="outline" id="exportBtn" aria-expanded="false" aria-controls="exportMenu"><svg class="ic"><use href="#export"/></svg>导出<svg class="ic tiny"><use href="#down"/></svg></button>
+    <div id="exportMenu" hidden>
+     <button data-save="plot">当前距离谱 PNG</button><button data-save="pair">前后对照图 PNG</button>
+     <button data-save="csv">频谱数据 CSV</button><button data-save="iq">原始采样 CSV</button><button data-save="py">Python 复现脚本</button>
+     <small id="privacy" hidden>脚本中包含导入的采样数据</small>
+    </div>
+   </div>
+  </nav><nav id="newNav" aria-label="实验室操作" hidden>
+<button id="theory"><svg class="ic"><use href="#book"/></svg>实验原理</button>
+<div class="drop"><button class="outline" id="downloads" aria-expanded="false" aria-controls="suiteExports"><svg class="ic"><use href="#export"/></svg>导出<svg class="ic tiny"><use href="#down"/></svg></button>
+<div id="suiteExports" hidden><button data-out="one">当前实验图 PNG</button><button data-out="both">实验对照图 PNG</button><button data-out="csv">图表数据 CSV</button><button data-out="py">Python 绘图脚本</button></div></div>
+</nav>
+
+ </div>
+</header>
+<div class="switchBand"><div class="wrap" id="experiments" role="navigation" aria-label="切换实验"></div></div><main class="wrap" id="oldLab">
+ <div class="intro">
+   <div><div class="eyebrow" id="eyebrow">实验 01 <i></i> FMCW 双目标测距</div><h1 id="title">两个金属罐，为什么只有一个峰？</h1></div>
+   <div class="actions">
+    <button class="outline" id="pinBtn"><svg class="ic"><use href="#pin"/></svg>固定当前结果</button>
+    <button class="primary" id="compareBtn"><svg class="ic"><use href="#compare"/></svg>对比实验</button>
+   </div>
+ </div>
+ <div class="bench">
+  <section id="scene" aria-label="金属罐实验场景">
+    <div id="sceneHead"><span><i class="live"></i>仿真场景</span><button id="toggleMotion" aria-label="暂停波纹"><svg class="ic"><use href="#pause"/></svg></button></div>
+    <svg id="stage" viewBox="0 0 860 312" xmlns="http://www.w3.org/2000/svg" aria-label="左侧雷达向右测距，A 罐固定在一米处，拖动 B 罐调节距离" role="group">
+ <defs>
+  <linearGradient id="metal"><stop stop-color="#748da2"/><stop offset=".04" stop-color="#c5d9e5"/><stop offset=".17" stop-color="#f7ffff"/><stop offset=".32" stop-color="#d7e2ec"/><stop offset=".52" stop-color="#9eaec2"/><stop offset=".72" stop-color="#54687f"/><stop offset=".91" stop-color="#8497a9"/><stop offset="1" stop-color="#c5dfec"/></linearGradient>
+  <linearGradient id="lid" x2=".3" y2="1"><stop stop-color="#effaff"/><stop offset=".55" stop-color="#99b2c6"/><stop offset=".9" stop-color="#e3eff7"/></linearGradient>
+  <linearGradient id="bandTeal"><stop stop-color="#008e90"/><stop offset=".18" stop-color="#45f3df"/><stop offset=".42" stop-color="#01bfb1"/><stop offset=".78" stop-color="#006461"/><stop offset="1" stop-color="#30cebd"/></linearGradient>
+  <linearGradient id="bandAmber"><stop stop-color="#ca5712"/><stop offset=".18" stop-color="#ffd377"/><stop offset=".42" stop-color="#ff952f"/><stop offset=".78" stop-color="#bb430a"/><stop offset="1" stop-color="#ffac58"/></linearGradient>
+  <linearGradient id="antenna" x1="0" x2="1" y2=".7"><stop stop-color="#98b9cb"/><stop offset=".12" stop-color="#415b74"/><stop offset=".78" stop-color="#172e42"/><stop offset="1" stop-color="#0a1627"/></linearGradient>
+  <linearGradient id="edge"><stop stop-color="#233c55"/><stop offset=".97" stop-color="#0c1e33"/><stop offset="1" stop-color="#7ca7bf"/></linearGradient>
+  <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff3a9"/><stop offset=".45" stop-color="#efb953"/><stop offset=".9" stop-color="#b17319"/></linearGradient>
+  <linearGradient id="light"><stop stop-color="#4affdf" stop-opacity=".43"/><stop offset="1" stop-color="#08dacc" stop-opacity="0"/></linearGradient>
+  <radialGradient id="floor"><stop stop-color="#16405a"/><stop offset="1" stop-color="#0b2034"/></radialGradient>
+  <radialGradient id="shadow"><stop stop-color="#000611" stop-opacity=".97"/><stop offset=".56" stop-color="#02101e" stop-opacity=".65"/><stop offset="1" stop-color="#071725" stop-opacity="0"/></radialGradient>
+  <pattern id="mesh" width="52" height="38" patternUnits="userSpaceOnUse" patternTransform="skewX(-34)">
+    <path d="M52 0H0V38" stroke="#6de2eb" stroke-opacity=".17" stroke-width="1" fill="none"/>
+    <path d="M0 0H3M0 0V3" stroke="#abebff" stroke-opacity=".26"/>
+  </pattern>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <g id="tin">
+    <ellipse cy="1" cx="12" rx="68" ry="19" fill="url(#shadow)"/>
+    <ellipse cy="-6" rx="29" ry="8" fill="#495762" stroke="#b1becd" stroke-width="2"/>
+    <path d="M-30-100L-35-91V-13C-35 1 35 1 35-13V-91L30-100Z" fill="url(#metal)" stroke="#e2f6ff" stroke-opacity=".5"/>
+    <path d="M-35-90C-30-78 30-78 35-90M-35-15C-30-3 30-3 35-15" fill="none" stroke="#e6f7ff" opacity=".48"/>
+    <path d="M-35-73C-33-61 33-61 35-73V-37C33-23-33-23-35-37Z" fill="var(--band)"/>
+    <path d="M-35-33C-30-20 30-20 35-33" fill="none" stroke="var(--band)" stroke-width="2"/>
+    <ellipse cy="-100" rx="30.7" ry="8.8" fill="#6f8294" stroke="url(#metal)" stroke-width="4"/>
+    <ellipse cy="-100.7" rx="28.7" ry="7.8" fill="url(#lid)" stroke="#f0f9ff"/>
+    <ellipse cy="-101" rx="25.3" ry="6.2" stroke="#7991a5" stroke-width="1.2" fill="none"/>
+    <ellipse cy="-101.5" cx="10" rx="9.4" ry="3.7" stroke="#d2e7ef" fill="#748d9e"/>
+    <rect x="-14" y="-103" width="16" height="5" rx="2.5" fill="#79919f" stroke="#f2ffff" stroke-width="1.6" transform="rotate(-5 -5 -101)"/>
+    <path d="M-24-85v66" stroke="white" stroke-width="1.2" opacity=".24"/>
+  </g>
+  <g id="patchCol" fill="url(#gold)" stroke="#ffc457" stroke-width=".4">
+    <path d="M0 4v59" stroke-width="1"/>
+    <rect x="-3" width="6" height="7" rx=".5"/><rect x="-3" y="11" width="6" height="7" rx=".5"/><rect x="-3" y="22" width="6" height="7" rx=".5"/><rect x="-3" y="33" width="6" height="7" rx=".5"/>
+  </g>
+ </defs>
+ <rect width="860" height="312" fill="url(#floor)"/><rect width="860" height="312" fill="url(#mesh)"/>
+ <g id="beams">
+  <path d="M153 168L627 3V309Z" fill="url(#light)" opacity=".45"/>
+  <g stroke="url(#light)" stroke-width="1.2" fill="none"><path d="M153 168L627 3M153 168l474 141"/></g>
+  <path id="pathA" d="M145 164L430 119" fill="none" stroke="#68f3e5" stroke-dasharray="5 5" opacity=".56"/>
+  <path id="pathB" d="M145 164L535 212" fill="none" stroke="#ffbd7e" stroke-dasharray="5 5" opacity=".65"/>
+  <g id="pulses" fill="none" stroke="#5dffe5" stroke-width="2.4" stroke-linecap="round"></g>
+  <g fill="#aafff4">
+   <circle class="echo" r="3.6"/><circle class="echo" fill="#ffd6a7" r="3.6"/>
+  </g>
+ </g>
+ <g id="board">
+  <ellipse cx="117" cy="228" rx="108" ry="27" fill="url(#shadow)" transform="rotate(7 117 228)"/>
+  <path d="M49 206l48-24 92 28v17l-53 24-87-28Z" fill="url(#edge)" stroke="#647c91"/>
+  <path d="M49 206l48-24 92 28-53 25Z" fill="url(#antenna)" stroke="#7e9bb2"/>
+  <path d="M61 215l52 17" stroke="#39efd0" stroke-width="2.5" filter="url(#halo)"/>
+  <path d="M61 215l52 17" stroke="#56fce5" stroke-width="1.5"/>
+  <path d="M96 181l-1 32 26 8 22-11v-34" fill="url(#antenna)" stroke="#537185" stroke-width="2"/>
+  <path d="M62 102l22-10 86 23-22 10Z" fill="#839eb1" stroke="#92a8b9"/>
+  <path d="M62 102l86 23v84l-86-24Z" fill="url(#antenna)" stroke="#8496a7" stroke-width="2"/>
+  <path d="M62 102l22-10v84l-22 9Z" fill="url(#edge)" stroke="#7896ac"/>
+  <g transform="matrix(1 .273 0 1 78 86)">
+    <rect x="0" width="95" height="90" rx="5" fill="#102338" stroke="#8caabc" stroke-width="2"/>
+    <rect x="4" y="4" width="87" height="82" rx="4" fill="#126065" stroke="#53b3b0"/>
+    <path d="M7 51h81M9 54h22l5 6h25l6-6h22M22 79v-8h41l7-6h14" fill="none" stroke="#56a8a5" stroke-width=".8"/>
+    <use href="#patchCol" x="15" y="10"/><use href="#patchCol" x="26" y="10"/><use href="#patchCol" x="37" y="10"/><use href="#patchCol" x="53" y="10"/><use href="#patchCol" x="64" y="10"/><use href="#patchCol" x="75" y="10"/>
+    <rect x="33" y="58" width="24" height="20" rx="2" fill="#101c28" stroke="#8598ab"/>
+    <rect x="12" y="63" width="11" height="7" rx="1" fill="#b2cad5"/>
+    <circle cx="74" cy="71" r="6" fill="#22ffc8" filter="url(#halo)"/><circle cx="74" cy="71" r="2.8" fill="#83ffe0"/>
+    <g fill="url(#lid)"><circle cx="8" cy="8" r="2.4"/><circle cx="86" cy="8" r="2.4"/><circle cx="8" cy="81" r="2.4"/><circle cx="86" cy="81" r="2.4"/></g>
+  </g>
+ </g>
+ <g id="nearCan" transform="translate(430 174)">
+   <ellipse rx="47" ry="13" fill="#31d6c3" fill-opacity=".08" stroke="#61efda" stroke-width="1.3"/>
+   <use href="#tin" style="--band:url(#bandTeal)"/>
+   <text y="-38" class="letter">A</text>
+   <text y="-124" class="measure" fill="#8affe9">1.00 m</text>
+ </g>
+ <g id="rail" transform="translate(516 250)">
+  <path id="track" d="M0 0H312" stroke="#f7c389" opacity=".64" stroke-dasharray="3 6" stroke-width="1.5"/>
+ </g>
+ <g id="farCan" tabindex="0" role="slider" aria-label="拖动 B 罐改变间距（厘米）" aria-valuemin="1" aria-valuemax="60" aria-valuenow="6" transform="translate(543 250)">
+   <rect x="-53" y="-120" width="106" height="143" fill="transparent"/>
+   <ellipse rx="50" ry="14" fill="#ee9727" fill-opacity=".16" stroke="#ffb158" stroke-width="1.7"/>
+   <path d="M-58 5l-9-6 9-6M58 5l9-6-9-6" stroke="#ffd89f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+   <use href="#tin" style="--band:url(#bandAmber)"/>
+   <text y="-38" class="letter">B</text>
+   <text id="bDistance" y="-124" class="measure" fill="#ffc58b">1.06 m</text>
+ </g>
+</svg>
+
+    <div id="guide"><svg class="ic"><use href="#arrows"/></svg>左右拖动 B 罐<span>，观察下方距离谱</span></div>
+    <span id="dragInfo" hidden></span><small class="scaleNote">距离非等比例</small>
+  </section>
+  <section class="card" id="acquired" hidden>
+   <div class="bar"><h2>时域信号</h2><button class="link" id="backSim">返回双目标仿真</button></div>
+   <p id="filename"></p><canvas id="waveform" role="img" aria-label="导入数据的时域波形"></canvas>
+   <small id="signalInfo"></small>
+  </section>
+  <aside class="card">
+   <div id="settings">
+    <div class="bar"><h2>实验参数</h2><button class="link" id="reset"><svg class="ic"><use href="#redo"/></svg>重置</button></div>
+    <div id="simControl">
+     <div class="field"><label for="sep">目标间距</label><output for="sep" id="sepOut">6 cm</output></div>
+     <input id="sep" type="range" min="1" max="60" step="1" value="6" aria-label="目标间距（厘米）">
+     <div class="minmax"><span>1 cm</span><span>60 cm</span></div>
+     <div class="field"><span id="bwLabel">有效带宽</span><small>GHz</small></div>
+     <div class="choices" id="bands" aria-labelledby="bwLabel" role="group">
+      <button data-bw="0.5">0.5</button><button data-bw="1">1</button><button data-bw="2">2</button><button data-bw="4">4</button>
+     </div>
+    </div>
+    <div id="measuredControl" hidden>
+     <div class="field">采样率 <b id="sampleRate"></b></div>
+     <div class="field">调频斜率 <b id="chirpSlope"></b></div>
+     <button id="editCapture" class="link">修改采集参数</button>
+    </div>
+    <div class="dual">
+     <label>FFT 点数<select id="fft"></select></label>
+     <label>窗函数<select id="win"><option value="rect">矩形窗</option><option value="hann">Hann 窗</option></select></label>
+    </div>
+   </div>
+   <div id="result">
+    <div class="metrics">
+     <div>理想分辨率<strong id="resolution"></strong></div>
+     <div>距离网格<strong id="gridSize"></strong></div>
+    </div>
+    <div aria-live="polite" aria-atomic="true"><h3 id="finding"></h3><p id="reason"></p></div>
+    <button id="next"></button>
+   </div>
+  </aside>
+  <section class="card chartPanel">
+    <div class="bar"><h2>距离谱</h2><span id="mobileStatus"></span><div class="legend"><span class="trace">归一化幅度</span><label id="showTruth"><input type="checkbox" id="truth" checked>目标位置</label></div></div>
+    <div class="chartWrap"><canvas id="graph" role="img" tabindex="0"></canvas><output id="cursor" hidden></output></div>
+    <div class="foot"><span id="peakLabel"></span><button class="link" id="zoom">查看全谱</button></div>
+  </section>
+ </div>
+ <div id="basebar">
+  <span id="basis"></span>
+  <a class="labCourse" href="../lessons/fmcw.html">学习测距原理 ↗</a><a id="workbench" target="_blank" rel="noopener noreferrer">在 Pro 工作台打开 ↗</a>
+ </div>
+</main>
+<main class="wrap" id="newLab" hidden>
+ <div class="intro">
+  <div><div id="subject" class="eyebrow"></div><h1 id="question"></h1></div>
+  <div class="actions">
+   <button class="outline" id="freeze"><svg class="ic"><use href="#pin"/></svg><span>固定当前结果</span></button>
+   <button class="primary" id="pairView"><svg class="ic"><use href="#compare"/></svg>对比实验</button>
+  </div>
+ </div>
+ <div class="bench">
+  <section id="arena" aria-label="互动仿真">
+   <div id="labStatus"><span><i class="live"></i>仿真场景</span><span><button id="zoomScene" aria-pressed="false">放大场景</button><button id="animate" aria-label="暂停动画"></button></span></div>
+   <div class="panScene"><svg id="playground" viewBox="0 0 860 312" xmlns="http://www.w3.org/2000/svg" role="group">
+    <defs>
+     <pattern id="plane" width="48" height="36" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><path d="M48 0H0V36" stroke="#82dfff" stroke-opacity=".14" stroke-width="1" fill="none"/><circle r="1.3" fill="#7ac3e4" opacity=".5"/></pattern>
+    </defs>
+    <rect width="860" height="312" fill="url(#plane)"/>
+    <g id="drawing"></g>
+   </svg></div>
+   <div class="hint"><svg class="ic"><use href="#arrows"/></svg><span id="how"></span></div>
+  </section>
+  <aside class="card">
+    <div id="tuner"><div class="bar"><h2>实验参数</h2><button class="link" id="restore"><svg class="ic"><use href="#redo"/></svg>重置</button></div><div id="controls"></div></div>
+    <div id="readout">
+     <div class="metrics" id="metrics"></div>
+     <div aria-live="polite" aria-atomic="true"><h3 id="decision"></h3><p id="explanation"></p></div>
+     <button id="try"></button>
+    </div>
+  </aside>
+  <section class="card chartPanel">
+   <div class="bar"><h2 id="chartName"></h2><span id="quick"></span><div id="keys"></div></div>
+   <div class="chartWrap"><canvas id="diagram" role="img" tabindex="0"></canvas><output id="scopeTip" hidden></output></div>
+   <div class="foot"><span id="plotInfo"></span><button class="link" id="larger">放大图表</button></div>
+  </section>
+ </div>
+ <div class="labFoot"><span id="record"></span><a class="labCourse" id="labCourse"></a><button class="link" id="advance"></button></div>
+</main>
+<dialog id="details" aria-labelledby="dialogName">
+  <div class="bar sticky"><h2 id="dialogName"></h2><button class="close" aria-label="关闭"><svg class="ic"><use href="#close"/></svg></button></div>
+  <div class="content" id="dialogContent"></div>
+</dialog>
+
+<dialog id="modal">
+ <div class="bar sticky"><h2 id="modalTitle"></h2><button class="close" aria-label="关闭"><svg class="ic"><use href="#close"/></svg></button></div>
+ <div class="content" id="modalBody"></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script>
+(()=>{
+'use strict';
+// The same positive beat, relative amplitude and phase as RadarLab Pro's fmcwScenario.
+const C=299792458, tau=2*Math.PI;
+function simulation({bw,sep,nfft,win}){
+  const fs=6.4,slope=bw*25,targets=[1,1+sep/100];
+  const beats=targets.map(r=>2*slope*1e12*r/C);
+  const samples=Array.from({length:256},(_,i)=>{
+    const a=tau*beats[0]*i/(fs*1e6),b=tau*beats[1]*i/(fs*1e6)+Math.PI/3;
+    return [Math.cos(a)+.8*Math.cos(b),Math.sin(a)+.8*Math.sin(b)];
+  });
+  return {measured:false,bw,sep,nfft,win,fs,slope,samples,targets,beats};
+}
+// Radix-2 FFT with windowing before padding. The measured trace has no target labels.
+function analyze(cfg){
+  const {nfft:n,win,samples,measured,fs,slope}=cfg, count=samples.length;
+  const bw=count*slope/(fs*1000),res=C/(2*bw*1e9),grid=res*count/n;
+  const x=new Float64Array(n),y=new Float64Array(n);
+  let scale=0;
+  for(let i=0;i<count;i++) scale=Math.max(scale,Math.abs(samples[i][0]),Math.abs(samples[i][1]));
+  for(let i=0;i<count;i++){
+    const weight=win==='hann'?.5-.5*Math.cos(tau*i/(count-1)):1;
+    x[i]=(samples[i][0]/(scale||1))*weight;
+    y[i]=(samples[i][1]/(scale||1))*weight;
+  }
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;
+    while(j&bit){j^=bit;bit>>=1}
+    j^=bit;
+    if(j>i){[x[i],x[j]]=[x[j],x[i]];[y[i],y[j]]=[y[j],y[i]]}
+  }
+  for(let len=2;len<=n;len*=2){
+    for(let k=0;k<len/2;k++){
+      const u=Math.cos(-tau*k/len),v=Math.sin(-tau*k/len);
+      for(let i=k;i<n;i+=len){
+        const j=i+len/2, re=x[j]*u-y[j]*v,im=x[j]*v+y[j]*u;
+        x[j]=x[i]-re; y[j]=y[i]-im; x[i]+=re;y[i]+=im;
+      }
+    }
+  }
+  const a=Array.from({length:n/2},(_,i)=>Math.hypot(x[i],y[i]));
+  const max=Math.max(...a);
+  const db=a.map(m=>20*Math.log10(Math.max(1e-6,max?m/max:0)));
+  const best=max?a.indexOf(max):-1;
+  const peaks=[];
+  for(let k=1;k<db.length-1;k++){
+    if(db[k]>=-6 && db[k]>db[k-1] && db[k]>db[k+1])peaks.push(k);
+  }
+  let valley=0, split=false;
+  if(!measured && peaks.length===2){
+    const [i,j]=peaks;
+    valley=Math.min(db[i],db[j])-Math.min(...db.slice(i,j+1));
+    split=valley>=1 && cfg.sep/100>=res &&
+      peaks.every((p,t)=>Math.abs(p*grid-cfg.targets[t])<=Math.max(grid*.51,res*.25));
+  }
+  return {...cfg,bw,res,grid,db,best,peaks,valley,split};
+}
+function snapshot(s){
+  return {bw:s.bw,sep:s.sep,nfft:s.nfft,win:s.win};
+}
+function describe(r){
+  if(r.measured) return r.best<0?'没有可读信号':r.best===0?'直流分量最强':'最强频点 '+fmtDistance(r.best*r.grid);
+  if(r.split)return '两个主峰已分开';
+  if(r.peaks.length===1)return '只看到一个主峰';
+  return r.peaks.length>1?'有峰，但还不能确认':'未找到明确主峰';
+}
+function fmtDistance(m){return (m>=1000||m!==0&&m<.001?m.toPrecision(4):m.toFixed(3))+' m'}
+function why(r){
+  if(r.measured){
+    if(r.best<0)return '当前片段没有可用的正频率信号，请检查数据和窗函数。';
+    if(r.best===0)return '最强分量在 0 Hz。先排查直流偏置或天线耦合，不宜直接解读为目标。';
+    return '按输入的采样率和斜率换算。峰值是候选距离，无法仅凭峰数确定目标数量。';
+  }
+  if(r.split)return '两条目标线附近各有一个峰，峰间谷深 '+r.valley.toFixed(1)+' dB。试试换成 Hann 窗，观察峰宽的变化。';
+  if(r.sep<100*r.res)return '相距 '+r.sep+' cm，小于当前的理想分辨率 '+(100*r.res).toFixed(2)+' cm。'+(r.bw<4?'增大带宽，让相邻的回波更容易分开。':'试着把 B 罐往右拉远一点。');
+  if(r.win==='hann')return 'Hann 窗压低旁瓣，也使主峰变宽。试试矩形窗，看看两个峰能否分开。';
+  if(r.nfft<1024)return '目前的距离网格比较稀。补零到 1024 点能更细地显示峰形，理想分辨率保持不变。';
+  return '理想分辨率只是参考。回波相位、强弱和采样位置都会影响峰形，试着再拉开一点。';
+}
+
+
+// Browser-only import and self-contained Python export for one FMCW chirp.
+(() => {
+  'use strict';
+  const MIN = 8, MAX = 65536;
+  const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  const finite = value => decimal.test(value) && Number.isFinite(Number(value));
+  const clean = name => name.toLowerCase().replace(/\s*[\[(（][^\])）]*[\])）]$/, '').replace(/[\s._/-]+/g, '');
+  const inPhase = /^(?:i|adci|idata|ivalue|real|inphase|实部|i路|i通道)$/;
+  const quadrature = /^(?:q|adcq|qdata|qvalue|imag|imaginary|quadrature|虚部|q路|q通道)$/;
+  const realSignal = /^(?:adc|adcdata|adcvalue|sample|signal|amplitude|value|voltage|电压|信号|采样值|幅值)$/;
+
+  function fields(line, separator, row) {
+    const parts = separator ? line.split(separator) : line.trim().split(/\s+/);
+    return parts.map(part => {
+      let cell = part.trim();
+      if (/^"[^"]*"$/.test(cell)) cell = cell.slice(1, -1).trim();
+      if (cell.includes('"')) throw Error(`第 ${row} 行引号格式有误，请每行放一个采样点。`);
+      if (!cell) throw Error(`第 ${row} 行缺少数据，请检查空列和分隔符。`);
+      return cell;
+    });
+  }
+
+  function channels(header) {
+    const names = header.map(clean);
+    if (['x', 'y', 'z'].every(axis => names.includes(axis))) {
+      throw Error('检测到 XYZ 点云。请导入 FFT 前的单列实采样或 I,Q 时域信号。');
+    }
+    if (names.length === 1 && (realSignal.test(names[0]) || inPhase.test(names[0]))) {
+      return [0, -1];
+    }
+    const i = names.findIndex(name => inPhase.test(name));
+    const q = names.findIndex(name => quadrature.test(name));
+    if (i < 0 || q < 0 || names.some((name, k) =>
+      !name || finite(name) || (k !== i && inPhase.test(name)) || (k !== q && quadrature.test(name)))) {
+      throw Error('表头无法确定采样通道。单列可用 signal，多列请明确标出唯一的 I 和 Q 列。');
+    }
+    return [i, q];
+  }
+
+  function parse(text) {
+    if (typeof text !== 'string' || !text.trim()) throw Error('文件为空，请选择 CSV 或 TXT 采样文件。');
+    if (/[\0\uFFFD]/.test(text)) throw Error('无法读取采样文本，请检查文件并使用 UTF-8 编码。');
+    const samples = [];
+    let separator, width, i = 0, q = -1, row = 0;
+    for (const line of text.replace(/^\uFEFF/, '').split(/\r\n?|\n/)) {
+      row++;
+      if (!line.trim()) continue;
+      if (!width) separator = line.includes(',') ? ',' : line.includes('\t') ? '\t' : '';
+      const cells = fields(line, separator, row);
+      if (!width) {
+        width = cells.length;
+        if (cells.some(value => /^(?:[+-]?(?:inf(?:inity)?|nan)|[+-]?\d.*)$/i.test(value) && !finite(value))) {
+          throw Error(`第 ${row} 行包含无效数字，请使用有限十进制数。`);
+        }
+        if (!cells.every(finite)) {
+          [i, q] = channels(cells);
+          continue;
+        }
+        if (width > 2) throw Error('无表头时只接受单列实采样或 I,Q 两列。多列数据请标明 I 和 Q，不能导入 XYZ 点云。');
+        q = width === 2 ? 1 : -1;
+      }
+      if (cells.length !== width) throw Error(`第 ${row} 行列数应为 ${width}，请检查分隔符或缺失值。`);
+      const bad = cells.findIndex(value => !finite(value));
+      if (bad >= 0) throw Error(`第 ${row} 行第 ${bad + 1} 列不是有限数值，请检查采样文件。`);
+      if (samples.length >= MAX) throw Error('单次最多读取 65536 个采样点，请截取一个 chirp 后重试。');
+      samples.push([Number(cells[i]), q < 0 ? 0 : Number(cells[q])]);
+    }
+    if (samples.length < MIN) throw Error(`只读到 ${samples.length} 个采样点，至少需要 8 个。`);
+    return {samples, real: q < 0};
+  }
+
+  function python({bw, sep, nfft, win, fs, slope, samples, measured}) {
+    if (win !== 'rect' && win !== 'hann') throw Error('窗函数请选择矩形窗或 Hann 窗。');
+    let source;
+    if (measured) {
+      if (![fs, slope].every(x => Number.isFinite(x) && x > 0)) throw Error('请检查采样率和调频斜率。');
+      if (!Array.isArray(samples) || samples.length < MIN || samples.length > MAX) throw Error('请导入 8 到 65536 个采样点。');
+      const lines = [];
+      for (const pair of samples) {
+        if (!Array.isArray(pair) || pair.length !== 2 || !Number.isFinite(pair[0]) || !Number.isFinite(pair[1])) {
+          throw Error('导出失败，请检查采样数据中的 I 和 Q 数值。');
+        }
+        lines.push(`    [${pair[0]}, ${pair[1]}],`);
+      }
+      source = `# 文件内含本次导入的原始采样，实采样的 Q 列为零。
+fs_hz = ${fs} * 1e6               # MS/s → Hz
+slope = ${slope} * 1e12           # MHz/μs → Hz/s
+iq = np.array([
+${lines.join('\n')}
+], dtype=np.float64)
+x = iq[:, 0] + 1j * iq[:, 1]
+targets = []`;
+    } else {
+      if (!Number.isFinite(bw) || bw <= 0 || !Number.isSafeInteger(sep) || sep <= 0) {
+        throw Error('请检查仿真带宽和目标间距。');
+      }
+      source = `# 与双目标实验一致。40 μs 内采集 256 个复数点，第二个目标初相为 π/3。
+bw_ghz, sep_cm = ${bw}, ${sep}
+n, duration_us = 256, 40
+fs_hz = n / duration_us * 1e6
+slope = bw_ghz * 1000 / duration_us * 1e12
+targets = [1.0, 1.0 + sep_cm / 100]
+f1, f2 = [2 * slope * r / C for r in targets]
+k = np.arange(n)
+a = 2 * np.pi * f1 * k / fs_hz
+b = 2 * np.pi * f2 * k / fs_hz + np.pi / 3
+x = np.exp(1j * a) + 0.8 * np.exp(1j * b)`;
+    }
+    if (!Number.isSafeInteger(nfft) || nfft < (measured ? samples.length : 256) || nfft % 2) {
+      throw Error('FFT 点数应为不小于采样点数的偶数。');
+    }
+    return `# -*- coding: utf-8 -*-
+"""RadarLab 距离谱复现。依赖安装命令为 python -m pip install numpy matplotlib"""
+import numpy as np
+import matplotlib.pyplot as plt
+
+C = 299792458
+nfft, window = ${nfft}, "${win}"
+${source}
+
+# 保留直流。先对原始采样加窗，再补零，取 0 ≤ f < fs/2。
+w = np.hanning(len(x)) if window == "hann" else np.ones(len(x))
+mag = np.abs(np.fft.fft(x * w, n=nfft)[:nfft // 2])
+peak = int(np.argmax(mag))
+if not np.isfinite(mag).all() or mag[peak] <= 0:
+    raise ValueError("正频半谱没有可归一化的有效幅度，请核对输入采样。")
+db = 20 * np.log10(np.maximum(mag / mag[peak], 1e-6))
+df = fs_hz / nfft
+dr = C * df / (2 * slope)
+range_m = np.arange(len(mag)) * dr
+print(f"采样 {len(x)} 点，FFT {nfft} 点，窗函数 {window}")
+print(f"主峰 bin={peak}  {peak * df:.6f} Hz  {range_m[peak]:.6f} m  {db[peak]:.2f} dB")
+print(f"距离网格 {dr:.6f} m，理想距离分辨率 {C * fs_hz / (2 * slope * len(x)):.6f} m")
+
+fig, ax = plt.subplots(figsize=(9, 4.8), constrained_layout=True)
+ax.plot(range_m, db, color="#087c83", label="Range spectrum")
+ax.scatter(range_m[peak], db[peak], color="#d95028", zorder=3,
+           label=f"Peak {range_m[peak]:.4f} m")
+for target in targets:
+    ax.axvline(target, color="#8463b4", ls="--", alpha=0.8, label=f"Target {target:.2f} m")
+if targets:
+    ax.set_xlim(0, 2.2)
+ax.set(xlabel="Range (m)", ylabel="Relative magnitude (dB)", ylim=(-120, 5))
+ax.grid(alpha=0.22)
+ax.legend()
+plt.show()
+`;
+  }
+
+  window.labIO = {parse, python};
+})();
+
+const uiFont='"Segoe UI","Microsoft YaHei",sans-serif';
+function setupCanvas(el,w=el.clientWidth,h=el.clientHeight,scale=Math.min(3,window.devicePixelRatio||1)){
+  el.width=Math.round(w*scale);el.height=Math.round(h*scale);
+  const ctx=el.getContext('2d');ctx.setTransform(scale,0,0,scale,0,0);
+  return ctx;
+}
+const dataRange=r=>r.grid*r.db.length;
+function extent(r,full=false){
+  if(r.measured||full)return [0,dataRange(r)];
+  return [.4,Math.max(1.6,Math.ceil((r.targets[1]+.25)*5)/5)];
+}
+function ticks(lo,hi,n){
+  const raw=(hi-lo)/n,dec=10**Math.floor(Math.log10(raw));
+  const step=dec*([1,2,2.5,5,10].find(x=>x>=raw/dec-1e-7)||10);
+  const out=[];
+  for(let i=Math.ceil(lo/step-1e-7);i*step<=hi+1e-8*step;i++)out.push(i*step);
+  return out;
+}
+function axisLabel(x){return Math.abs(x)<1e-12?'0':x>=10000||x<.001?x.toExponential(1):Number(x.toPrecision(4)).toString()}
+function plot(ctx,r,w,h,range,truth=true,cursor=-1,printing=false){
+ const [lo,hi]=range,small=w<510, left=printing?60:small?35:45,right=w-(printing?40:small?18:25),
+ top=printing?39:small?24:26, floor=h-(printing?40:28),minDb=-40;
+ const xx=m=>left+(right-left)*(m-lo)/(hi-lo), yy=db=>top+(floor-top)*Math.min(1,db/minDb);
+ const font=(size,bold=false)=>{ctx.font=(bold?'600 ':'')+size+'px '+uiFont};
+ const label=(s,x,y,color,align='left')=>{ctx.textAlign=align;ctx.fillStyle=color;ctx.fillText(s,x,y)};
+ const line=(x1,y1,x2,y2,stroke,weight=1)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=weight;ctx.strokeStyle=stroke;ctx.stroke()};
+ ctx.save(); ctx.textBaseline='middle';
+ const muted='#5d7486',grid='#e3ebef',blue='#087dbe';
+ font(printing?16:small?10.5:12);
+ for(let db=0;db>=minDb;db-=10){
+  const y=yy(db);line(left,y,right,y,grid);
+  label(db,left-9,y,muted,'right');
+ }
+ const xs=ticks(lo,hi,Math.max(2,(right-left)/(printing?94:small?65:77)));
+ for(const x of xs){
+   const px=xx(x);line(px,top,px,floor,grid);
+   label(axisLabel(x),Math.min(w-ctx.measureText(axisLabel(x)).width/2-2,px),floor+(printing?22:15),muted,'center');
+ }
+ label('dB',left-10,top-16,muted,'right');
+ label(printing?'距离 (m)':'m',right,top-(printing?18:14),muted,'right');
+ ctx.save();ctx.beginPath();ctx.rect(left,top-4,right-left,floor-top+4);ctx.clip();
+ const start=Math.max(0,Math.floor(lo/r.grid)),end=Math.min(r.db.length-1,Math.ceil(hi/r.grid));
+ const curve=new Path2D();curve.moveTo(xx(start*r.grid),yy(r.db[start]));
+ for(let i=start+1;i<=end;i++)curve.lineTo(xx(i*r.grid),yy(r.db[i]));
+ const grad=ctx.createLinearGradient(0,top,0,floor);grad.addColorStop(0,'#21a8ea45');grad.addColorStop(1,'#39b0ee06');
+ const area=new Path2D(curve);area.lineTo(xx(end*r.grid),floor);area.lineTo(xx(start*r.grid),floor);area.closePath();
+ ctx.fillStyle=grad;ctx.fill(area);
+ ctx.strokeStyle=blue;ctx.lineWidth=printing?2.7:end-start>w?1.1:2.25;ctx.lineJoin='round';ctx.stroke(curve);
+ if(end-start<(right-left)/8){
+   ctx.fillStyle=blue;
+   for(let i=start;i<=end;i++){
+     if(r.db[i]<minDb)continue;
+     ctx.beginPath();ctx.arc(xx(r.grid*i),yy(r.db[i]),printing?3:2.15,0,tau);ctx.fill();
+   }
+ }
+ ctx.restore();
+ if(truth&&!r.measured){
+   const compact=xx(r.targets[1])-xx(r.targets[0])<(printing?122:100);
+   r.targets.forEach((m,i)=>{
+     const x=xx(m),color=i?'#ce660e':'#008073';
+     ctx.setLineDash([4,4]);line(x,top-4,x,floor,color,printing?2:1.3);ctx.setLineDash([]);
+     font(printing?16:small?10.5:12,true);
+     const txt=(i?'B':'A')+(small?'':' '+m.toFixed(2));
+     label(txt,x+(compact?(i?5:-5):0),top-(printing?18:14),color,compact?(i?'left':'right'):'center');
+   });
+ }
+ for(const k of r.measured?[r.best]:r.peaks){
+   if(k<0||k*r.grid>hi||k*r.grid<lo)continue;
+   const x=xx(k*r.grid),y=yy(r.db[k]);
+   ctx.fillStyle=blue;ctx.strokeStyle='white';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(x,y,printing?6:4.7,0,tau);ctx.fill();ctx.stroke();
+ }
+ if(cursor>=0){
+   const cx=xx(cursor*r.grid);line(cx,top,cx,floor,'#1b3e58');
+   ctx.beginPath();ctx.arc(cx,yy(r.db[cursor]),4,0,tau);ctx.fillStyle='#163d59';ctx.fill();
+ }
+ ctx.restore();return {left,right,lo,hi};
+}
+function signal(el,r){
+ const ctx=setupCanvas(el),w=el.clientWidth,h=el.clientHeight;
+ const max=r.samples.reduce((m,[x,y])=>Math.max(m,Math.abs(x),Math.abs(y)),0)||1;
+ ctx.fillStyle='#f3f8fa';ctx.fillRect(0,0,w,h);ctx.fillStyle='#d0dfe5';ctx.fillRect(0,h/2,w,1);
+ for(let c=0;c<(r.real?1:2);c++){
+   ctx.lineWidth=r.samples.length>w*2?.8:1.5;ctx.strokeStyle=c?'#c96b16':'#087dbe';
+   ctx.beginPath();r.samples.forEach((pair,k)=>ctx.lineTo(w*k/(r.samples.length-1),h/2-pair[c]/max*h*.44));ctx.stroke();
+ }
+}
+function params(r){
+ const str=r.measured?r.samples.length+' 点 · '+r.fs+' MS/s · '+r.slope+' MHz/μs':r.bw+' GHz · 间距 '+r.sep+' cm';
+ return str+' · FFT '+r.nfft+' · '+(r.win==='hann'?'Hann 窗':'矩形窗');
+}
+function peakText(r){
+ if(r.measured)return describe(r);
+ if(!r.peaks.length)return '未找到明确主峰';
+ return r.peaks.slice(0,4).map(k=>fmtDistance(k*r.grid)).join('、');
+}
+function exportGraph(results,range,showTruth=true){
+ const can=document.createElement('canvas'),w=1160,h=results.length*430+165;
+ const ctx=setupCanvas(can,w,h,2);ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+ const label=(t,x,y,size,weight,color)=>{ctx.fillStyle=color;ctx.font=weight+' '+size+'px '+uiFont;ctx.fillText(t,x,y)};
+ label('RadarLab Pro',40,47,26,700,'#007b70');
+ label(results[0].measured?'导入数据  /  单帧距离谱':'FMCW 双目标仿真  /  '+(results.length===2?'距离谱对照':'距离谱'),252,47,24,650,'#142d43');
+ label('归一化幅度（dB） · 距离（m）',848,45,16,500,'#4c6377');
+ results.forEach((r,i)=>{
+   const y=77+430*i;ctx.fillStyle='#eff6f7';ctx.fillRect(39,y,w-78,53);
+   label((results.length===1?'':i?'调整后    ':'基准组    ')+params(r),54,y+34,19,600,'#133148');
+   label('理想分辨率 '+(r.res*100).toFixed(2)+' cm      网格 '+(r.grid*100).toFixed(2)+' cm',747,y+34,17,500,'#27475a');
+   ctx.save();ctx.translate(40,y+64);plot(ctx,r,w-80,302,range,showTruth,-1,true);ctx.restore();
+   label((r.measured?'':describe(r)+'    ')+peakText(r),55,y+396,19,600,'#12645f');
+ });
+ label(results[0].measured?'正频半谱 · 保留直流 · 峰值仅作候选距离，不能直接判断目标数。':'理想点目标仿真 · 256 个复采样 · 6.4 MS/s · 40 μs · 相对幅度 1 和 0.8 · 初相差 π/3 · 无噪声',42,h-59,17,500,'#4e6879');
+ label('每组按自身最大幅度归一化，图中最低显示 −40 dB。'+(!results[0].measured&&showTruth?'虚线 A、B 为仿真设定位置，圆点标记主峰。':''),42,h-26,16,400,'#4e6879');
+ return can;
+}
+
+const $=id=>document.getElementById(id);
+const icon=id=>'<svg class="ic"><use href="#'+id+'"/></svg>';
+const initial={bw:1,sep:6,nfft:1024,win:'rect'};
+let choice={...initial}, current, pinned=null, imported=null, full=false, geo, tipTimer, cursor=-1;
+if (labQuery.get('from')==='range') {
+ const sep=Number(labQuery.get('sep'));
+ if (Number.isInteger(sep)&&sep>=1&&sep<=60) choice.sep=sep;
+ const bw=Number(labQuery.get('bw')),nfft=Number(labQuery.get('nfft'));
+ if ([.5,1,2,4].includes(bw)) choice.bw=bw;
+ if ([256,512,1024].includes(nfft)) choice.nfft=nfft;
+ if (labQuery.get('win')==='hann') choice.win='hann';
+}
+let drag=null,board={}, paused=matchMedia('(prefers-reduced-motion: reduce)').matches, frame=0;
+const win=$('win'), fft=$('fft'), slider=$('sep'), graph=$('graph'), modal=$('modal'), stage=$('stage'), far=$('farCan');
+function toast(msg){
+ $('toast').textContent=msg;$('toast').hidden=false;clearTimeout(tipTimer);
+ tipTimer=setTimeout(()=>$('toast').hidden=true,3200);
+}
+function setupStage(){
+ const mobile=$('scene').clientWidth<580;
+ const width=mobile?610:860;
+ board=mobile?{a:278,b:360,scale:3}:{a:423,b:515,scale:4.55};
+ stage.setAttribute('viewBox','0 0 '+width+' 312');
+ $('nearCan').setAttribute('transform','translate('+board.a+' 171)');
+ $('rail').setAttribute('transform','translate('+board.b+' 250)');
+ $('track').setAttribute('d','M0 0H'+board.scale*60);
+ $('pathA').setAttribute('d','M155 164L'+board.a+' 130');
+ $('board').setAttribute('transform',mobile?'translate(-23 17) scale(.9)':'translate(0 0)');
+ $('pulses').replaceChildren();
+ for(let i=0;i<6;i++){
+   const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+   $('pulses').append(el);
+ }
+ position();waves(0);
+}
+function position(){
+ board.x=board.b+board.scale*choice.sep;
+ far.setAttribute('transform','translate('+board.x+' 250)');
+ $('pathB').setAttribute('d','M155 164L'+board.x+' 211');
+ $('dragInfo').textContent='间距 '+choice.sep+' cm';
+ $('bDistance').textContent=(1+choice.sep/100).toFixed(2)+' m';
+ far.setAttribute('aria-valuenow',choice.sep);
+ far.setAttribute('aria-valuetext',choice.sep+' 厘米');
+}
+function waves(t){
+ const start=board.a<300?135:173;
+ const fraction=(t%2800)/2800;
+ Array.from($('pulses').children).forEach((el,i)=>{
+  const p=((fraction*2+i/6)%1),x=start+12+p*(board.a-start-12),spread=13+p*(board.a-start)*.27;
+  el.setAttribute('d','M'+x+' '+(165-spread)+'q'+(spread*.74)+' '+spread+' 0 '+spread*2);
+  el.setAttribute('opacity',.84*Math.sin(Math.PI*p)**.65);
+ });
+ document.querySelectorAll('.echo').forEach((el,i)=>{
+   const q=(fraction+.22*i)%1;
+   el.setAttribute('cx',155+((i?board.x:board.a)-155)*(1-q));
+   el.setAttribute('cy',164+(i?47:-34)*(1-q));el.setAttribute('opacity',Math.sin(Math.PI*q));
+ });
+}
+function motion(){
+ cancelAnimationFrame(frame);
+ $('toggleMotion').innerHTML=icon(paused?'play':'pause');
+ $('toggleMotion').setAttribute('aria-label',paused?'播放波纹':'暂停波纹');
+ if(!visibleLab||paused||imported||document.hidden||$('oldLab').hidden)return;
+ let last=0;
+ const tick=t=>{if(t-last>=33){waves(t);last=t}frame=requestAnimationFrame(tick)};
+ frame=requestAnimationFrame(tick);
+}
+$('toggleMotion').onclick=()=>{paused=!paused;motion()};
+document.addEventListener('visibilitychange',motion);window.addEventListener('experimentchange',()=>{
+ motion();
+ if (!$('oldLab').hidden) {setupStage();render()}
+});
+window.addEventListener('lab-motion',motion);
+function changeSep(cm){
+ const n=Math.min(60,Math.max(1,Math.round(cm)));
+ if(n!==choice.sep){choice.sep=n;render()}
+}
+far.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();far.setPointerCapture(e.pointerId);$('dragInfo').hidden=false;
+ drag={id:e.pointerId,start:e.clientX,sep:choice.sep,ratio:stage.getScreenCTM().a*board.scale};
+});
+far.addEventListener('pointermove',e=>{
+ if(drag?.id===e.pointerId)changeSep(drag.sep+(e.clientX-drag.start)/drag.ratio);
+});
+far.addEventListener('lostpointercapture',()=>{drag=null;$('dragInfo').hidden=true});
+far.onkeydown=e=>{
+ const offsets={ArrowLeft:-1,ArrowDown:-1,ArrowUp:1,ArrowRight:1,Home:-60,End:60,PageUp:5,PageDown:-5};
+ if(Object.hasOwn(offsets,e.key)){e.preventDefault();changeSep(choice.sep+offsets[e.key])}
+};
+slider.oninput=()=>changeSep(+slider.value);
+const bands=[...$('bands').querySelectorAll('button')];
+bands.forEach(btn=>btn.onclick=()=>{choice.bw=+btn.dataset.bw;render()});
+function setNfft(){
+ const count=imported?.samples.length||256,low=Math.max(256,2**Math.ceil(Math.log2(count)));
+ fft.replaceChildren();
+ for(let n=low;n<=(imported?65536:1024);n*=2)fft.add(new Option(String(n),n));
+}
+fft.onchange=()=>{(imported||choice).nfft=+fft.value;render()};
+win.onchange=()=>{(imported||choice).win=win.value;render()};
+$('reset').onclick=()=>{
+ if(imported){imported.nfft=imported.defaultN;imported.win='rect'}
+ else choice={...initial};
+ full=false;$('truth').checked=true;render();
+ toast(imported?'已恢复导入时的分析参数':'已恢复 6 cm、1 GHz、1024 点和矩形窗');
+};
+function drawGraph(){
+ if(!current||!graph.clientWidth)return;
+ geo=plot(setupCanvas(graph),current,graph.clientWidth,graph.clientHeight,extent(current,full),$('truth').checked,cursor);
+ if(cursor>=0){
+   const x=geo.left+(cursor*current.grid-geo.lo)*(geo.right-geo.left)/(geo.hi-geo.lo);
+   const el=$('cursor');el.textContent=fmtDistance(cursor*current.grid)+'  ·  '+current.db[cursor].toFixed(2)+' dB';
+   el.hidden=false;el.style.left=Math.max(0,Math.min(x+10,graph.clientWidth-el.offsetWidth-2))+'px';
+ }else $('cursor').hidden=true;
+}
+function pick(k){
+ const min=Math.max(0,Math.ceil(geo.lo/current.grid)),max=Math.min(current.db.length-1,Math.floor(geo.hi/current.grid));
+ cursor=Math.min(max,Math.max(min,k));drawGraph();
+}
+graph.onpointermove=e=>{const offset=e.clientX-graph.getBoundingClientRect().left;pick(Math.round((geo.lo+(offset-geo.left)*(geo.hi-geo.lo)/(geo.right-geo.left))/current.grid))};
+graph.onpointerdown=graph.onpointermove;
+graph.onblur=graph.onpointerleave=()=>{cursor=-1;drawGraph()};
+graph.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pick((cursor<0?Math.max(current.best,0):cursor)+(e.key==='ArrowLeft'?-1:1))}
+ if(e.key==='Escape')graph.onblur();
+};
+$('truth').onchange=drawGraph;
+$('zoom').onclick=()=>{cursor=-1;full=!full;$('zoom').textContent=full?'聚焦目标':'查看全谱';drawGraph()};
+function nextStep(r){
+ let label,action;
+ if(r.measured){label='修改采集参数';action=()=>importDialog(true)}
+ else if(r.split){label=pinned?'对比调整前后':'对比 1 和 4 GHz';action=compare}
+ else if(r.bw<4){label='试试 4 GHz 带宽';action=()=>{choice.bw=4;render()}}
+ else if(r.sep<4){label='把间距拉到 6 cm';action=()=>changeSep(6)}
+ else if(r.win==='hann'){label='切回矩形窗';action=()=>{choice.win='rect';render()}}
+ else if(r.nfft<1024){label='补零到 1024 点';action=()=>{choice.nfft=1024;render()}}
+ else {label='拉大目标间距';action=()=>changeSep(Math.min(60,r.sep+5))}
+ $('next').innerHTML=label+icon('right');$('next').onclick=action;
+}
+function render(){
+ const r=current=analyze(imported||simulation(choice));
+ if(!imported)sendPreview('range',choice,'间距 '+choice.sep+' cm · '+describe(r));
+ cursor=-1;win.value=r.win;fft.value=r.nfft;
+ if(!imported){
+  position();slider.value=r.sep;slider.style.setProperty('--progress',100*(r.sep-1)/59+'%');
+  $('sepOut').textContent=r.sep+' cm';
+  bands.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bw===r.bw));
+  $('workbench').href='../#bench/fft?'+new URLSearchParams({lab:'fmcw',bw:r.bw,sep:r.sep,nfft:r.nfft,win:r.win});
+ }else{
+  $('sampleRate').textContent=r.fs+' MS/s';$('chirpSlope').textContent=r.slope+' MHz/μs';
+  $('filename').textContent=r.name+' · '+r.samples.length+' 点';
+  $('signalInfo').textContent=(r.real?'实采样':'蓝色 I　橙色 Q')+'　·　正频半谱，保留直流　·　仅在本机处理';
+  signal($('waveform'),r);
+ }
+ $('zoom').textContent=full?'聚焦目标':'查看全谱';
+ const cm=v=>v*100>=10000||v*100<.01?(v*100).toPrecision(3):(v*100).toFixed(2);
+ $('resolution').innerHTML=cm(r.res)+' <span>cm</span>';
+ $('gridSize').innerHTML=cm(r.grid)+' <span>cm</span>';
+ $('finding').textContent=describe(r);$('mobileStatus').textContent=describe(r);$('mobileStatus').classList.toggle('ok',r.split);$('finding').classList.toggle('ok',r.split||r.measured&&r.best>0);
+ $('reason').textContent=why(r);nextStep(r);
+ $('peakLabel').innerHTML=(r.measured?'':'主峰位置　')+'<strong>'+peakText(r)+'</strong>';
+ graph.setAttribute('aria-label',describe(r)+'，'+peakText(r)+'。使用方向键逐点读取。');
+ $('basis').textContent=pinned?'已固定基准组　'+params(pinned):r.measured?'导入模式 · 数据只保留到刷新或退出':'仿真条件　256 个采样点　·　6.4 MS/s　·　40 μs';
+ drawGraph();
+}
+function switchMode(data){
+ imported=data;pinned=null;full=false;
+ for(const id of ['scene','simControl','showTruth','zoom','workbench'])$(id).hidden=!!data;
+ for(const id of ['acquired','measuredControl','privacy'])$(id).hidden=!data;
+ $('title').textContent=data?'我的距离谱':'两个金属罐，为什么只有一个峰？';
+ $('eyebrow').textContent=data?'本地数据  /  FMCW':'实验 01  ·  FMCW 双目标测距';
+ if(!data)setupStage();setNfft();render();motion();
+}
+$('backSim').onclick=()=>switchMode(null);
+$('pinBtn').onclick=()=>{pinned=current;render();toast('已固定为基准。调整参数后，点击「对比实验」。')};
+function openModal(title,content,wide=false){
+ $('modalTitle').textContent=title;$('modalBody').innerHTML=content;
+ modal.classList.toggle('wide',wide);
+ modal.setAttribute('aria-labelledby','modalTitle');
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+modal.querySelector('.close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{
+ if(e.target!==modal)return;
+ const b=modal.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close();
+});
+let comparing=null;
+modal.addEventListener('close',()=>{comparing=null;$('modalBody').replaceChildren()});
+function comparison(){
+ if(pinned)return [pinned,current];
+ if(imported)return null;
+ const same={...snapshot(current)};
+ return [analyze(simulation({...same,bw:1})),analyze(simulation({...same,bw:4}))];
+}
+const pairRange=pair=>pair[0].measured?[0,Math.max(...pair.map(dataRange))]:[.4,Math.max(...pair.map(r=>extent(r)[1]))];
+function drawCompare(){
+ if(!comparing||!modal.open)return;
+ modal.querySelectorAll('canvas').forEach((el,i)=>plot(setupCanvas(el),comparing[i],el.clientWidth,el.clientHeight,pairRange(comparing),true));
+}
+function compare(){
+ const pair=comparison();
+ if(!pair){openModal('对比实验','<p>先固定当前结果，再修改窗函数或 FFT 点数，就能在同一距离轴上比较两种处理方式。</p><div class="dialogBtns"><button class="primary" id="fix">固定当前结果</button></div>');$('fix').onclick=()=>{modal.close();$('pinBtn').click()};return}
+ const [a,b]=pair;
+ const match=['bw','sep','nfft','win'].every(k=>a[k]===b[k]);
+ const hint=!pinned?'保持间距、采样时长、窗函数和 FFT 点数一致，只改变有效带宽。':match?'当前参数和基准相同。返回后调整一个参数，再看差异。':'左右两组使用相同的坐标范围，幅度分别归一化。';
+ openModal(pinned?'基准与当前结果':'带宽对照实验', '<p>'+hint+'</p><div class="pair">'+pair.map((r,i)=>
+  '<article><h3>'+(pinned?(i?'当前组':'基准组'):(i?'4 GHz':'1 GHz'))+' · '+describe(r)+'</h3><small>'+params(r)+'</small><canvas></canvas>理想分辨率 '+(r.res*100).toFixed(2)+' cm'+(r.measured?'':'<br>主峰 '+peakText(r))+'</article>').join('')+'</div>'+
+  '<div class="callout">'+(!pinned?(a.peaks.length===1&&b.split?'这组仿真里，1 GHz 时只有一个主峰。增大到 4 GHz 后，两个峰分别接近 A、B 罐的位置。':'留意两个峰之间的低谷。即使带宽增大，窗函数、相位和距离网格也可能影响能否看到双峰。'):'FFT 点数影响网格疏密，理想分辨率取决于有效带宽。比较时建议只改变一个参数。')+'</div>'+
+  '<div class="dialogBtns">'+(pinned?'<button id="release">取消固定</button>':'<button id="fix">固定当前结果</button>')+'<button class="primary" id="png">'+icon('export')+'导出对照图 PNG</button></div>',true);
+ comparing=pair;drawCompare();
+ if(pinned)$('release').onclick=()=>{pinned=null;modal.close();render()};
+ else $('fix').onclick=()=>{modal.close();$('pinBtn').click()};
+ $('png').onclick=()=>savePair(pair);
+}
+$('compareBtn').onclick=compare;
+$('help').onclick=()=>{
+ const r=current;
+ openModal('从回波到距离谱',
+  '<h3>雷达如何知道物体有多远？</h3><p>雷达一边发射，一边匀速提高频率。回波晚到了一点，频率就比此刻发射的低一点。把两者混频，得到的频率差叫拍频。对静止目标，距离越远，拍频越高。</p>'+
+  '<div class="callout">距离 R = c × 拍频 ÷ (2 × 调频斜率)<br>c 是光速。信号走了一个来回，所以要除以 2。'+(!imported?'<br>本次 A、B 罐对应的拍频约为 '+r.beats.map(v=>(v/1000).toFixed(1)).join(' 和 ')+' kHz。':'')+'</div>'+
+  '<h3>为什么两只罐子只有一个峰？</h3><p>采样时间有限，每个回波在谱上都有宽度。两个回波离得太近，峰就可能叠在一起。理想距离分辨率约为 c / (2B)，B 是采样覆盖的有效带宽。</p>'+
+  '<h3>补零能把它们分开吗？</h3><p>给采样末尾添零，相当于在同一个峰形上多读几个点。距离网格变细，却没有增加实际观测带宽。换成 Hann 窗能压低旁瓣，也会使主峰变宽。</p>'+
+  '<h3>本实验怎样判断？</h3><p>仿真假设两个静止点目标，回波幅度比为 1∶0.8，初相差 π/3，无噪声、遮挡和多径。画面横向放大间距，波纹为慢放示意。只取正频半谱，每组归一化到自己的最高点。</p>'+
+  '<p>仿真中把不低于 −6 dB 的局部峰记作主峰。还要检查两峰是否贴近已知位置、谷深是否达到 1 dB、间距是否达到理想分辨率。此规则只用于读图练习。导入数据只报告最强频点。</p>'+
+  '<p><a href="https://2368187105.github.io/RadarLab-Pro/lessons/fmcw.html#mix" target="_blank" rel="noopener noreferrer">阅读 FMCW 专题讲义 ↗</a></p>');
+};
+
+
+function importDialog(edit=false,file=null){
+ openModal(edit?'修改采集参数':'导入自己的采样',
+  '<form id="loadForm">'+(edit?'':'<label id="dropZone"><strong id="selectedName">选择或拖入 CSV / TXT 文件</strong><small>单个 chirp，8 至 65,536 点，最多 8 MB</small><input id="upload" type="file" accept=".csv,.txt,.tsv"></label>')+
+  '<p class="callout">每行一个时域采样点，单列实数或两列 I、Q。无表头的双列数据始终按 I、Q 读取。点云和已计算的距离谱不适用。</p>'+
+  '<p>请按实际采集配置填写。信号只在浏览器中计算，关闭页面后清除。</p>'+
+  '<div class="dual"><label>采样率（MS/s）<input type="number" required step="any" min="0.001" max="10000" placeholder="例如 6.4" id="fs"></label>'+
+  '<label>正调频斜率（MHz/μs）<input type="number" required step="any" min="0.001" max="10000" placeholder="例如 25" id="slope"></label></div>'+
+  (imported||pinned?'<small>确认后会清除已固定的基准组。</small>':'')+'<p id="error" class="error" role="alert"></p>'+
+  '<div class="dialogBtns">'+(!edit?'<button type="button" class="link" id="example">下载示例 CSV</button>':'')+'<button type="submit" class="primary">分析距离谱</button></div></form>');
+ const form=$('loadForm');
+ const err=$('error');
+ let selection=file;
+ function pickFile(f){
+   selection=f;$('selectedName').textContent=f?.name||'选择或拖入 CSV / TXT 文件';
+   err.textContent='';
+ }
+ if(edit){$('fs').value=imported.fs;$('slope').value=imported.slope}
+ else{
+  pickFile(file);
+  $('upload').onchange=e=>pickFile(e.target.files[0]);
+  const zone=$('dropZone');
+  zone.ondragover=e=>{e.preventDefault();zone.classList.add('hover')};
+  zone.ondragleave=()=>zone.classList.remove('hover');
+  zone.ondrop=e=>{e.preventDefault();e.stopPropagation();zone.classList.remove('hover');pickFile(e.dataTransfer.files[0])};
+  $('example').onclick=()=>{saveSamples(simulation(initial),'sample-6.4MSps-25MHzus.csv');$('fs').value=6.4;$('slope').value=25};
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();err.textContent='';
+  const fs=+$('fs').value,slope=+$('slope').value;
+  try{
+   if(!edit&&!selection)throw Error('请先选择一个采样文件。');
+   if(!edit&&selection.size>8*1024*1024)throw Error('文件超过 8 MB，请截取单通道的一个 chirp。');
+   const parsed=edit?imported:labIO.parse(await selection.text());
+   if(!form.isConnected)return;
+   const n=2**Math.ceil(Math.log2(Math.max(1024,parsed.samples.length)));
+   const data={...parsed,measured:true,name:edit?imported.name:selection.name,fs,slope,nfft:edit?imported.nfft:n,defaultN:n,win:edit?imported.win:'rect'};
+   switchMode(data);modal.close();
+  }catch(error){err.textContent=error.message}
+ };
+}
+$('import').onclick=()=>importDialog();
+$('editCapture').onclick=()=>importDialog(true);
+window.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
+window.addEventListener('drop',e=>{
+ if(!e.dataTransfer.files.length)return;
+ e.preventDefault();
+ if(!preview&&!modal.open&&!$('oldLab').hidden)importDialog(false,e.dataTransfer.files[0]);
+});
+function saveBlob(name,source,type){
+ const url=URL.createObjectURL(source instanceof Blob?source:new Blob([source],{type}));
+ const link=document.createElement('a');link.href=url;link.download=name;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function saveSamples(r,name='radarlab-iq.csv'){
+ saveBlob(name,'I,Q\n'+r.samples.map(p=>p.join(',')).join('\n'),'text/csv;charset=utf-8');
+}
+function savePair(pair){
+ if(!pair){compare();return}
+ exportGraph(pair,pairRange(pair),true).toBlob(blob=>saveBlob('radarlab-comparison.png',blob));
+}
+function menu(visible){
+ $('exportMenu').hidden=!visible;$('exportBtn').setAttribute('aria-expanded',visible);
+}
+$('exportBtn').onclick=()=>menu($('exportMenu').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.drop'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('exportMenu').hidden){menu(false);$('exportBtn').focus()}});
+$('exportMenu').onclick=e=>{
+ const action=e.target.closest('button')?.dataset.save;
+ if(!action)return;
+ menu(false);
+ const r=current;
+ if(action==='plot')exportGraph([r],extent(r,full),$('truth').checked).toBlob(blob=>saveBlob('radarlab-spectrum.png',blob));
+ if(action==='pair')savePair(comparison());
+ if(action==='py')saveBlob('radarlab-fmcw.py',labIO.python(r),'text/plain;charset=utf-8');
+ if(action==='iq')saveSamples(r);
+ if(action==='csv')saveBlob('radarlab-spectrum.csv','bin,frequency_Hz,distance_m,relative_dB\n'+r.db.map((db,k)=>[k,k*r.fs*1e6/r.nfft,k*r.grid,db].join(',')).join('\n'),'text/csv;charset=utf-8');
+};
+new ResizeObserver(()=>{
+ if(!imported)setupStage();else signal($('waveform'),current);
+ cursor=-1;drawGraph();
+}).observe(document.querySelector('.bench'));
+window.addEventListener('resize',drawCompare);
+setupStage();setNfft();render();motion();
+
+
+})();
+(()=>{const labs=new Map();const register=spec=>{if(labs.has(spec.id))throw Error(spec.id);labs.set(spec.id,spec)};
+/* Each instance takes its own id. Geometry is in the parent SVG's coordinates. */
+(() => {
+  'use strict';
+
+  const prefix = (kind, id) => 'lo-' + kind + '-' + Array.from(String(id),
+    c => /[a-zA-Z0-9-]/.test(c) ? c : '_' + c.codePointAt(0).toString(16) + '_').join('') + '-';
+  const paint = p => key => 'url(#' + p + key + ')';
+  function gradient(id, stops, direction = 'x2="1" y2="0"') {
+    return '<linearGradient id="' + id + '" ' + direction + '>' + stops.map((stop, i) => {
+      const [color, at = i / (stops.length - 1)] = stop.split(':');
+      return '<stop offset="' + at + '" stop-color="' + color + '"/>';
+    }).join('') + '</linearGradient>';
+  }
+  const vertical = 'x2="0" y2="1"', diagonal = 'x2=".75" y2="1"';
+  const metal = id => gradient(id, ['#69839b', '#ecfcff:.16', '#abc2d4:.45', '#425a73:.84', '#9ab2c9'], diagonal);
+  const shadow = id => `<radialGradient id="${id}"><stop stop-color="#000711" stop-opacity=".96"/>
+    <stop offset=".7" stop-color="#000813" stop-opacity=".68"/><stop offset="1" stop-color="#010916" stop-opacity="0"/></radialGradient>`;
+
+  function car(id, color) {
+    const p = prefix('car', id), ink = paint(p), warm = color === 'orange';
+    const [shine, light, base, dark, shade] = warm
+      ? ['#fff3bc', '#ffcc71', '#ff912d', '#ad3b10', '#6c281b']
+      : ['#cefff8', '#64f2e2', '#12baaf', '#006862', '#063d47'];
+    const sides = draw => [1, -1].map(s => `<g transform="scale(1 ${s})">${draw(s)}</g>`).join('');
+    return `<g stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        ${gradient(p+'body', [dark, light+':.068', shine+':.108', base+':.2', light+':.38', base+':.66', dark+':.86', base+':.91', shade], vertical)}
+        ${gradient(p+'roof', [base, shine+':.085', light+':.25', base+':.76', dark], vertical)}
+        ${gradient(p+'glass', ['#061625', '#2e5065:.2', '#618499:.39', '#19394e:.415', '#081723:.8', '#355063'], 'x1=".3" y1="0" x2=".72" y2="1"')}
+        ${gradient(p+'lamp', ['#80cfea', '#ffffff', '#d8ffff'], diagonal)}
+        ${metal(p+'chrome')}${shadow(p+'shade')}
+      </defs>
+      <ellipse rx="63" ry="26.4" cy="2.5" fill="${ink('shade')}"/>
+      <rect x="-60" y="-22" width="121" height="46.5" rx="12" fill="#020b17" opacity=".72"/>
+      ${sides(() => [-40, 39].map(x => `<g transform="translate(${x} -22)">
+        <rect x="-11" y="-3.3" width="22" height="7" rx="2.5" fill="#020810" stroke="#526678" stroke-width=".65"/>
+        <path d="M-9-1.8H9" stroke="#748697" stroke-dasharray="1 2.5" stroke-width="1.9"/>
+      </g>`).join(''))}
+      <path d="M-61 0Q-62-16-57-20C-50-25-37-24-28-23L25-22.6C39-24 53-23.5 58-17Q62-12 62 0Q62 12 58 17C53 23.5 39 24 25 22.6L-28 23Q-51 25-57 20Q-62 16-61 0Z"
+        fill="${ink('body')}" stroke="${light}" stroke-width=".7"/>
+      <path d="M-57-18Q-60-9-59 0T-57 18M59-10Q61 0 59 10" stroke="${shade}" stroke-width="2.3" fill="none"/>
+      <path d="M60-9Q62 0 60 9" stroke="${ink('chrome')}" stroke-width="1.2" fill="none"/>
+      <path d="M-47-14Q-52 0-47 14M-55-8V8" stroke="${dark}" opacity=".66" stroke-width=".95" fill="none"/>
+      <path d="M-44-12Q-49 0-44 12C-39 15-24 20-9 20H11Q23 20 32 15Q37 0 32-15Q22-20 11-20H-9C-24-20-39-15-44-12Z"
+        fill="#061523" stroke="${ink('chrome')}" stroke-width="1.35"/>
+      <path d="M-42-11Q-46 0-42 11L-25 14Q-28 0-25-14ZM15-14L30-16Q36 0 30 16L15 14Q19 0 15-14Z" fill="${ink('glass')}"/>
+      <path d="M23-14L32-8L33-2L17-12Z" fill="#dbf8ff" opacity=".18"/>
+      <path d="M-24-13Q-27 0-24 13Q-3 15 15 13Q18 0 15-13Q-3-15-24-13Z" stroke="${light}" stroke-width=".7" fill="${ink('roof')}"/>
+      <path d="M-13-11Q0-12 11-11Q14 0 11 11Q0 12-13 11Q-15 0-13-11Z" fill="${ink('glass')}" stroke="${shade}" stroke-width="1.3"/>
+      <path d="M-13-9H10M-23-12H-17M-36-14L-22-18" stroke="#e9ffff" opacity=".63" fill="none"/>
+      ${sides(s => `<path d="M-31-16Q-20-19-7-19V-15L-21-14.5ZM-4-19H11Q21-18.8 27-16L14-14.7H-4Z" fill="${ink('glass')}"/>
+        <path d="M-32-20.6L23-20M34-17Q45-16 56-12M33-15L42-14L55-11" stroke="${s === 1 ? shine : dark}" stroke-width=".95" fill="none" opacity=".77"/>
+        <path d="M-7-19L-8-22M-31-17L-34-22M27-17L29-22" stroke="${shade}" stroke-width=".58"/>
+        <path d="M-25-21.4H-20M-2-21H3" stroke="${ink('chrome')}" stroke-width="1.6"/>
+        <path d="M19-18L16-26L20-27L22-18" fill="#061422"/>
+        <path d="M15-28Q21-29 21-23L16-23Z" fill="${s === 1 ? light : base}" stroke="${shade}" stroke-width=".9"/>
+        <path d="M17-27L19-26" stroke="${shine}"/>
+        <path d="M45-20Q57-20 59-11L55-12L51-16Z" fill="#142732"/>
+        <path d="M49-19Q56-18 58-12L55-13L52-16Z" fill="${ink('lamp')}" stroke="#dfffff" stroke-width=".86"/>
+        <path d="M-57-7Q-62-19-48-21L-54-17Z" fill="#d51d32" stroke="#791e27" stroke-width="1.2"/>
+        <path d="M-57.7-12Q-58-18-51-19.5" stroke="#ffafa0" stroke-width="1.25" fill="none"/>
+      `)}
+      <path d="M54-1.6L57 0L54 1.6Z" fill="${ink('chrome')}" stroke="#425970" stroke-width=".6"/>
+    </g>`;
+  }
+
+  function person(id, color) {
+    const p = prefix('person', id), ink = paint(p), girl = color === 'orange';
+    const [rim, light, mid, dark] = girl
+      ? ['#ffe9b2', '#ffbc61', '#f47b32', '#9f3f20']
+      : ['#b7fff9', '#4be3ce', '#0ab0a9', '#006067'];
+    const shoe = (x, y) => `<g transform="translate(${x} ${y})">
+      <path d="M-4-8H4L5-1Q3 0-9 0Q-11-3-7-4Z" fill="#c0d9e7" stroke="#1d394f" stroke-width=".8"/>
+      <path d="M-9-1.6H4" stroke="white" stroke-width="1.65"/>
+      <path d="M-6-4L-2-2L3-4" stroke="${mid}" stroke-width="1.8" fill="none"/>
+    </g>`;
+    return `<g stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        ${gradient(p+'jacket', [dark, mid+':.13', light+':.32', mid+':.72', dark+':.98'])}
+        ${gradient(p+'sleeve', [dark, mid+':.45', light+':.84', rim])}
+        ${gradient(p+'skin', ['#ffedd6', '#ffc295:.66', '#e08065'], diagonal)}
+        ${gradient(p+'hair', girl ? ['#915747', '#58383a', '#2b202c'] : ['#566078', '#24293e', '#111827'], diagonal)}
+        ${gradient(p+'denim', ['#243853', '#537594:.26', '#284261:.8', '#172d48'])}
+        ${shadow(p+'floor')}
+      </defs>
+      <ellipse cy="-3.5" rx="23.5" ry="3.5" fill="${ink('floor')}"/>
+      ${girl ? `<path d="M7-94Q21-102 20-85Q19-74 24-74Q9-64 12-88L8-88" fill="${ink('hair')}" stroke="#ae725d" stroke-width=".7"/>
+        <path d="M12-94L15-89" stroke="${light}" stroke-width="4"/>` : ''}
+      <path d="M-14-62L-19-44L-21-40Q-21-34-17-35Q-14-36-14-41L-8-58Z" fill="${ink('skin')}"/>
+      <path d="M-6-73Q-15-74-17-64L-21-43L-14-41L-5-59Z" fill="${ink('jacket')}" stroke="${light}" stroke-width=".75"/>
+      <path d="M-20-46L-14-44" stroke="${rim}" stroke-width="2"/>
+      ${shoe(-10, -3)}${shoe(10, -1)}
+      <path d="M-10-47L-13-31L-15-10L-6-9L-1-27L5-39L6-29L5-8L15-7L16-31L12-47Z"
+        fill="${ink('denim')}" stroke="#6489a6" stroke-width=".82"/>
+      <path d="M-1-28L1-41L7-38L5-26L6-17L5-9H8L10-30L8-44Z" fill="#11253d" opacity=".55"/>
+      <path d="M-13-12L-7-11M7-10L14-9M9-27L14-29M-11-30L-6-29" stroke="#87a8c4" stroke-width="1.3" opacity=".8"/>
+      <path d="M-5-83L-5-73L-11-70L-5-58L8-69L4-75L5-84Z" fill="${ink('skin')}"/>
+      <path d="M-5-78Q2-77 5-83L5-78Q2-74-5-74Z" fill="#ca6b57" opacity=".65"/>
+      <path d="M-9-72Q-4-67 4-73L11-69L9-43L-10-43Z" fill="#e5f3f7"/>
+      <path d="M-6-74L-4-45L-14-44L-13-58L-15-66Q-15-71-6-74ZM4-74Q15-73 16-66L13-54L16-44L-1-44L-2-64Z"
+        fill="${ink('jacket')}" stroke="${light}" stroke-width=".82"/>
+      <path d="M-7-75L-13-74Q-18-70-8-66L-5-60ZM4-75Q13-80 16-73Q18-69 8-67L0-60Z" fill="${mid}" stroke="${light}" stroke-width="1.2"/>
+      <path d="M-4-62L-4-46M2-64V-58M-9-65V-59M3-49L10-53" fill="none" stroke="${rim}" stroke-width="1"/>
+      <path d="M4-61H9" stroke="#fff7de" stroke-width="2"/>
+      <path d="M14-45L11-41Q10-38 12-39Q12-34 15-35Q19-36 19-42L18-45Z" fill="${ink('skin')}"/>
+      <path d="M13-69C19-70 20-62 21-56L20-43L13-42L12-55L9-64Q9-68 13-69Z" fill="${ink('sleeve')}" stroke="${dark}" stroke-width=".65"/>
+      <path d="M13-45L20-46M14-67Q18-66 18-61" stroke="${rim}" stroke-width="1.65" fill="none"/>
+      <path d="M14-55L19-57L15-53" fill="${dark}" opacity=".65"/>
+      <path d="M-11-94Q-14-89-12-85Q-12-79-5-78Q2-76 8-84Q15-87 9-97L-3-101Z" fill="${ink('skin')}" stroke="#df916b" stroke-width=".56"/>
+      ${girl ? `<path d="M-12-86C-18-100-7-106 1-104C12-104 17-89 7-80L6-88Q0-91-4-97Q-6-92-12-91Z"
+          fill="${ink('hair')}" stroke="#ca8e73" stroke-width=".75"/>
+        <path d="M-10-98Q-6-103 1-102M-2-97Q2-92 7-91" stroke="#d49976" opacity=".66" fill="none"/>`
+      : `<path d="M-12-87Q-18-91-13-97L-16-99L-8-101L-7-105L-3-103Q8-107 10-99Q17-97 10-84L6-80L5-88L1-94Q-4-91-10-92L-11-87Z"
+          fill="${ink('hair')}" stroke="#7e94ab" stroke-width=".8"/>
+        <path d="M-11-97L-4-101M-5-97Q3-103 7-99" fill="none" stroke="#8198b1" opacity=".7"/>`}
+      <path d="M6-86C9-92 13-85 8-83L6-83Z" fill="${ink('skin')}"/>
+      <path d="M-10-89Q-9-90-7-89M-3-89Q-1-90 1-89" stroke="#563739" stroke-width="1.12" fill="none"/>
+      <g fill="#212139"><ellipse cx="-9" cy="-86.4" rx=".97" ry="1.62"/><ellipse cx="-1.4" cy="-86.4" rx="1.32" ry="1.82"/></g>
+      <path d="M-9.1-87H-9M-1.8-87H-1.6" stroke="white" stroke-width=".84"/>
+      <path d="M-6-85L-7-84L-6-83.6" fill="none" stroke="#cd7056" stroke-width=".68"/>
+      <ellipse cx="1" cy="-83.6" rx="2.3" ry="1.05" fill="#ef7b6b" opacity=".49"/>
+      <path d="M-7-81.9Q-4.7-80.3-2.6-82.3" fill="none" stroke="#8f413d" stroke-width="1.08"/>
+      ${girl ? '<circle cx="8" cy="-82.7" r="1.32" fill="#fff1b2"/>' : ''}
+    </g>`;
+  }
+
+  function radar(id) {
+    const p = prefix('radar', id), ink = paint(p);
+    const repeat = (n, draw) => Array.from({length: n}, (_, i) => draw(i)).join('');
+    return `<g stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        ${gradient(p+'case', ['#d8ebfa', '#607b96:.12', '#142237:.73', '#66819d:.9', '#2a4054'], diagonal)}
+        ${gradient(p+'board', ['#335973', '#13334b:.3', '#061728:.8', '#25445a'], diagonal)}
+        ${gradient(p+'gold', ['#fff7c7', '#ffbf4c:.48', '#d57117:.92', '#ffab38'], diagonal)}
+        ${metal(p+'metal')}
+      </defs>
+      <rect x="-34" y="-47" width="69" height="96" rx="8" fill="#020d19"/>
+      <rect x="-33" y="-49" width="66" height="95" rx="7" fill="${ink('case')}" stroke="#9fbcce"/>
+      <rect x="-29" y="-45" width="59" height="87" rx="4.5" fill="${ink('board')}" stroke="#adc7d8"/>
+      <path d="M-25-34V-39H-17L-14-42H17M-24 29V35H-12L-8 39H19" fill="none" stroke="#7a9abc" stroke-width=".68"/>
+      <rect x="-35" y="-15" width="11" height="27" rx="2" fill="${ink('metal')}" stroke="#daeaf5"/>
+      <rect x="-34" y="-12" width="6" height="21" rx="1.3" fill="#0a1b2c"/>
+      ${repeat(6,i => `<path d="M-33 ${-10+i*3.4}h3" stroke="#ffbe56" stroke-width="1.5"/>`)}
+      <rect x="-22" y="-32" width="46" height="61" rx="2" fill="#092d3e" stroke="#9a7944" stroke-width=".92"/>
+      ${repeat(4, i => `<g transform="translate(${i*11-15.5} -26)">
+        <path d="M0 0V55H${(1.5-i)*11}" stroke="#e8a037" stroke-width="1.4" fill="none"/>
+        ${repeat(6, j => `<rect x="-3.5" y="${j*9.8-3.65}" width="7" height="7.3" rx=".66" fill="${ink('gold')}" stroke="#ffdc7b" stroke-width=".62"/>`)}
+      </g>`)}
+      <path d="M1 29V34H-20L-24 30V8M1 34H11V37H17" fill="none" stroke="#e8aa49" stroke-width="1.3"/>
+      <rect x="-10" y="31.5" width="13" height="6.5" rx="1" fill="#07192a" stroke="#7b9eb6"/>
+      <path d="M-8 34.8H1" stroke="#f9aa35" stroke-width="2" stroke-dasharray="1.15 2.35"/>
+      <path d="M-14-37H-6M-2-37H3" stroke="#65ffe5" stroke-width="2.8"/>
+      ${[-23,24].map(x => [-39,36].map(y => `<g transform="translate(${x} ${y})">
+        <circle r="3.8" fill="#071824"/><circle r="3" fill="${ink('metal')}"/>
+        <path d="M-1.2-1.2L1.2 1.2M-1.2 1.2L1.2-1.2" stroke="#294055" stroke-width="1.2"/>
+      </g>`).join('')).join('')}
+      <rect x="29.5" y="-32" width="5" height="61" rx="2.4" fill="${ink('gold')}" stroke="#ffe8a0"/>
+      <path d="M31-27V23" stroke="#fff4bc" stroke-width="1.45"/>
+    </g>`;
+  }
+
+  window.labObjects = {car, person, radar};
+})();
+
+;
+(()=>{
+const wave=299792458/60e9, tau=Math.PI*2, rad=Math.PI/180;
+const signed=(n,d=0)=>(n>0?'+':'')+Number(n.toFixed(d));
+const aColor='#007f77', bColor='#ca6011',bright=['#60e4d1','#ffb66a'];
+const dbRatio=(m,ref)=>Math.max(-45,20*Math.log10(Math.max(m,1e-9)/ref));
+const direction=v=>v===0?'静止':v>0?'远离':'靠近';
+function velocities(p){
+ const T=p.pri*1e-6,limit=wave/(4*T),N=64;
+ const vals=[p.a,p.b];
+ const folds=vals.map(v=>v-Math.floor(v/(2*limit)+.5)*2*limit);
+ const aliased=vals.some((v,i)=>Math.abs(v-folds[i])>.001);
+ const freq=vals.map(v=>2*v/wave);
+ const series=freq.map((f,i)=>{
+  // Slow-time complex return from each vehicle, processed in its own range gate.
+  const samples=Array.from({length:N},(_,m)=>{
+   const w=.5-.5*Math.cos(tau*m/(N-1));
+   return [w*Math.cos(tau*f*m*T),w*Math.sin(tau*f*m*T)];
+  });
+  const points=Array.from({length:513},(_,k)=>{
+   const u=(k-256)/512;
+   let x=0,y=0;
+   for(let m=0;m<N;m++){
+    const c=Math.cos(tau*m*u),s=Math.sin(tau*m*u);
+    x+=samples[m][0]*c+samples[m][1]*s;y+=samples[m][1]*c-samples[m][0]*s;
+   }
+   return [u*2*limit,dbRatio(Math.hypot(x,y),(N-1)/2)];
+  });
+  return {name:(i?'B 车':'A 车'),color:i?bColor:aColor,type:'line',points,dash:!!i};
+ });
+ let finding=aliased?'速度发生折叠':p.a===p.b?'两车的速度谱重合':'A '+direction(p.a)+'，B '+direction(p.b);
+ const reason=aliased?'速度超过了本次约 ±'+limit.toFixed(1)+' m/s 的无模糊范围，谱峰可能跑到另一侧。缩短脉冲间隔再看。':p.a===p.b?'两辆车的径向速度相同，谱峰落在同一位置。单靠速度无法区分它们。':'零点左侧是靠近，右侧是远离。横轴离零点越远，径向速度的绝对值越大。';
+ const next=aliased?['缩短间隔到 50 μs',{pri:50}]:p.a===p.b?['让两车反向行驶',{a:-6,b:6}]:Math.abs(p.a)>=13||Math.abs(p.b)>=13?['把脉冲间隔调到 100 μs',{pri:100}]:['让 A 车以 16 m/s 靠近',{a:-16,pri:100}];
+ return {limit,folds,aliased,metrics:folds.map((f,i)=>[(i?'B':'A')+' 车读数',signed(f,1),'m/s']),
+ finding,reason,ok:!aliased, next,plot:{title:'多普勒速度谱',xLabel:'径向速度 (m/s)',yLabel:'相对幅度 (dB)',x:[-limit,limit],y:[-45,0],series},
+ info:'无模糊速度约 ±'+limit.toFixed(2)+' m/s　·　靠近为负，远离为正'};
+}
+function highway(p,d){
+ let body='<defs><linearGradient id="pave" x2="0" y2="1"><stop stop-color="#0f2539"/><stop offset=".5" stop-color="#263c4f"/><stop offset="1" stop-color="#132c40"/></linearGradient><linearGradient id="fan"><stop stop-color="#25d9c9" stop-opacity=".42"/><stop offset="1" stop-color="#25d9c9" stop-opacity="0"/></linearGradient></defs>';
+ body+='<rect x="177" y="56" width="700" height="202" fill="url(#pave)"/><path d="M176 58H860 M176 256H860" stroke="#adc2d1" stroke-width="3"/><path d="M177 157H860" stroke="#acc3d3" stroke-width="2.5" stroke-dasharray="28 18"/>';
+ for(let k=0;k<19;k++)body+='<path d="M'+(182+38*k)+' 48h21m-21 217h21" stroke="#4a7891" stroke-width="4" stroke-linecap="round"/>';
+ body+='<path d="M480 57V257" stroke="#75a0b4" stroke-width="1.5" stroke-dasharray="3 4"/><g font-size="16" text-anchor="middle" fill="#bfd6e5"><text x="310" y="34">←  靠近雷达</text><text x="480" y="34">0 m/s</text><text x="657" y="34">远离雷达  →</text></g>';
+ body+='<path d="M89 157L700 18V297Z" fill="url(#fan)"/><g transform="translate(79 157)">'+labObjects.radar('vehRX')+'</g><text x="78" y="238" text-anchor="middle" fill="#a7c6d8" font-size="16">60 GHz</text>';
+ for(let n=0;n<4;n++)body+='<path class="ring" d="M0 -32 Q21 0 0 32" fill="none" stroke="#7df8df" stroke-width="2"/>';
+ [p.a,p.b].forEach((v,i)=>{
+  const y=108+i*99,x=480+15*v,name=i?'B':'A',c=bright[i],sign=v<0?-1:1;
+  const label=name+'  '+direction(v)+(v?' '+Math.abs(v)+' m/s':'');
+  body+='<path d="M109 157L'+x+' '+y+'" stroke="'+c+'" stroke-opacity=".55" stroke-dasharray="4 6"/>';
+  body+='<g data-drag="'+(i?'b':'a')+'" transform="translate('+x+' '+y+')"><rect x="-76" y="-46" width="152" height="90" fill="transparent"/>';
+  if(v)body+='<g transform="scale('+sign+' 1)"><path d="M-65 -11H-104M-65 0H-117M-65 11H-96" opacity=".9" class="streak" stroke="'+c+'" stroke-linecap="round" stroke-dasharray="16 13" stroke-width="2.5"/></g>';
+  body+='<g transform="scale('+sign+' 1)">'+labObjects.car('car'+i,i?'orange':'teal')+'</g><rect x="-70" y="24" width="140" height="23" rx="10" fill="#0a1e2f" stroke="'+c+'" stroke-opacity=".32"/><text x="0" y="41" text-anchor="middle" fill="'+c+'" font-size="16" font-weight="650">'+label+'</text></g>';
+ });
+ return body+'<text x="833" y="295" font-size="15" fill="#abc3d7" text-anchor="end">车位表示速度设定</text>';
+}
+register({id:'speed',subject:'多普勒测速',title:'雷达怎么知道车在靠近还是远离？',hint:'左右拖动车辆，改变速度和方向',controls:[
+ {key:'a',label:'A 车速度',min:-18,max:18,step:1,value:-6,unit:'m/s'},
+ {key:'b',label:'B 车速度',min:-18,max:18,step:1,value:6,unit:'m/s'},
+ {key:'pri',label:'脉冲间隔',options:[[50,'50 μs'],[100,'100 μs'],[160,'160 μs']],value:100}],
+ compute:velocities,scene:highway,drag:(key,x)=>({[key]:(x-480)/15}),
+ animate(root,p,d,t){
+  root.querySelectorAll('.ring').forEach((ring,i)=>{const v=(i/4+t*.5)%1;ring.setAttribute('transform','translate('+(106+v*119)+' 157) scale(1 '+(.6+v*.80)+')');ring.setAttribute('opacity',.8*Math.sin(v*Math.PI))});
+  for(const k of ['a','b'])root.querySelector('[data-drag="'+k+'"] .streak')?.setAttribute('stroke-dashoffset',t*(24+Math.abs(p[k])*5));
+ },
+ theory:'<h3>车在靠近还是远离？</h3><p>雷达连续发射多次扫频信号。比较同一个距离单元在相邻扫频之间的相位变化，就能估计沿视线方向的速度。这里约定靠近为负、远离为正。画面中车的位置就是速度滑块，车身朝向表示运动方向。</p><div class="callout">载频 60 GHz，波长 λ 约 5 mm。径向速度 v 对应多普勒频率 2v/λ。脉冲间隔为 T 时，无模糊区间为 [−λ/(4T), λ/(4T))。</div><h3>试一次方向反转</h3><p>把 A 车调到 −16 m/s，间隔设成 100 μs。读数反而变正了。间隔缩短到 50 μs，就能看见真实方向。这叫速度模糊。</p><p>两车假设处在不同距离单元，分别从 64 个慢时间复样本计算 Hann 窗频谱，标注值为理论折叠速度。模型忽略距离迁移和横向速度。即使曲线重叠，两辆车仍可能在不同位置。</p>'});
+function bearings(p){
+ const {sep,m,gap}=p,angles=[-sep/2,sep/2],spacing=gap/100;
+ const power=theta=>angles.reduce((sum,a)=>{
+    const beta=Math.PI*spacing*(Math.sin(a*rad)-Math.sin(theta*rad));
+    const amp=Math.abs(Math.sin(beta))<1e-9?1:Math.sin(m*beta)/(m*Math.sin(beta));
+    return sum+amp*amp;
+ },0);
+ const cells=Array.from({length:721},(_,i)=>[-90+i/4,power(-90+i/4)]);
+ const max=Math.max(...cells.map(x=>x[1]));
+ const values=cells.map(([theta,y])=>[theta,Math.max(-35,10*Math.log10(Math.max(1e-10,y/max)))]);
+ const peak=values.slice(360).filter(([theta])=>theta<=sep/2+5).reduce((a,b)=>a[1]>b[1]?a:b);
+ const valley=peak[1]-values[360][1],ok=valley>=1&&Math.abs(peak[0]-sep/2)<3.5;
+ const ghost=spacing*(1+Math.sin(sep/2*rad))>=1-1e-10;
+ const reason=ghost?'阵元相隔一个波长，另一方向也可能产生相同相位差。边上的强峰是栅瓣，试试半波长间距。':ok?'两个峰各自接近一个人的方位。把阵元数减小或把两人拉近，再观察两峰之间的凹谷。':'两人都在 3 米处，距离相同。当前角谱的主瓣过宽，增大阵列孔径可以让峰变窄。';
+ return {angles,ok:ok&&!ghost,ghost,metrics:[['方位夹角',String(sep),'°'],['阵列孔径',String((m-1)*spacing),'λ']],
+ finding:ghost?'多出来的峰可能是栅瓣':ok?'两个方位峰已分开':'两个方位挤在一起',reason,
+ next:ghost?['恢复半波长间距',{gap:50}]:ok?['把阵元间距增到 1 λ',{gap:100}]:m<16?['把接收阵元增到 16 个',{m:16}]:['把两人拉开到 30°',{sep:30}],
+ info:'两人距雷达均为 3 m　·　正前方为 0°',
+ plot:{title:'方位角谱',xLabel:'方位角 (°)',yLabel:'归一化功率 (dB)',x:[-90,90],y:[-35,0],
+ series:[{name:'波束扫描',type:'line',color:'#117db9',points:values},{name:'真实方位',type:'stem',color:bColor,points:angles.map(a=>[a,0]),dash:true}]}};
+}
+function people(p,d){
+ const R=182,cx=430,cy=281;
+ let s='<defs><linearGradient id="litRay" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#86fdec" stop-opacity=".03"/><stop offset="1" stop-color="#21d6b1" stop-opacity=".42"/></linearGradient></defs>';
+ s+='<path d="M430 281L123 60H737Z" fill="url(#litRay)"/>';
+ for(let n=1;n<=3;n++){
+  const r=n*R/3;s+='<path d="M'+(cx-r)+' 281a'+r+' '+r+' 0 0 1 '+2*r+' 0" stroke="#8edee8" stroke-dasharray="4 5" stroke-opacity=".52" fill="none"/>';
+ }
+ for(let a=-75;a<=75;a+=15){
+   const x=cx+238*Math.sin(a*rad),y=cy-238*Math.cos(a*rad);
+   s+='<path d="M430 281L'+x+' '+y+'" stroke="#a6e4f3" stroke-opacity=".18"/>';
+   if(Math.abs(a)>45 && Math.abs(cy-264*Math.cos(a*rad) - (cy-R*Math.cos(p.sep/2*rad)-54))>19)s+='<text x="'+(cx+264*Math.sin(a*rad))+'" y="'+(cy-264*Math.cos(a*rad))+'" fill="#93b7cb" font-size="16" text-anchor="middle">'+signed(a)+'°</text>';
+ }
+ s+='<path id="aoaSweep" d="M430 277L406 67H454Z" fill="#66ffe0" opacity=".12"/>';
+ d.angles.forEach((a,i)=>{
+  const x=cx+R*Math.sin(a*rad), y=cy-R*Math.cos(a*rad), c=bright[i],sign=i?1:-1;
+  const tx=x+sign*49,ty=y-52;
+  s+='<path d="M430 281L'+x+' '+y+'" stroke="'+c+'" stroke-width="2.3" stroke-dasharray="8 4"/>';
+  s+='<g transform="translate('+x+' '+y+')" data-drag="'+(i?'right':'left')+'"><ellipse rx="23" ry="7" fill="#092538" stroke="'+c+'" stroke-width="1.6"/><rect x="-22" width="44" y="-86" height="99" fill="transparent"/><g transform="scale(.72)">'+labObjects.person('aoaPerson'+i,i?'orange':'teal')+'</g></g>';
+  s+='<path d="M'+(x+sign*17)+' '+(y-28)+'L'+tx+' '+ty+'h'+sign*66+'" fill="none" stroke="'+c+'" stroke-width="1.5"/><text x="'+(tx+sign*30)+'" y="'+(ty-9)+'" font-size="19" font-weight="600" text-anchor="middle" fill="'+c+'">'+signed(a,1)+'°</text>';
+ });
+ const spacing=7+p.gap*.04;
+ const w=p.m*spacing+16;
+ s+='<rect x="'+(430-w/2)+'" y="267" width="'+w+'" height="28" rx="6" fill="#115b64" stroke="#81b4bf" stroke-width="1.5"/>';
+ for(let i=0;i<p.m;i++)s+='<rect x="'+(427+(i-(p.m-1)/2)*spacing)+'" y="272" width="6" height="18" rx="1" fill="#ffd289"/>';
+ return s+'<text x="832" y="292" text-anchor="end" fill="#aac6da" font-size="15">等距弧线 · 3 m</text>';
+}
+register({id:'angle',subject:'阵列测角',title:'两个人离得一样远，怎么分清左右？',hint:'左右拖动任一人物，调整夹角',
+ controls:[{key:'sep',label:'两人夹角',min:12,max:100,step:2,value:16,unit:'°'},
+ {key:'m',label:'接收阵元',options:[[4,'4 个'],[8,'8 个'],[16,'16 个']],value:4},
+ {key:'gap',label:'阵元间距',options:[[50,'半波长'],[100,'一波长']],value:50}],
+ compute:bearings,scene:people,
+ drag:(_,x)=>({sep:2*Math.asin(Math.min(1,Math.abs(x-430)/182))/rad}),
+ animate(root,p,d,t){root.querySelector('#aoaSweep').setAttribute('transform','rotate('+Math.sin(t*1.5)*54+' 430 281)')},
+ theory:'<h3>距离相同，方向怎么测？</h3><p>同一束回波到达相邻天线时有很小的路程差。正前方对着阵列法线，向右为正角度，向左为负角度。把各通道按一个候选方向对齐后相加，方向匹配时信号会增强。</p><div class="callout">相邻通道的相位差是 2πd sin θ / λ，d 是阵元间距，λ 是波长。阵列孔径为 (M−1)d。</div><h3>为什么天线分得越开，有时人反而更多？</h3><p>先把阵元数调到 16，再把间距从半波长切到一波长。由于相位以 2π 为周期，某些不同方向也能产生相同的相位差，形成栅瓣。</p><p>本例把两个等强、互不相关的远场点目标放在同一条 3 米圆弧上，使用理想均匀线阵、常规波束形成和平均功率的解析模型。以 0.25° 步长扫描，双峰判读要求谷深达到 1 dB 且峰位靠近仿真方位。图中夹角对称变化，人物大小仅作示意。</p>'});
+})();
+
+;
+;(() => {
+  'use strict';
+  const teal = '#69f6de', amber = '#ffc276', white = '#e6f6ff';
+  const lim = (n, a, b) => Math.min(b, Math.max(a, n));
+  const round = n => Math.round(n * 10) / 10;
+  const px = round;
+  const label = (x, y, s, c = white, anchor = 'start', size = 17) =>
+    `<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" font-size="${size}" font-weight="600" stroke="#092537" stroke-opacity=".65" stroke-width="3" paint-order="stroke">${s}</text>`;
+  const scaleBar = (w, m) => `<path d="M${827-w} 287v7h${w}v-7" fill="none" stroke="#bdd3e2" stroke-width="1.7"/>` +
+    label(817-w, 298, m+' m', '#c0dce8', 'end', 15);
+
+  // y = 0 is the reflecting face. Radar R=(0,H), target T=(x,y), image T'=(x,-y).
+  const H = 1.2, half = .9, X = 112, Y = 146, M = 80;
+  const plateCenter = x => lim(round(x), 1, 5.8);
+  function twoPaths(p) {
+    const d = Math.hypot(p.x, p.y-H), r = Math.hypot(p.x, p.y+H);
+    const hit = p.x * H / (H + p.y);
+    const has = p.view !== 0 && Math.abs(hit - p.plate) <= half + 1e-9;
+    const series = [{name:'直达', color:'#007e73', type:'stem', points:[[d,1]]}];
+    if (has) series.push({name:'反射', color:'#c36b10', type:'stem', points:[[r,(.85*d/r)**2]]});
+    const align = {view:2, plate:plateCenter(hit)};
+    return {
+      d, r, hit, has,
+      metrics:[['直达距离', d.toFixed(2), 'm'], ['虚像距离', has ? r.toFixed(2) : '—', 'm']],
+      finding: has ? '一个人产生两条回波' : '只剩直达回波',
+      ok: !has,
+      reason:has ? `反射路径往返多走了 ${(2*(r-d)).toFixed(2)} m。若按直线传播定位，反射回波会落在金属板另一侧，比真人远 ${(r-d).toFixed(2)} m。` :
+        p.view === 0 ? '移走金属板后，原来的反射路径消失。真人没有移动，直达回波的位置也没有变。' :
+        `镜面反射点应在横坐标 ${hit.toFixed(2)} m 处。这里超出了板边，虚像随之消失。`,
+      next: !has ? [p.view === 0 ? '装回金属板，寻找虚像' : '把金属板移到反射点', align] :
+        p.view === 1 ? ['叠加雷达推算出的虚像', {view:2}] : ['移走金属板，比较两条回波', {view:0}],
+      plot:{title:'理想回波位置', xLabel:'等效距离 (m)', yLabel:'相对幅度', x:[0,8], y:[0,1.1], series}
+    };
+  }
+  function person(x, y, ghost, distance) {
+    const c = ghost ? amber : teal;
+    return `<g transform="translate(${x} ${y})" ${ghost ? '' : 'data-drag="x"'}>
+      <circle r="31" fill="${c}" fill-opacity=".11" stroke="${c}" stroke-width="1.6" ${ghost ? 'stroke-dasharray="5 5"' : ''}/>
+      <g opacity="${ghost ? '.65' : '1'}" stroke-linejoin="round" stroke="${c}" stroke-width="1.5">
+        <path d="M-18 15Q-17 2-7 1H7Q17 2 18 15Q0 29-18 15Z" fill="${ghost ? '#916337' : 'url(#mp-coat)'}"/>
+        <path d="M-6-4v8l6 6 6-6v-8Z" fill="${ghost ? '#b37d46' : '#e5ad8b'}" stroke="none"/>
+        <path d="M-10-12Q-11-23 0-23Q11-23 10-12Q10 1 0 1Q-10 1-10-12Z" fill="${ghost ? '#916337' : '#ffcea3'}" stroke-width="1"/>
+        <path d="M-10-9Q-14-22-3-24Q10-27 11-14L9-8L6-15Q0-11-6-13L-9-8Z" fill="${ghost ? '#513c30' : '#173352'}" stroke-width="1"/>
+        <path d="M-9 3L0 11L9 3M0 11V20" fill="none"/>
+      </g>
+      ${ghost ? '' : '<path d="M-39-5l-6 5 6 5M39-5l6 5-6 5" fill="none" stroke="#90fff0" stroke-width="2.5"/><circle r="46" fill="transparent"/>'}
+      ${label(52,-3,ghost ? '虚像' : '真人',c,'start',18)}
+      ${label(52,19,distance.toFixed(2)+' m',white,'start',18)}
+    </g>`;
+  }
+  function mpScene(p,d) {
+    const tx = X + p.x*M, ty = Y+p.y*M, gy = Y-p.y*M, ry = Y+H*M;
+    const q = X+d.hit*M, center = X+p.plate*M, hw=half*M;
+    const image = d.has && p.view===2;
+    return `<defs>
+      <linearGradient id="mp-coat" x2=".8" y2="1"><stop stop-color="#77fae4"/><stop offset=".4" stop-color="#159c94"/><stop offset="1" stop-color="#006962"/></linearGradient>
+      <linearGradient id="mp-silver" x2="0" y2="1"><stop stop-color="white"/><stop offset=".15" stop-color="#91aec3"/><stop offset=".76" stop-color="#4b6d89"/><stop offset=".88" stop-color="#aacddd"/><stop offset="1" stop-color="white"/></linearGradient>
+      <linearGradient id="mp-board" x2="1" y2=".3"><stop stop-color="#34748c"/><stop offset="1" stop-color="#10334b"/></linearGradient>
+      <pattern id="mp-patch" width="9" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" rx="1.5" width="6" height="6" fill="#ffdb8d"/></pattern>
+    </defs>
+    <path d="M${X} ${ry}L${tx} ${ty}" stroke="${teal}" stroke-width="2.6"/>
+    ${d.has ? `<path d="M${X} ${ry}L${q} ${Y}L${tx} ${ty}" stroke="${amber}" stroke-width="2.7" fill="none" stroke-linejoin="round"/>` : ''}
+    ${image ? `<path d="M${q} ${Y}L${tx} ${gy}" stroke="${amber}" stroke-width="2" stroke-dasharray="6 6" opacity=".8"/>` : ''}
+    <g fill="none" stroke-width="3">
+      <path d="M32 73h24" stroke="${teal}"/><path d="M32 100h24" stroke="${d.has ? amber : '#88a6b8'}"/>
+    </g>
+    ${label(66,79,'直达往返  '+(2*d.d).toFixed(2)+' m',teal)}
+    ${label(66,106,d.has ? '反射往返  '+(2*d.r).toFixed(2)+' m' : p.view ? '反射点在板外' : '已移走金属板',d.has ? amber : '#b1cbdc')}
+    ${p.view ? `<g data-drag="plate" transform="translate(${center} ${Y})">
+      <rect x="${-hw}" y="-24" width="${2*hw}" height="24" rx="3" fill="url(#mp-silver)" stroke="#cfe9fc"/>
+      <path d="M-59-15l-5 4 5 4M59-15l5 4-5 4" fill="none" stroke="white" stroke-width="2"/>
+      ${label(0,-6,'金属板',white,'middle',15)}
+      <rect x="-76" y="-36" width="152" height="49" fill="transparent"/>
+    </g>` : ''}
+    ${d.has ? `<g pointer-events="none" fill="${amber}"><circle cx="${q}" cy="${Y}" r="11" opacity=".2"/><circle cx="${q}" cy="${Y}" r="4.5" stroke="white"/></g>` : ''}
+    <g transform="translate(${X} ${ry})">
+      <rect x="-60" y="-26" width="60" height="52" rx="6" fill="url(#mp-board)" stroke="#7da3b9" stroke-width="1.7"/>
+      <path d="M-44-24V24M-40-20H-8V20H-40Z" fill="#106864" stroke="#4b9c99"/>
+      <rect x="-37" y="-20" width="30" height="40" fill="url(#mp-patch)"/>
+      <path d="M-52-11v22" stroke="#4dffca" stroke-width="3" stroke-linecap="round"/>
+      <path d="M8-8q6 8 0 16M15-14q11 14 0 28" fill="none" stroke="${teal}" opacity=".65" stroke-width="2"/>
+      ${label(-30,-36,'雷达',white,'middle')}
+    </g>
+    <circle data-mp-direct="" r="4" fill="#dcfff8" stroke="${teal}" cx="${X}" cy="${ry}"/>
+    ${d.has ? `<circle data-mp-bounce="" r="4" fill="#fff8dc" stroke="${amber}" cx="${q}" cy="${Y}"/>` : ''}
+    ${person(tx,ty,false,d.d)}${image ? person(tx,gy,true,d.r) : ''}
+    ${scaleBar(M,1)}`;
+  }
+  function mpAnimate(root,p,d,t) {
+    // Same illustrative speed on both paths; each pulse retraces its outgoing ray.
+    const wave = (sel, range, mirror) => {
+      const dot = root.querySelector(sel);
+      if (!dot) return;
+      const travel = t*4 % (2*d.r + .9);
+      const progress = 1-Math.abs(1-travel/range);
+      const y = H + ((mirror ? -p.y : p.y)-H)*progress;
+      dot.setAttribute('opacity', progress<0 ? 0 : 1);
+      dot.setAttribute('cx', X + M*p.x*progress);
+      dot.setAttribute('cy', Y + M*Math.abs(y));
+    };
+    wave('[data-mp-direct]', d.d, false);
+    if(d.has) wave('[data-mp-bounce]', d.r, true);
+  }
+  register({
+    id:'multipath', subject:'多径虚像', title:'一个人，怎么多出一个回波？',
+    controls:[
+      {key:'x',label:'人物横坐标',min:2,max:6.8,step:.1,value:4.5,unit:'m'},
+      {key:'y',label:'人物距反射面',min:.8,max:1.3,step:.1,value:1.2,unit:'m'},
+      {key:'plate',label:'板中心横坐标',min:1,max:5.8,step:.1,value:2.3,unit:'m'},
+      {key:'view',label:'场景对照',options:[[0,'无板'],[1,'有板'],[2,'叠加虚像']],value:2}
+    ],
+    hint:'拖动真人或左右移动金属板',
+    compute: twoPaths, scene: mpScene, animate: mpAnimate,
+    drag(key,x,y) {
+      if(key==='plate') return {plate:plateCenter((x-X)/M)};
+      return {x:lim(round((x-X)/M),2,6.8),y:lim(round((y-Y)/M),.8,1.3)};
+    },
+    theory:`<h3>先把有板和无板放在一起看</h3>
+      <p>实景始终只有一个人。切到「叠加虚像」，虚线表示接收方向的反向延长线。沿这条线走到反射回波给出的距离，就会落在板后。移动金属板，直到反射点离开板面，再观察回波。</p>
+      <h3>用镜像法计算路程</h3>
+      <p>俯视图以雷达所在竖线为 x = 0，以反射面所在直线为 y = 0，向下为正。雷达坐标是 (0, 1.2)，真人是 (x, y)，镜像是 (x, −y)，单位均为米。直达单程 d = √[x² + (y − 1.2)²]，反射单程 r = √[x² + (y + 1.2)²]。当交点 x × 1.2 / (y + 1.2) 位于长 1.8 m 的金属板上，反射才成立。</p>
+      <p>回波原路返回，往返路程是 2d 或 2r，按时延 τ 折算的等效距离为 cτ / 2。默认位置下，直达往返 9.00 m，反射往返 10.20 m，折算后分别为 4.50 m 和 5.10 m。</p>
+      <h3>图中省略了什么</h3>
+      <p>仅保留直达双程及去、回各经板面一次的对称路径。取每次反射的幅度系数为 0.85，按自由空间扩散近似，反射相对幅度为 0.85²(d/r)²。图中是理想路径脉冲，动画速度已放慢。未模拟单侧反射、板面自身回波、边缘绕射、带宽限制和相干叠加，实际雷达未必能分出两峰。</p>`
+  });
+
+  // A 12.6 × 4 m room. Only the simulator and the reference overlay use this geometry.
+  const room = [0,0,12.6,4];
+  const cabinets = [[.7,3.1,2.1,3.65],[3.05,0,3.35,1.3],
+    [9.25,2.7,9.55,4],[10.5,.35,11.9,.9]];
+  const edges = [room,...cabinets].flatMap(([a,b,c,d]) =>
+    [[0,a,b,d],[0,c,b,d],[1,b,a,c],[1,d,a,c]]);
+  const steps = 20, stride = .5, start = 1.3;
+  const rays = Array.from({length:144},(_,i) => [Math.cos(i*Math.PI/72), Math.sin(i*Math.PI/72)]);
+  function scan(k, max) {
+    const pose = [start + stride*k, 2];
+    return rays.map((ray,i) => {
+      let nearest = Infinity;
+      for (const [axis,base,lo,hi] of edges) {
+        if (Math.abs(ray[axis]) < 1e-9) continue;
+        const r = (base-pose[axis])/ray[axis];
+        if (r<=0 || r>=nearest) continue;
+        const other = pose[1-axis] + ray[1-axis]*r;
+        if (other >= lo && other <= hi) nearest = r;
+      }
+      if (nearest>max) return null;
+      const seed = Math.sin(1511*(k+1) + 7919*i)*43758.5453;
+      const r = nearest + .024*(seed-Math.floor(seed)-.5);
+      return [r*ray[0],r*ray[1]];
+    });
+  }
+  // Estimate local normals from neighbouring returns in the previous scan only.
+  // In this axis-aligned room we solve x and y residuals separately.
+  function normals(prev) {
+    const lines = [], n=prev.length;
+    prev.forEach((p,i) => {
+      const a=prev[(i+n-2)%n], b=prev[(i+2)%n];
+      if(!p || !a || !b) return;
+      for(let j=0;j<2;j++) {
+        const length = Math.abs(a[1-j]-b[1-j]);
+        if(length < .1 || length > .8 || Math.abs(a[j]-b[j]) > .03) continue;
+        const center = (a[j]+b[j]+p[j])/3;
+        if(Math.abs(center-p[j])<.018) lines.push([p[0], p[1], j, center]);
+      }
+    });
+    return lines;
+  }
+  function alignScans(prev, now, guess) {
+    const ref = normals(prev), delta = [guess,0];
+    let valid;
+    for(let it=0;it<3;it++) {
+      const residuals = [[],[]];
+      for(const point of now) {
+        if (!point) continue;
+        const x=point[0]+delta[0], y=point[1]+delta[1];
+        let best=null, min=.18**2;
+        for(const candidate of ref) {
+          const e = (x-candidate[0])**2 + (y-candidate[1])**2;
+          if(e < min) { best=candidate; min=e; }
+        }
+        if(best) {
+          const j=best[2];
+          residuals[j].push(best[3]-point[j]-delta[j]);
+        }
+      }
+      valid = residuals.map(samples => samples.length>=5);
+      for(let j=0;j<2;j++) {
+        if(!valid[j]) { delta[j] = j ? 0 : guess; continue; }
+        const v=residuals[j].sort((a,b)=>a-b), mid=v.length>>1;
+        delta[j] += (v[mid]+v[(v.length-1)>>1])/2;
+      }
+    }
+    return {delta, valid};
+  }
+  function mapRun(p) {
+    const k=lim(Math.round(p.travel/stride),0,steps), inc=stride*(1+p.bias/100);
+    const frames=[], wheel=[], icp=[];
+    let x=start,y=2,blind=0;
+    for(let i=0;i<=steps;i++) {
+      const points=scan(i,p.range), truth=start+stride*i, odo=start+inc*i;
+      let weak=false;
+      if(i) {
+        const {delta,valid} = alignScans(frames[i-1].points,points,inc);
+        x+=delta[0]; y+=delta[1];
+        weak=!valid[0];
+        if(weak) blind++;
+      }
+      wheel.push([i*stride,round(100*Math.abs(odo-truth))]);
+      icp.push([i*stride,round(100*Math.hypot(x-truth,y-2))]);
+      frames.push({points, truth, blind, weak, cx:p.fit?x:odo, cy:p.fit?y:2});
+    }
+    const f=frames[k], a=wheel[k][1], b=icp[k][1], active=p.fit?b:a;
+    const gain=round(a-b), missing=f.blind>0 && p.fit;
+    const change = !k ? ['行驶 8 m，累积多帧扫描',{travel:8}] :
+      !p.bias ? ['给里程计加 8% 偏差',{bias:8}] :
+      !p.fit ? ['用相同扫描做配准',{fit:1}] :
+      p.range<4 ? ['增大量程，寻找更多墙角',{range:4.5}] :
+      ['缩短量程，驶入长直走廊',{travel:6,range:2.2}];
+    const note = !k ? '起点已知。向右拖动扫描车，每前进半米采一帧，观察地图和真实墙面是否重合。' :
+      !p.fit ? (p.bias ? `里程计每米多报 ${p.bias} cm。从不同位置扫到同一堵墙，点迹却没有重合。试着打开配准。` : '里程计读数准确，扫描测距仍含有噪声。') :
+      missing ? `截至当前，有 ${f.blind} 步看不到足够多与行驶方向垂直的墙面点迹，前进距离只能沿用里程计读数。增大量程再试。` :
+      gain>0 ? `把新一帧的散射点与前一帧的墙面配准，再累计位移。当前比只用里程计少偏 ${gain.toFixed(1)} cm。` :
+      '里程计本身很准时，扫描噪声也会传给位姿估计。即使做了配准，累计误差也未必更小。';
+    return {
+      frames, k, metrics:[['里程计误差',a.toFixed(1),'cm'],['配准后误差',b.toFixed(1),'cm']],
+      finding: !k ? '第一帧定下原点' : !p.fit ? (p.bias ? '里程偏差让墙面错位' : '里程计没有偏差') :
+        missing ? (f.weak ? '很难判断前进了多远' : '前段漂移仍有残留') :
+        gain>0 ? '配准减小了位置误差' : '配准也会积累误差',
+      ok:!k || (p.fit ? gain>0 && !missing : !p.bias), reason:note, next:change,
+      plot:{title:'全程定位误差', xLabel:'行驶距离 (m)', yLabel:'误差 (cm)', x:[0,10],
+        y:[0, Math.max(5,Math.ceil(Math.max(...wheel.concat(icp).map(a=>a[1]))/5)*5)],
+        series:[{name:'里程计',color:'#b6610c',type:'line',points:wheel,dash:true},
+          {name:'配准',color:'#007e73',type:'line',points:icp},
+          {name:'当前',color:'#2555bb',type:'scatter',points:[[k*stride,active]]}]}
+    };
+  }
+
+  const mapX=x=>px(92+51*x), mapY=y=>px(61+51*y);
+  function mapScene(p,d) {
+    const f=d.frames[d.k], x=mapX(f.cx), y=mapY(f.cy), tx=mapX(f.truth);
+    let history='', current='', beams='', shape='';
+    for(let i=0;i<=d.k;i++) {
+      const frame=d.frames[i];
+      frame.points.forEach((point,j)=>{
+        if(!point && i!==d.k) return;
+        const v=point || [rays[j][0]*p.range, rays[j][1]*p.range];
+        const xy=mapX(frame.cx+v[0])+' '+mapY(frame.cy+v[1]);
+        if(i===d.k) {
+          shape+=xy+' ';
+          if(point) {
+            current+='M'+xy+'h.01';
+            if(j%4===0) beams+='M'+x+' '+y+'L'+xy;
+          }
+        } else history+='M'+xy+'h.01';
+      });
+    }
+    const walls=cabinets.map(([a,b,c,e])=>
+      `<rect x="${mapX(a)}" y="${mapY(b)}" width="${px(51*(c-a))}" height="${px(51*(e-b))}" fill="url(#gm-hatch)" stroke="#95aec3" stroke-width="3"/>`).join('');
+    return `<defs>
+      <pattern id="gm-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+        <rect width="8" height="8" fill="#2e5066"/><path d="M0 0V8" stroke="#83a6ba" stroke-width="2"/>
+      </pattern>
+      <radialGradient id="gm-hull" cx=".25" cy=".3" r=".85">
+        <stop stop-color="white"/><stop offset=".55" stop-color="#c0dae6"/><stop offset=".8" stop-color="#7398ae"/><stop offset="1" stop-color="#3e5f7b"/>
+      </radialGradient>
+      <clipPath id="gm-field"><polygon points="${shape}"/></clipPath>
+    </defs>
+    <path d="M200 28h22" stroke="#a2bacc" stroke-width="5"/>${label(230,34,'真实墙面')}
+    <path d="M344 28h23" stroke="${teal}" stroke-width="4" stroke-dasharray="1 6" stroke-linecap="round"/>${label(377,34,'历史点迹',teal)}
+    <path d="M487 28h23" stroke="${amber}" stroke-width="4" stroke-dasharray="1 6" stroke-linecap="round"/>${label(520,34,'本帧点迹',amber)}
+    ${label(736,34,'第 '+(d.k+1)+' / 21 帧','#c1ddea','end')}
+    <rect x="92" y="61" width="642.6" height="204" fill="#0b2239" fill-opacity=".64" stroke="#87a5bb" stroke-width="5"/>
+    ${walls}
+    <g clip-path="url(#gm-field)">
+      <rect width="860" height="312" fill="#53ffe3" opacity=".045"/>
+      <path data-gm-sweep="" d="M0 0L245-86A260 260 0 0 1 260 0Z" fill="${teal}" opacity=".14" transform="translate(${x} ${y})"/>
+      <g fill="none" stroke="#67cfc2" opacity=".22">
+        ${[1,2,3,4].map(r=>`<circle cx="${x}" cy="${y}" r="${r*51}"/>`).join('')}
+      </g>
+    </g>
+    <path d="${beams}" stroke="${amber}" opacity=".25" fill="none"/>
+    <g stroke-linecap="round" fill="none">
+      <path d="${history}" stroke="${teal}" stroke-width="3.2" opacity=".8"/>
+      <path d="${current}" stroke="${amber}" stroke-width="4.6"/>
+    </g>
+    <path d="M${mapX(start)} 163h510" stroke="#93b0c3" stroke-dasharray="4 7" stroke-width="1.7"/>
+    <path d="M${tx} 133v60" stroke="#e7f6ff" stroke-dasharray="3 4" stroke-width="1.8"/>
+    <path d="M${tx-5} 129h10l-5 7Z" fill="#e7f6ff"/>
+    <g data-drag="travel" transform="translate(${x} ${y})">
+      <circle r="33" fill="transparent"/>
+      <circle r="23" fill="#062033" stroke="${teal}" stroke-width="1.7"/>
+      <rect x="-13" y="-20" width="26" height="40" rx="5" fill="#0a1524" stroke="#7191ae"/>
+      <circle r="18" fill="url(#gm-hull)"/>
+      <circle r="11" fill="#184461" stroke="#f0fcff"/>
+      <path d="M-5-6L7 0L-5 6L-2 0Z" fill="${teal}"/>
+      <path d="M-29-5l-5 5 5 5M29-5l5 5-5 5" fill="none" stroke="white" stroke-width="2"/>
+    </g>
+    ${label(410,298,'▼ 真实位置   ·   小车为估计位置','#c8dfec','start',16)}
+    ${scaleBar(102,2)}`;
+  }
+  register({
+    id:'mapping',subject:'室内建图',title:'同一堵墙，为什么越扫越厚？',
+    controls:[
+      {key:'travel',label:'行驶距离',min:0,max:10,step:.5,value:8,unit:'m'},
+      {key:'bias',label:'里程计偏高',min:0,max:10,step:1,value:8,unit:'%'},
+      {key:'range',label:'扫描量程',options:[[2.2,'2.2 m'],[3,'3 m'],[4.5,'4.5 m']],value:4.5},
+      {key:'fit',label:'地图拼接方式',options:[[0,'仅里程计'],[1,'逐帧配准']],value:0}
+    ],
+    hint:'左右拖动扫描车，逐帧查看地图',
+    compute:mapRun, scene:mapScene,
+    drag(key,x,y,p,d) {
+      let best=0;
+      for(let i=1;i<=steps;i++) if(Math.abs(x-mapX(d.frames[i].cx)) < Math.abs(x-mapX(d.frames[best].cx))) best=i;
+      return {travel:stride*best};
+    },
+    animate(root,p,d,t) {
+      const f=d.frames[d.k];
+      root.querySelector('[data-gm-sweep]')?.setAttribute('transform',`translate(${mapX(f.cx)} ${mapY(f.cy)}) rotate(${(120*t)%360})`);
+    },
+    theory:`<h3>地图怎么拼起来</h3>
+      <p>扫描车从已知起点沿直线行驶 10 m，每隔 0.5 m 做一次二维扫描。灰线表示真实墙面，三角形标记真实位置，车身显示估计位置。每帧点迹都按当时估计的位置落到地图上。拖动车身可以回看各帧，曲线给出整条路线的定位误差。</p>
+      <h3>先算一遍里程误差</h3>
+      <p>若里程计偏高 8%，实际前进 8 m 时，里程计会报告 8.64 m，车的位置就偏了 64 cm。固定这个结果，保持扫描量程不变，改用逐帧配准，看看哪些墙面重新重合。</p>
+      <h3>配准用什么信息</h3>
+      <p>用里程计预测相邻帧平移量，用前一帧相邻点估计水平或竖直墙段。对当前帧的点，在 18 cm 内找最近的参考点，沿墙面法向取残差中位数，修正平移，重复三轮。每个方向至少要有 5 对匹配，否则沿用该方向的里程计预测。配准过程不读取真实墙面或真实车位。</p>
+      <p>缩短量程驶入长廊，若只看到两面平行于行驶方向的墙，就很难判断前进了多远。重新看到墙角后可以约束新一步的位移，但不会自动消除之前累积的偏差。</p>
+      <h3>实验边界</h3>
+      <p>这是已知航向、轴对齐墙体的二维平移配准。每帧有 144 条等角度射线，取量程内首个交点并加上不超过 1.2 cm 的可重复测距扰动。定位误差是估计车位到真实车位的直线距离。没有模拟真实雷达的稀疏反射、多径，也没有估计转角或执行回环优化，不能代表完整的 SLAM 系统。</p>`
+  });
+})();
+
+;
+(() => {
+  'use strict';
+  const tau = 2 * Math.PI;
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
+  const repeat = (n, fn) => Array.from({length:n}, (_,i) => fn(i)).join('');
+  // Same background realization every time, even when dragging a target.
+  function randomSource(seed) {
+    return () => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      return (seed + 0.5) / 4294967296;
+    };
+  }
+  const db = p => 10 * Math.log10(p);
+  const power = d => 10 ** (d / 10);
+  const seaX = r => 116 + 6.7 * r;
+  const gradients = (id, ...pairs) => pairs.map(([name,a,b,diag]) =>
+    `<linearGradient id="${id}${name}" x2="${diag ? 1 : 0}" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
+  ).join('');
+  const halo = (id, color, strength) => `<radialGradient id="${id}"><stop stop-color="${color}" stop-opacity="${strength}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+
+  function detect(p) {
+    const rng = randomSource(18);
+    const cells = 101, guard = 2, side = 8, N = 2 * side;
+    const extra = side + guard;
+    const alpha = N * ((p.pfa / 100) ** (-1 / N) - 1);
+    // Pad using independent simulated samples. The two tests use the same visible CUTs.
+    const input = Array.from({length:cells+2*extra}, (_,i) =>
+      -Math.log(rng()) * (i-extra < 50 ? 1 : power(7)));
+    input[p.range+extra] += power(p.echo);
+    const data = [], adaptive = [], flat = [], fixedAlarm = [], caAlarm = [];
+    const fixed = power(p.fixed);
+    let hitFixed, hitCa;
+    for (let r = 0; r < cells; r++) {
+      const k = r + extra;
+      let sum = 0;
+      for (let j = guard+1; j <= extra; ++j) sum += input[k-j] + input[k+j];
+      const threshold = alpha * sum / N;
+      data.push([r,db(input[k])]);
+      adaptive.push([r,db(threshold)]);
+      flat.push([r,p.fixed]);
+      if (r === p.range) {
+        hitFixed = input[k] > fixed;
+        hitCa = input[k] > threshold;
+      } else {
+        if (input[k] > fixed) fixedAlarm.push(r);
+        if (input[k] > threshold) caAlarm.push(r);
+      }
+    }
+    const threshold = adaptive[p.range][1], observed = data[p.range][1];
+    const finding = `固定${hitFixed?'检出':'漏检'} · CFAR ${hitCa?'检出':'漏检'}`;
+    const explanation = Math.abs(p.range-50) <= 10 ? '窗内跨过杂波边界，局部平均值会受另一侧影响。'
+      : p.range>=50 ? '浪区的背景功率较高，局部门限也随之升高。'
+      : '平静水域的背景功率低，局部门限随训练单元变化。';
+    const next = p.range < 50 ? ['把船移到浪区',{range:72}]
+      : !hitCa && p.echo < 20 ? ['增强小船回波',{echo:20}]
+      : p.fixed < 16 && fixedAlarm.length ? ['提高固定门限',{fixed:16}]
+      : ['回到平静水域',{range:30,echo:8,fixed:10,pfa:1}];
+    return {
+      hitFixed, hitCa, fixedAlarm, caAlarm, threshold, observed,
+      metrics:[['固定误警',fixedAlarm.length+'','格'],['CFAR 误警',caAlarm.length+'','格']],
+      finding, ok:hitCa && caAlarm.length === 0,
+      reason:`${p.range} m 处总功率 ${observed.toFixed(1)} dB，固定门限 ${p.fixed} dB，CFAR 门限 ${threshold.toFixed(1)} dB。${explanation}`,
+      next,
+      plot:{
+        title:'距离单元功率与检测门限',xLabel:'距离 (m)',yLabel:'功率 (dB)',x:[0,100],y:[-16,22],
+        series:[
+          {name:'回波',color:'#347fb7',type:'line',points:data},
+          {name:'固定',color:'#c97313',type:'line',points:flat,dash:true},
+          {name:'CA-CFAR',color:'#007e73',type:'line',points:adaptive},
+          {name:'小船',color:'#9d4879',type:'scatter',points:[data[p.range]]}
+        ]
+      }
+    };
+  }
+  function harbor(p,d) {
+    const rng = randomSource(7061);
+    const x = seaX(p.range);
+    const ripples = repeat(163,i => {
+      const x = i < 49 ? 454*rng() : 456+415*rng(), y = 112 + 154*rng();
+      const w = 3+15*rng(), h = x < 451 ? 0.9 : 1.5 + 3.6*rng();
+      return `<path d="M${x|0} ${y|0}q${w/2} ${-h} ${w} 0t${w} 0" opacity="${.09+.33*rng()}"/>`;
+    });
+    const skyline = repeat(19,i => {
+      const x = -10+i*15, h = 9+31*rng()|0;
+      return `<path fill="#0c3249" d="M${x} 110v-${h}h${11+i%4}V110Z"/><path stroke="#b4dfef" opacity=".6" stroke-dasharray="2 4" d="M${x+2} ${114-h}h9m-9 6h9"/>`;
+    });
+    return `
+      <defs>
+        ${gradients('cf',['Sky','#0b2034','#386683'],['Sea','#1a5970','#081c31'],['Foam','#9cead9','#237791'],['Hull','#ffb354','#e55c21',1],['Cabin','#f6fbfd','#90bacf',1],['Tower','#ecfff9','#587588',1])}
+        ${halo('cfLight','#80e6ff',.35)}${halo('cfLamp','#ffe29b',.9)}
+        <linearGradient id="cfCone"><stop stop-color="#8efde7" stop-opacity=".44"/><stop offset="1" stop-color="#37f4d0" stop-opacity=".04"/></linearGradient>
+      </defs>
+      <rect width="860" height="113" fill="url(#cfSky)"/>
+      <ellipse cx="593" cy="116" rx="231" ry="129" fill="url(#cfLight)"/>
+      <path fill="#1b4961" d="M150 109l86-18 43 4 33-12 44 9 50-20 48 19 23-3 59 19 64-6 97-28 56 5 107-33v70H150Z"/>
+      <path fill="#133c52" d="M287 111l91-20 75 11 24-6 55 13 136-19 51 4 56-22 85 7v36H287Z"/>
+      ${skyline}
+      <g stroke="#0d3249" fill="none" stroke-width="3">
+        <path d="M202 109V58l-5 13h55l-49-13m15 14v37l-16-31 16 9-16 11m39-27v16"/>
+        <path d="M745 109V59l-13 7h63l-51-7m18 8v42l-17-34 17 9-17 12m41-29v16"/>
+      </g>
+      <g fill="#ffd78d"><circle cx="202" cy="57" r="1.6"/><circle cx="745" cy="58" r="1.6"/>
+        ${repeat(37,i=>`<rect x="${i*24}" y="${105-rng()*3}" width="3" height="1.5" rx=".75"/>`)}
+      </g>
+      <rect width="860" height="203" y="109" fill="url(#cfSea)"/>
+      <path d="M0 109H860" stroke="#7cd5de" opacity=".5"/>
+      <path d="M451 110H860V268H451Z" fill="#b0cfee" opacity=".06"/>
+      <g fill="none" stroke="#9ae8f7" stroke-width="1.4" stroke-linecap="round">${ripples}</g>
+      <path d="M451 85V259" stroke="#bcdae8" stroke-dasharray="4 5" opacity=".65"/>
+      <g font-size="16" font-weight="600" fill="#dbf9ff" text-anchor="middle">
+        <text x="289" y="64">平静水域</text><text x="602" y="64">浪区 · 杂波 +7 dB</text>
+      </g>
+      <path d="M101 154L${x} 118V210Z" fill="url(#cfCone)"/>
+      <path d="M101 154L${x} 168" stroke="#91ffe2" stroke-width="1.6" stroke-dasharray="5 6"/>
+      <g fill="none" stroke-linecap="round" stroke="#68ffdf" stroke-width="2.5">
+        ${repeat(4,i=>`<path data-cf-wave="${i}" d="M-4 -23Q4 0 -4 23" transform="translate(${109+(x-109)*i/4} 154)"/>`)}
+      </g>
+      <g stroke-linejoin="round">
+        <path d="M0 205h112v22H0Z" fill="#354c61"/><path d="M0 200h113v8H0Z" fill="#7592a0"/>
+        <path d="M19 224v34M89 224v27" stroke="#19324a" stroke-width="15"/>
+        <path d="M0 211h112M0 223h112" stroke="#0b2338" stroke-width="2"/>
+        <path d="M27 205l10-74h35l11 74Z" fill="url(#cfTower)"/>
+        <path d="M31 173l2-15h43l2 15Z" fill="#eb6540"/>
+        <rect x="46" y="183" width="16" height="22" fill="#133043" rx="3"/>
+        <path d="M28 131h52v7H28Z" fill="#406179"/>
+        <path d="M49 131V92h9v39Z" fill="#b8d4de"/>
+        <path d="M32 109l48-8 3 10-50 8Z" fill="url(#cfCabin)" stroke="#efffff"/>
+        <rect x="47" y="94" width="13" height="8" rx="2" fill="#315167"/>
+        <path d="M72 153l-13-19 9-6 17 18 10-9 11 28-26 9-7-19Z" fill="#122e46" stroke="#bddcea" stroke-width="2"/>
+        <path d="M90 139l12 28" stroke="#63ffde" stroke-width="3"/>
+        <circle cx="53" cy="91" r="9" fill="url(#cfLamp)"/><circle cx="53" cy="91" r="2.3" fill="#fff8c4"/>
+      </g>
+      <path d="M116 242H786" stroke="#aacad7" stroke-width="1.5"/>
+      <g fill="#cde2ed" font-size="14" text-anchor="middle">
+        ${repeat(11,i=>`<path stroke="#adcddc" d="M${seaX(i*10)} 242v6"/><text x="${seaX(i*10)}" y="264">${i*10}</text>`)}
+        <text x="827" y="264">m</text>
+      </g>
+      <g transform="translate(${x} 0)" data-drag="range" style="cursor:ew-resize;touch-action:none" aria-label="左右拖动小船改变距离">
+        <rect x="-64" y="85" width="128" height="162" fill="transparent"/>
+        <path d="M0 203v38" stroke="#ffc080" stroke-width="2" stroke-dasharray="3 4"/>
+        <path d="M-6 235H6L0 243Z" fill="#ffe3ae"/>
+        <ellipse cx="0" cy="207" rx="62" ry="8.5" fill="#05182d" opacity=".65"/>
+        <g data-cf-boat="" stroke-linejoin="round">
+          <path d="M-49 159v-8h26m44 0h26v8m-86-8v8m76-8v8M-5 139v-29m-14 9H9" fill="none" stroke="#e4f2f3" stroke-width="2"/>
+          <path d="M-4 112l18 5-18 5Z" fill="#ff6f3a"/>
+          <path d="M-25 164v-29h40l10 27Z" fill="url(#cfCabin)" stroke="#e9fbff" stroke-width="2"/>
+          <path d="M-29 133h48v5h-48Z" fill="#f28437"/>
+          <path d="M-19 142h12v10h-12Zm17 0h14l4 10H-2Z" fill="#193e59"/>
+          <path d="M-17 143h6l-6 7Zm18 0h8l-8 8Z" fill="#aeeafa" opacity=".45"/>
+          <path d="M-54 159l75 2 35-6-8 25-13 13h-74l-12-17Z" fill="url(#cfHull)" stroke="#ffd18d" stroke-width="2"/>
+          <path d="M-48 175Q6 183 51 169l-2 6q-38 14-95 5Z" fill="#ffe9c7"/>
+          <path d="M-41 189q52 6 82-2l-11 12h-61Z" fill="#18384f"/>
+          <circle cx="-19" cy="168" r="8" stroke="#fff4d7" stroke-width="5" fill="#ad5329"/>
+          <circle cx="-19" cy="168" r="8" stroke="#ec6337" stroke-width="5" stroke-dasharray="5 7.57" fill="none"/>
+          <g fill="#432f2b" stroke="#ffe6bb" stroke-width="1.2"><circle cx="7" cy="169" r="3"/><circle cx="21" cy="168" r="3"/><circle cx="35" cy="166" r="3"/></g>
+          <circle cx="-5" cy="109" r="11" fill="url(#cfLamp)"/><circle cx="-5" cy="109" r="2.6" fill="#fffdd7"/>
+          <path d="M-54 197q13-6 27 0t27 0t27 0t27 0m-83 7q15-4 40-1" stroke="#c2fffc" fill="none" stroke-linecap="round" stroke-width="2"/>
+        </g>
+        <g transform="translate(0 90)">
+          <rect x="-46" y="-16" width="92" height="27" rx="13.5" fill="#0a2137" stroke="#faca8f"/>
+          <text text-anchor="middle" y="4" fill="#ffe2af" font-weight="700" font-size="17">${p.range} m</text>
+          <path d="M-29-6l-5 4 5 4m58 0 5-4-5-4" stroke="#ffca8e" stroke-width="2" fill="none"/>
+        </g>
+      </g>
+      <g font-size="15" font-weight="600" text-anchor="end">
+        <text x="674" y="295" fill="${d.hitFixed?'#81ffe2':'#ffc07d'}">固定${d.hitFixed?'检出':'漏检'}</text>
+        <text x="832" y="295" fill="${d.hitCa?'#81ffe2':'#ffc07d'}">CA-CFAR ${d.hitCa?'检出':'漏检'}</text>
+      </g>`;
+  }
+  register({
+    id:'cfar',subject:'CFAR 检测',title:'小船开进浪区，门限该跟着变吗？',
+    hint:'左右拖动小船，比较两种门限',
+    controls:[
+      {key:'range',label:'小船距离',min:10,max:100,step:1,value:30,unit:'m'},
+      {key:'echo',label:'目标回波功率',min:0,max:20,step:1,value:8,unit:'dB'},
+      {key:'fixed',label:'固定门限',min:0,max:20,step:1,value:10,unit:'dB'},
+      {key:'pfa',label:'CFAR 标称虚警概率',options:[[0.1,'0.1%'],[1,'1%'],[5,'5%']],value:1}
+    ],
+    compute:detect, scene:harbor,
+    drag(key,x){return {range:clamp(Math.round((x-116)/6.7),10,100)};},
+    animate(root,p,d,t) {
+      const boat = root.querySelector('[data-cf-boat]');
+      const bob = Math.sin(3.2*t) * (p.range < 50 ? 1.1 : 2.8);
+      if (boat) boat.setAttribute('transform',`translate(0 ${bob}) rotate(${bob*.77} 0 195)`);
+      root.querySelectorAll('[data-cf-wave]').forEach((w,i)=>{
+        const u = (t*.67 + i/4) % 1;
+        w.setAttribute('transform',`translate(${104+(seaX(p.range)-104)*u} ${154+14*u}) scale(${.38+.94*u})`);
+        w.setAttribute('opacity',String(.94*Math.sin(Math.PI*u)));
+      });
+    },
+    theory:`<h3>超出门限的点一定是船吗？</h3>
+      <p>只有一艘船。船所在的距离单元超过门限算检出，否则算漏检。其余 100 格里每个超门限的点都记一次误警。两种算法始终看同一帧。水面动画只示意位置，拖船时背景样本固定。</p>
+      <h3>门限如何跟随水面变化？</h3>
+      <p>每格宽 1 m。以静水区的平均噪声功率为 0 dB，50 m 起平均背景功率升高 7 dB。单格背景功率服从指数分布。船的设置值是接收端目标功率，叠加在线性背景功率上，因此图中的总功率还包含噪声。为分开考察距离和强弱，这里不另算传播衰减。</p>
+      <p>CA-CFAR 在待测单元两侧各跳过 2 个保护单元，再各取 8 个训练单元。先在线性功率域求 16 格均值，再乘以 α = 16 × (P<sub>fa</sub><sup>−1/16</sup> − 1)。显示范围外补有相同模型的训练样本。固定门限不随位置改变。</p>
+      <h3>为什么设为 1% 却不一定有一次误警？</h3>
+      <p>标称虚警概率是独立、同分布指数背景下单个无目标单元的理论概率。单帧计数会波动，训练窗跨越杂波边界或包含目标时也会偏离标称值。提高门限可减少误警，也可能漏掉小船。</p>`
+  });
+
+  // Simulated monostatic 60 GHz return in one range bin. Millimetres, seconds.
+  const wavelength = 5, sampleRate = 25, duration = 20;
+  const breathing = (p,t) => p.amp * Math.sin(tau*p.rate*t/60);
+  function shifting(p,t) {
+    const u = t % duration;
+    const bump = (center,half) => Math.abs(u-center) < half ?
+      .5+.5*Math.cos(Math.PI*(u-center)/half) : 0;
+    if (p.motion === 1) return 4.5*bump(4,1.7) - 2.5*bump(12,2.3);
+    if (p.motion === 2) return -6*bump(2,1.5)+8*bump(6,2.25)-5*bump(11,2)+7*bump(16,2.6);
+    return 0;
+  }
+
+  // Compare actual fitted sinusoids, including the intercept. No access to the preset rate.
+  function fitPeriod(samples) {
+    const n = samples.length;
+    const mean = samples.reduce((a,b)=>a+b,0)/n;
+    const y = samples.map(v=>v-mean);
+    const variance = y.reduce((a,b)=>a+b*b,0);
+    let best = {power:-1};
+    for (let rate = 4; rate <= 36; rate += .25) {
+      const step = tau*rate/(60*sampleRate);
+      const ds = Math.sin(step), dc = Math.cos(step);
+      let s=0,c=1,ss=0,cc=0,sc=0,ys=0,yc=0,mS=0,mC=0;
+      for (let i=0; i<n; i++) {
+        ss+=s*s; cc+=c*c; sc+=s*c;
+        ys+=y[i]*s; yc+=y[i]*c; mS+=s; mC+=c;
+        const nextS=s*dc+c*ds;
+        c=c*dc-s*ds; s=nextS;
+      }
+      ss-=mS*mS/n; cc-=mC*mC/n; sc-=mS*mC/n;
+      const det = ss*cc-sc*sc;
+      const a = (ys*cc-yc*sc)/det, b = (yc*ss-ys*sc)/det;
+      const power = ys*a+yc*b;
+      if (power > best.power) best = {rate,power,amplitude:Math.hypot(a,b)};
+    }
+    const residual = Math.sqrt(Math.max(0,variance-best.power)/n);
+    return {...best,mean,residual};
+  }
+  function respiration(p) {
+    const rng = randomSource(853);
+    const displacement = [], truth = [];
+    let lastI, lastQ, unwrapped=0;
+    for (let k=0; k<duration*sampleRate; k++) {
+      const t = k/sampleRate;
+      const actual = breathing(p,t);
+      truth.push(actual);
+      const jitter = (rng()-.5)*.24;
+      // Positive displacement is toward the sensor, under our I/Q sign convention.
+      const phase = .79 + 2*tau*(actual + shifting(p,t) + jitter)/wavelength;
+      const I = Math.cos(phase), Q = Math.sin(phase);
+      if (k) unwrapped += Math.atan2(Q*lastI-I*lastQ, I*lastI+Q*lastQ);
+      displacement.push(unwrapped*wavelength/(2*tau));
+      lastI=I; lastQ=Q;
+    }
+    const fit = fitPeriod(displacement);
+    const moving = fit.residual > .40, weak = fit.amplitude < .25;
+    const ok = !moving && !weak;
+    const finding = moving ? '体动干扰，暂停读数' : weak ? '起伏太弱，暂停读数' : '周期清晰，可以估计';
+    const reason = (moving ? '体动和呼吸都会改变回波相位。单一周期解释不了这段波形，先等身体静下来。'
+      : weak ? '拟合振幅不足 0.25 mm，本实验暂不报数。读不到周期不能说明呼吸停止。'
+      : '从 20 秒模拟回波的相位差还原胸口位移，再搜索最贴合的周期。')
+      + '仅供教学，不用于医疗判断。';
+    const truthMean = truth.reduce((a,b)=>a+b,0)/truth.length;
+    const measured = displacement.map((v,i)=>[i/sampleRate,v-fit.mean]);
+    const peak = Math.max(...measured.map(pair=>Math.abs(pair[1])),p.amp);
+    const extent = Math.max(1,Math.ceil(peak*1.12));
+    return {
+      fit,ok,finding,reason,
+      metrics:[['估计频率',ok?fit.rate.toFixed(1):'—','次/分'],['拟合残差',fit.residual.toFixed(2),'mm']],
+      next:moving ? ['让人物静卧',{motion:0,amp:Math.max(p.amp,1.5)}]
+        : weak ? ['增大胸口起伏',{amp:2}]
+        : ['加入一次体动实验',{motion:1}],
+      plot:{
+        title:'胸口位移',xLabel:'时间 (s)',yLabel:'位移 (mm)',x:[0,20],y:[-extent,extent],
+        series:[
+          {name:'相位还原',type:'line',color:'#247eaf',points:measured},
+          {name:'设定呼吸',type:'line',color:'#cb721f',dash:true,points:truth.map((v,i)=>[i/sampleRate,v-truthMean])}
+        ]
+      }
+    };
+  }
+
+  function duvet(lift) {
+    // Individual quilt seams follow the chest, leaving the feet and pillow stationary.
+    const y = 155-lift;
+    return [
+      `M102 209Q109 175 136 170L146 162Q155 157 172 166Q186 178 220 173Q278 150 302 155Q344 166 384 ${y+9}C417 ${y+6} 434 ${y-3} 462 ${y-2}Q491 ${y-1} 519 ${y+10}L530 214H103Z`,
+      `M109 203Q143 190 176 194T265 181Q288 173 322 180T384 ${y+29}Q448 ${y+10} 523 ${y+27}`,
+      `M193 176q-29 13-27 37M248 166q-30 14-25 47M302 156q-26 15-17 57M352 ${y+10}Q331 ${y+22} 341 213M400 ${y+7}Q379 ${y+28} 395 213M451 ${y-1}Q426 ${y+25} 450 213`,
+      `M475 ${y-2}Q507 ${y+1} 522 ${y+9}Q530 ${y+16} 528 ${y+27}L538 213H507Q506 ${y+32} 493 ${y+22}Q488 ${y+14} 475 ${y-2}Z`,
+      `M482 ${y+1}Q505 ${y+3} 519 ${y+12}Q524 ${y+18} 524 ${y+28}L532 208`,
+      `M124 178Q145 163 157 165M240 169Q279 154 300 158M384 ${y+11}Q440 ${y-4} 469 ${y+1}`
+    ];
+  }
+  function room(p,d) {
+    const rng = randomSource(77), quilt = duvet(0);
+    const knob = 151-21*p.amp;
+    return `
+      <defs>
+        ${gradients('br',['Wall','#081b30','#23455f',1],['Sky','#0a2153','#496c9b'],['Frame','#4a7087','#172f48',1],['Floor','#172f49','#081a2d'],['Wood','#ab775d','#573f45',1],['Metal','#97b7ca','#51657a',1],['Hair','#403747','#151e34',1],['Skin','#ffd9b1','#c47662',1],['Pillow','#ffe8ca','#bf9c93',1],['Sheet','#bed6e4','#708eab'],['Quilt','#61c9c8','#225b7c'],['Trim','#bdf3e0','#4799a3',1],['Shade','#ffe0a4','#efa965'],['Beam','#40f9cf00','#71ffdc60'])}
+        ${halo('brMoonlight','#9ac6ff',.42)}${halo('brGlow','#ffad62',.54)}${halo('brSpot','#64ffda',.93)}
+      </defs>
+      <rect width="860" height="312" fill="url(#brWall)"/>
+      <path d="M0 232H860V312H0Z" fill="url(#brFloor)"/>
+      <path d="M0 230H860" stroke="#5f7988" opacity=".33" stroke-width="4"/>
+      <ellipse cx="409" cy="259" rx="378" ry="14" fill="#061524" opacity=".7"/>
+      <ellipse cx="147" cy="122" rx="202" ry="137" fill="url(#brMoonlight)"/>
+      <g transform="translate(52 54)">
+        <rect x="-5" y="-5" width="181" height="114" rx="5" fill="#0c1c33"/>
+        <rect width="171" height="104" rx="3" fill="url(#brSky)" stroke="#446884" stroke-width="3"/>
+        ${repeat(22,()=>`<circle cx="${6+rng()*157}" cy="${4+rng()*67}" r="${.4+rng()*.8}" fill="#d9e8f8" opacity=".8"/>`)}
+        <circle cx="124" cy="34" r="37" fill="url(#brMoonlight)"/>
+        <path d="M128 16a18 18 0 1 0 13 26a18 18 0 0 1-13-26Z" fill="#ffefcb"/>
+        <path d="M2 93l22-25 9 15 24-24 27 27 36-28 49 28v16H2Z" fill="#2d5277"/>
+        ${repeat(13,i=>{
+          const h=12+19*rng();
+          return `<path d="M${2+i*13} 102v-${h}h12v${h}Z" fill="#132f53"/><path d="M${5+i*13} ${106-h}h7" stroke="#facc8e" stroke-dasharray="2 3" stroke-width="2" opacity=".75"/>`;
+        })}
+        <path d="M73 0V104M0 51H171" stroke="#102842" stroke-width="6"/>
+        <path d="M77 0V104M0 55H170" stroke="#6486a8" opacity=".62"/>
+        <rect x="-12" y="103" width="195" height="7" fill="url(#brFrame)" rx="2"/>
+        <path d="M0 0h42Q31 45 10 71l8 31H-8Z" fill="#294a64"/>
+        <path d="M12 2Q10 44 2 74M26 3Q24 43 7 75l5 25" stroke="#54718a" stroke-width="4" fill="none"/>
+        <path d="M-7 73l19-2" stroke="#f5c889" stroke-width="4"/>
+      </g>
+      <ellipse cx="757" cy="137" rx="184" ry="167" fill="url(#brGlow)"/>
+      <g>
+        <rect x="710" y="191" width="112" height="67" rx="4" fill="url(#brWood)"/>
+        <path d="M718 248v16m97-15v15" stroke="#5d4440" stroke-width="7"/>
+        <rect x="703" y="184" width="126" height="10" rx="3" fill="#d9a275"/>
+        <rect x="720" y="202" width="93" height="30" rx="3" fill="#694842" stroke="#bd896b"/>
+        <circle cx="766" cy="217" r="3.4" fill="#ffc57b"/>
+        <path d="M766 111v65" stroke="#f8c687" stroke-width="5"/>
+        <ellipse cx="766" cy="179" rx="24" ry="5" fill="#dda567"/>
+        <ellipse cx="766" cy="126" rx="37" ry="9" fill="#ffe2a5"/>
+        <path d="M730 126l13-44q23-8 46 0l13 44q-35-7-72 0Z" fill="url(#brShade)" stroke="#ffdd95"/>
+        <path d="M750 84l-6 38m42-1-6-37" stroke="#fff0b1" opacity=".67"/>
+        <path d="M790 127v22" stroke="#e8c990"/><circle cx="790" cy="150" r="3" fill="#ffe3a7"/>
+      </g>
+      <rect x="652" y="112" width="52" height="133" rx="13" fill="url(#brWood)" stroke="#d19d78" stroke-width="1.5"/>
+      <path d="M696 125v93" stroke="#7b5953" stroke-width="3"/>
+      <rect x="93" y="201" width="588" height="34" rx="12" fill="url(#brSheet)" stroke="#cde4ed"/>
+      <path d="M102 221H674" stroke="#64849c" opacity=".8"/>
+      <path d="M119 243v19h18l4-19m499 0v19h18l3-19" fill="#664942"/>
+      <rect x="89" y="229" width="611" height="18" rx="5" fill="url(#brWood)"/>
+      <path d="M96 231H698" stroke="#efba8b" opacity=".7" stroke-width="2"/>
+      <path d="M504 201Q520 172 574 168L645 154Q664 150 676 144Q668 167 677 181Q682 201 665 204L542 207Z" fill="url(#brPillow)" stroke="#f3dcc5" stroke-width="1.5"/>
+      <path d="M560 189Q620 213 660 172M671 161l-7 24 6 10" stroke="#b98b83" stroke-width="2" fill="none"/>
+      <g data-br-person="">
+        <path d="M505 170Q533 166 554 168L582 156L606 185L557 198L521 204Z" fill="url(#brSkin)"/>
+        <path d="M553 169l16-7q14 11 26 16l-16 9Z" fill="#b9685a" opacity=".52"/>
+        <path d="M557 158Q557 151 565 150L573 147Q576 138 582 141L586 139L589 129Q591 126 595 129L603 134Q614 126 635 132Q660 145 648 172Q641 193 615 191L586 181Q560 178 557 158Z" fill="url(#brSkin)" stroke="#efa983"/>
+        <path d="M610 132Q619 116 642 124Q664 130 669 150Q674 169 660 184L664 189Q646 200 628 191L608 181Q595 176 601 167L613 158Q602 153 610 132Z" fill="url(#brHair)"/>
+        <path d="M610 130Q603 122 591 125Q603 132 606 142Q608 154 619 160M624 126q23 2 30 17" stroke="#514152" stroke-linecap="round" stroke-width="4" fill="none"/>
+        <path d="M603 165Q613 160 615 171Q615 182 604 181Q598 181 597 175" fill="#f0af8d"/>
+        <path d="M604 174Q610 168 610 175" stroke="#c1806e" stroke-width="1.6" fill="none"/>
+        <path d="M594 143q6 3 2 10m5-14 2 8" stroke="#593b3a" stroke-linecap="round" stroke-width="2.4" fill="none"/>
+        <ellipse cx="588" cy="160" rx="8" ry="4.7" fill="#ed8b76" opacity=".61"/>
+        <path d="M574 148q5 6 3 9" stroke="#a75853" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+        <path d="M460 166Q521 148 549 163Q558 164 563 182L567 200Q551 209 526 209H452Z" fill="#eaa45b" stroke="#ffd89a" stroke-width="1.6"/>
+        <path d="M522 178q24-12 30 13m-6-24 8 34" stroke="#bd744f" stroke-width="2" fill="none"/>
+      </g>
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <path data-br-quilt="0" d="${quilt[0]}" fill="url(#brQuilt)" stroke="#79dddb" stroke-width="1.6"/>
+        <path data-br-quilt="1" d="${quilt[1]}" fill="none" stroke="#a1eeeb" opacity=".45" stroke-width="1.6"/>
+        <path data-br-quilt="2" d="${quilt[2]}" fill="none" stroke="#a1eeeb" opacity=".45" stroke-width="1.6"/>
+        <path data-br-quilt="3" d="${quilt[3]}" fill="url(#brTrim)" stroke="#beefdd" stroke-width="1.5"/>
+        <path data-br-quilt="4" d="${quilt[4]}" fill="none" stroke="#ecfff7" stroke-dasharray="3 4"/>
+        <path data-br-quilt="5" d="${quilt[5]}" fill="none" stroke="#ccfff3" opacity=".58" stroke-width="2.2"/>
+      </g>
+      <rect x="78" y="152" width="32" height="95" rx="8" fill="url(#brWood)" stroke="#ca9671"/>
+      <path d="M85 158v81" stroke="#edbf94" opacity=".52" stroke-width="2"/>
+      <g>
+        <path d="M439 0v24m34-24v24" stroke="#7198aa" stroke-width="4"/>
+        <rect x="414" y="20" width="84" height="29" rx="8" fill="url(#brMetal)" stroke="#d0eef7"/>
+        <rect x="420" y="24" width="72" height="20" rx="5" fill="#102e43" stroke="#3f6477"/>
+        <circle cx="430" cy="34" r="3" fill="#55ffcf"/>
+        ${repeat(6,i=>`<rect x="${440+i*7.5}" y="29" width="4.5" height="9" fill="#edc074" rx="1"/>`)}
+        <path d="M432 49h48" stroke="#77ffda" stroke-width="3" stroke-linecap="round"/>
+        <text x="510" y="40" font-size="15" fill="#b6dbeb">60 GHz</text>
+      </g>
+      <g data-br-beam="" transform="translate(456 51)">
+        <path d="M-21 0L-42 100Q0 104 42 100L21 0Z" fill="url(#brBeam)"/>
+        <path d="M0 0V102" stroke="#8bffdf" stroke-dasharray="4 5" opacity=".62"/>
+        ${repeat(3,i=>`<path data-br-wave="${i}" transform="translate(0 ${i*29+11})" d="M-25 -4Q0 5 25 -4" stroke="#75ffdd" stroke-width="2" fill="none"/>`)}
+        <ellipse cy="102" rx="26" ry="9" fill="url(#brSpot)"/>
+        <ellipse cy="102" rx="17" ry="4.7" stroke="#b5fff1" stroke-width="1.5" fill="none"/>
+      </g>
+      <g data-drag="amp" style="touch-action:none;cursor:ns-resize" aria-label="上下拖动调节胸口起伏振幅">
+        <rect x="257" y="49" width="109" height="116" fill="transparent"/>
+        <path d="M344 67V151" stroke="#dceaf4" opacity=".7" stroke-width="2"/>
+        <path d="M344 ${knob}V151" stroke="#ffd091" stroke-width="3"/>
+        ${repeat(5,i=>`<path d="M350 ${67+i*21}h6" stroke="#cbe8f6" stroke-width="1.5"/>`)}
+        <g transform="translate(344 ${knob})">
+          <circle r="13" fill="#e5934e" stroke="#ffdaab" stroke-width="2"/>
+          <path d="M-4-3l4-4 4 4m-8 6 4 4 4-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="-92" y="-14" width="72" height="28" rx="8" fill="#112b40" stroke="#e7aa6c"/>
+          <text x="-56" y="5" fill="#ffd6a8" font-size="15" font-weight="650" text-anchor="middle">${p.amp.toFixed(1)} mm</text>
+        </g>
+      </g>
+      <g transform="translate(622 75)" text-anchor="middle">
+        <rect x="-82" y="-18" width="164" height="36" rx="18" fill="#0b2339" opacity=".91" stroke="${d.ok?'#60daca':'#f7bb77'}"/>
+        <text y="6" font-size="16" font-weight="600" fill="${d.ok?'#93f6e5':'#ffd099'}">${d.ok ? '估计 '+d.metrics[0][1]+' 次/分':'暂停读数'}</text>
+      </g>
+      <text x="830" y="294" fill="#ccdfed" text-anchor="end" font-size="15">起伏已放大 · 仅供教学</text>`;
+  }
+  register({
+    id:'breath',subject:'呼吸微动',title:'胸口只动几毫米，雷达怎么测出节奏？',
+    hint:'上下拖动橙色滑块，调节起伏',
+    controls:[
+      {key:'amp',label:'起伏振幅',min:0,max:4,step:.1,value:2,unit:'mm'},
+      {key:'rate',label:'设定频率',min:6,max:30,step:1,value:15,unit:'次/分'},
+      {key:'motion',label:'额外体动',options:[[0,'静卧'],[1,'偶尔挪身'],[2,'频繁挪身']],value:0}
+    ],
+    compute:respiration,scene:room,
+    drag(key,x,y){return {amp:clamp(Math.round((151-y)*10/21)/10,0,4)};},
+    animate(root,p,d,t) {
+      const motion = shifting(p,t);
+      const lift = 3.3*breathing(p,t)+1.7*motion;
+      const quilt = duvet(lift);
+      root.querySelectorAll('[data-br-quilt]').forEach((el,i)=>el.setAttribute('d',quilt[i]));
+      const person = root.querySelector('[data-br-person]'), beam = root.querySelector('[data-br-beam]');
+      if (person) person.setAttribute('transform',`translate(${motion*.68} ${-motion*.78}) rotate(${motion*.66} 590 175)`);
+      if (beam) beam.setAttribute('transform',`translate(456 51) scale(1 ${(102-lift)/102})`);
+      root.querySelectorAll('[data-br-wave]').forEach((el,i)=>{
+        const u = (t*1.2+i/3)%1;
+        el.setAttribute('transform',`translate(0 ${5+95*u}) scale(${.7+u*.61})`);
+        el.setAttribute('opacity',String(Math.sin(Math.PI*u)));
+      });
+    },
+    theory:`<h3>为什么毫米级位移也看得见？</h3>
+      <p>设雷达对准胸口，单个距离单元里只有一个主要反射面。60 GHz 对应约 5 mm 波长。电波要往返一次，所以沿视线靠近雷达 Δx 时，在本实验的符号约定下，相位变化为 Δφ = 4πΔx / λ。位移 1 mm 就对应约 144°。</p>
+      <h3>从相位还原位移</h3>
+      <p>以每秒 25 个样本模拟 20 秒的复数 I/Q 回波，加入等效位移抖动。相邻样本相乘时将前一个取共轭，取辐角后累加，乘以 λ / 4π 并去均值，就得到蓝线。相邻位移变化需小于 λ / 4 才能避免相位差混叠。橙色虚线只显示设定的呼吸分量，也去掉了均值。</p>
+      <h3>什么时候应该停下读数？</h3>
+      <p>只用蓝线做正弦拟合，在每分钟 4 到 36 次之间以 0.25 次为步长搜索。拟合振幅小于 0.25 mm，或残差均方根大于 0.40 mm，就隐藏结果。把振幅拖到零，或选“频繁挪身”，观察这两种情况。</p>
+      <p>这些数值只是本仿真的演示条件。真实场景中，其他周期运动也可能通过拟合，单靠周期无法确认信号来源。本实验不采集人体数据，不能用于医疗判断。</p>`
+  });
+})();
+
+;
+const fontFamily='"Segoe UI","Microsoft YaHei",sans-serif';
+function prepare(c,w=c.clientWidth,h=c.clientHeight,ratio=Math.min(3,window.devicePixelRatio||1)){
+ c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);
+ const g=c.getContext('2d');g.setTransform(ratio,0,0,ratio,0,0);return g;
+}
+const short=(n,d=2)=>Math.abs(n)<1e-8?'0':String(+n.toFixed(d));
+const textAt=(g,v,x,y,c='#506779',s=13,align='left',w=400)=>{
+ g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';g.font=w+' '+s+'px '+fontFamily;g.fillText(v,x,y);
+};
+function scaleMarks([a,b],n){
+ const dx=(b-a)/n,ten=10**Math.floor(Math.log10(dx)),step=ten*([1,2,2.5,5,10].find(t=>t>=dx/ten-1e-8)||10);
+ const values=[];for(let i=Math.ceil(a/step-1e-8);i*step<=b+step*1e-8;i++)values.push(i*step);return values;
+}
+function unified(items){
+ const out={};
+ for(const dim of ['x','y'])out[dim]=[Math.min(...items.map(r=>r.plot[dim][0])),Math.max(...items.map(r=>r.plot[dim][1]))];
+ return out;
+}
+function nearest(series,val){
+ return series.map(s=>{
+  let point=null;
+  for(const p of s.points){
+   if(p?.every(Number.isFinite)&&(!point||Math.abs(p[0]-val)<Math.abs(point[0]-val)))point=p;
+  }
+  return {s,point};
+ }).filter(r=>r.point);
+}
+function plotData(ctx,plot,w,h,bounds=plot,pointer=null,print=false){
+ const {x,y}=bounds,small=w<500,fs=print?15:small?10.4:12;
+ const L=print?60:small?35:44,R=w-(print?32:small?15:22),T=print?38:24,B=h-(print?31:24);
+ const X=v=>L+(v-x[0])*(R-L)/(x[1]-x[0]),Y=v=>B-(v-y[0])*(B-T)/(y[1]-y[0]);
+ const line=(a,b,c,d,color='#e0e9ee',lw=1)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineWidth=lw;ctx.strokeStyle=color;ctx.stroke()};
+ const dot=(a,b,color,r)=>{ctx.beginPath();ctx.arc(a,b,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.4;ctx.stroke()};
+ ctx.save();
+ textAt(ctx,plot.yLabel,2,T-15,'#536d82',fs);
+ textAt(ctx,plot.xLabel,R,T-15,'#536d82',fs,'right');
+ for(const k of scaleMarks(y,Math.max(3,(B-T)/25))){
+  line(L,Y(k),R,Y(k));textAt(ctx,short(k,3),L-8,Y(k),'#526b80',fs,'right');
+ }
+ for(const k of scaleMarks(x,Math.min(13,Math.max(4,(R-L)/(small?46:68))))){
+  line(X(k),T,X(k),B,k===0?'#a6b9c5':'#e4eaef');
+  textAt(ctx,short(k),X(k),B+fs+3,'#526b80',fs,'center');
+ }
+ line(L,T,L,B);line(L,B,R,B,'#c0d2db');
+ ctx.beginPath();ctx.rect(L-5,T-6,R-L+10,B-T+12);ctx.clip();
+ for(const s of plot.series){
+  ctx.setLineDash(s.dash?[6,4]:[]);
+  if(s.type==='stem'||s.type==='scatter'){
+   for(const [a,b] of s.points){
+    if(!Number.isFinite(b))continue;
+    if(s.type==='stem')line(X(a),B,X(a),Y(b),s.color,s.dash?1.6:2.6);
+   }
+   ctx.setLineDash([]);
+   for(const [a,b] of s.points)if(Number.isFinite(b))dot(X(a),Y(b),s.color,s.type==='stem'||s.points.length<15?4.8:2.3);
+  }else{
+   const path=new Path2D();let begun=false;
+   for(const p of s.points){
+    if(!p||!p.every(Number.isFinite)){begun=false;continue}
+    if(begun)path.lineTo(X(p[0]),Y(p[1]));
+    else path.moveTo(X(p[0]),Y(p[1]));
+    begun=true;
+   }
+   ctx.strokeStyle=s.color;ctx.lineWidth=print?2.6:small?1.7:2.1;ctx.lineJoin='round';ctx.stroke(path);
+   if(s.points.length===1)dot(X(s.points[0][0]),Y(s.points[0][1]),s.color,4);
+   ctx.setLineDash([]);
+  }
+ }
+ const info=[];
+ if(pointer!==null){
+  const val=x[0]+Math.min(1,Math.max(0,(pointer-L)/(R-L)))*(x[1]-x[0]);
+  line(X(val),T,X(val),B,'#7692a9');
+  const hits=nearest(plot.series,val);
+  const best=Math.min(...hits.map(m=>Math.abs(m.point[0]-val)));
+  hits.forEach(({s,point:[a,b]})=>{
+   if(Math.abs(a-val)>best+(x[1]-x[0])*.024)return;
+   dot(X(a),Y(b),s.color,4);
+   info.push(s.name+'   '+short(a,3)+'  /  '+short(b,3));
+  });
+ }
+ ctx.restore();return info;
+}
+function drawCanvas(el,result,bounds,pointer=null){
+ if(!el.clientWidth||!el.clientHeight)return [];
+ return plotData(prepare(el),result.plot,el.clientWidth,el.clientHeight,bounds||result.plot,pointer);
+}
+function graphLegend(plot){
+ return plot.series.map(s=>'<span><i style="--curve:'+s.color+';border-top-style:'+(s.dash?'dashed':'solid')+'"></i>'+s.name+'</span>').join('');
+}
+function png(items,subject){
+ const width=1200,height=84+items.length*487+58,canvas=document.createElement('canvas');
+ const g=prepare(canvas,width,height,2),bounds=unified(items);
+ g.fillStyle='#fff';g.fillRect(0,0,width,height);
+ textAt(g,'RadarLab Pro',44,44,'#007869',27,'left',720);
+ textAt(g,subject+'  /  '+items[0].plot.title,275,44,'#172f42',24,'left',650);
+ textAt(g,'教学仿真  ·  '+(items.length===1?'实验结果':'同轴对照'),1153,44,'#486677',17,'right');
+ items.forEach((r,i)=>{
+  const top=85+i*487;
+  g.fillStyle='#eff6f6';g.fillRect(40,top,width-80,53);
+  textAt(g,(items.length===1?'':i?'对照组   ':'基准组   ')+r.settings,55,top+26,'#143649',18,'left',600);
+  let x=58;
+  r.plot.series.forEach(s=>{
+   g.fillStyle=s.color;g.fillRect(x,top+76,20,4);
+   textAt(g,s.name,x+28,top+77,s.color,16,'left',600);x+=g.measureText(s.name).width+60;
+  });
+  g.save();g.translate(40,top+96);plotData(g,r.plot,width-80,308,bounds,null,true);g.restore();
+  textAt(g,r.finding,56,top+438,'#007567',21,'left',650);
+  textAt(g,r.metrics.map(([k,v,u])=>k+'  '+v+' '+u).join('       '),1144,top+438,'#304b62',18,'right',520);
+ });
+ textAt(g,'图中数值来自教学模型，仅用于比较给定假设下的实验结果。',45,height-34,'#597285',16);
+ return canvas;
+}
+function makeCsv(r){
+ const quote=s=>'"'+String(s).replaceAll('"','""')+'"';
+ return '\ufeff'+['series,'+quote(r.plot.xLabel)+','+quote(r.plot.yLabel)+',configuration',
+ ...r.plot.series.flatMap(s=>s.points.filter(p=>p&&p.every(Number.isFinite)).map(([x,y])=>[quote(s.name),x,y,quote(r.settings)].join(',')))].join('\r\n');
+}
+function pythonFigure(r){
+ // Embed only series generated by the model, never imported files or web content.
+ const contents=JSON.stringify(r.plot);
+ return [
+ '# -*- coding: utf-8 -*-',
+ '# RadarLab Pro 教学仿真的图表数据快照。重新绘图需要 matplotlib。',
+ '# '+r.settings,
+ 'import json',
+ 'import matplotlib.pyplot as plt',
+ 'plt.rcParams["font.sans-serif"] = ["Microsoft YaHei","PingFang SC","Noto Sans CJK SC","SimHei","DejaVu Sans"]',
+ 'plt.rcParams["axes.unicode_minus"] = False',
+ 'd = json.loads('+JSON.stringify(contents)+')',
+ 'fig, ax = plt.subplots(figsize=(10,4.8), constrained_layout=True)',
+ 'for s in d["series"]:',
+ '    if not s["points"]: continue',
+ '    x,y = zip(*s["points"])',
+ '    kw = dict(label=s["name"],color=s["color"])',
+ '    if s.get("type") == "stem":',
+ '        ax.vlines(x, d["y"][0], y, colors=s["color"],linestyles="dashed" if s.get("dash") else "solid")',
+ '    if s.get("type") in ("stem","scatter"): ax.scatter(x,y,**kw)',
+ '    else: ax.plot(x,y,ls="--" if s.get("dash") else "-", **kw)',
+ 'ax.set(title=d["title"], xlabel=d["xLabel"], ylabel=d["yLabel"], xlim=d["x"], ylim=d["y"])',
+ 'ax.grid(alpha=0.2)',
+ 'ax.legend()',
+ 'plt.show()',''].join('\n');
+}
+
+;
+const $l=id=>document.getElementById(id);
+const icon7=id=>'<svg class="ic"><use href="#'+id+'"/></svg>';
+const defs=[
+ ['range','双目标测距','测距','M2 15h4l3-10 4 15 3-9 2 4h4'],
+ ['speed','多普勒测速','测速','M3 18a10 10 0 1 1 18 0H3zM12 15l5-6M6 12H4m16 0h-2M12 6V4'],
+ ['angle','阵列测角','测角','M3 19h18M3 19L16 4M10 11a10 10 0 0 1 4 8M7 15a6 6 0 0 1 2 4'],
+ ['cfar','CFAR 检测','检测','M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M2 12h20M9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0'],
+ ['multipath','多径虚像','多径','M2 4h20M3 18L12 5l9 13m-18 0h18M16 17l5 1-1-5'],
+ ['breath','呼吸微动','微动','M3 12h4l2-5 4 10 2-5h6M5 17l7 5 7-5M3 8C2 3 8 0 12 5c4-5 10-2 9 3'],
+ ['mapping','室内建图','建图','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3V5m7-3v17m6 3V5']
+];
+const switcher=$l('experiments'),arena=$l('playground'),drawing=$l('drawing'),chart=$l('diagram'),modal7=$l('details');
+const presets=new Map(),pins=new Map();
+let active,params7,value,ref,request,view,drag7,paused7=matchMedia('(prefers-reduced-motion: reduce)').matches,popupTimer,time=0,prev=0;
+const controlsOf=a=>Object.fromEntries(a.controls.map(c=>[c.key,c.value]));
+function configText(s){
+ return active.controls.map(c=>c.label+' '+(c.options?c.options.find(o=>o[0]===s[c.key])[1]:s[c.key]+(c.unit||''))).join(' · ');
+}
+function calc7(s){
+ const d=active.compute({...s});return {...d,p:{...s},settings:configText(s)};
+}
+function normalize(s,delta){
+ const next={...s};
+ for(const c of active.controls){
+   const x=delta?.[c.key];
+   if(x===undefined||!Number.isFinite(x))continue;
+   if(c.options){if(c.options.some(o=>o[0]===x))next[c.key]=x}
+   else next[c.key]=+Math.min(c.max,Math.max(c.min,c.min+Math.round((x-c.min)/c.step)*c.step)).toFixed(6);
+ }
+ return next;
+}
+function update7(delta){
+ const next=normalize(params7,delta);
+ if(active.controls.every(c=>next[c.key]===params7[c.key]))return;
+ params7=next;presets.set(active.id,next);render7();
+}
+function makeControls(){
+ const html=active.controls.map(c=>{
+  const uid='r-'+c.key;
+  if(c.options)return '<div class="ctrl"><div class="field" id="'+uid+'">'+c.label+'</div><div class="choices" role="group" aria-labelledby="'+uid+'">'+c.options.map(([n,t])=>'<button data-choice="'+c.key+'" data-num="'+n+'">'+t+'</button>').join('')+'</div></div>';
+  return '<div class="ctrl"><div class="field"><label for="'+uid+'">'+c.label+'</label><output for="'+uid+'" id="val-'+c.key+'"></output></div><div><input type="range" id="'+uid+'" data-slider="'+c.key+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'"><div class="minmax"><span>'+c.min+' '+c.unit+'</span><span>'+c.max+' '+c.unit+'</span></div></div></div>';
+ }).join('');
+ $l('controls').innerHTML=html;
+}
+$l('controls').oninput=e=>{if(e.target.dataset.slider)update7({[e.target.dataset.slider]:+e.target.value})};
+$l('controls').onclick=e=>{const el=e.target.closest('[data-choice]');if(el)update7({[el.dataset.choice]:+el.dataset.num})};
+function sync7(){
+ for(const c of active.controls){
+  if(c.options)continue;
+  const n=params7[c.key],el=$l('r-'+c.key);
+  el.value=n;el.style.setProperty('--progress',100*(n-c.min)/(c.max-c.min)+'%');
+  $l('val-'+c.key).textContent=n+' '+c.unit;el.setAttribute('aria-valuetext',n+' '+c.unit);
+ }
+ for(const opt of $l('controls').querySelectorAll('[data-choice]'))opt.setAttribute('aria-pressed',params7[opt.dataset.choice]===+opt.dataset.num);
+}
+function pinInfo(){
+ ref=pins.get(active.id);
+ $l('freeze').classList.toggle('active',!!ref);
+ $l('freeze').querySelector('span').textContent=ref?'更新基准':'固定当前结果';
+ $l('record').textContent=ref?'已固定　'+ref.settings:'教学仿真　·　'+value.settings;
+}
+function render7(){
+ value=calc7(params7);
+ sendPreview(active.id,params7,value.finding);
+ sync7();
+ drawing.innerHTML=active.scene(params7,value);
+ active.animate?.(drawing,params7,value,time);
+ $l('metrics').innerHTML=value.metrics.map(([k,v,u])=>'<div>'+k+'<strong class="'+(String(v).length>6?'long':'')+'">'+v+' <span>'+(u||'')+'</span></strong></div>').join('');
+ for(const k of ['decision','quick']){
+  $l(k).textContent=value.finding;$l(k).classList.toggle('ok',value.ok);
+ }
+ $l('explanation').textContent=value.reason;
+ $l('try').innerHTML='<span>'+value.next[0]+'</span>'+icon7('right');
+ $l('chartName').textContent=value.plot.title;
+ $l('keys').innerHTML=graphLegend(value.plot);
+ $l('plotInfo').textContent=value.info||'轻触或移动指针，读取图上数值';
+ $l('scopeTip').hidden=true;
+ chart.setAttribute('aria-label',value.plot.title+'，'+value.finding+'。可用左右方向键读数。');
+ pinInfo();drawCanvas(chart,value);
+}
+function runMotion(){
+ cancelAnimationFrame(request);
+ if(!active)return;
+ $l('animate').hidden=!active.animate;
+ $l('animate').innerHTML=icon7(paused7?'play':'pause');
+ $l('animate').setAttribute('aria-label',paused7?'播放动画':'暂停动画');
+ if(!visibleLab||!active.animate||paused7||document.hidden||modal7.open)return;
+ prev=0;
+ const move=t=>{
+  if(t-prev>=33){
+   if(prev)time+=Math.min(.1,(t-prev)/1000);
+   active.animate(drawing,params7,value,time);
+   prev=t;
+  }
+  request=requestAnimationFrame(move);
+ };
+ request=requestAnimationFrame(move);
+}
+$l('animate').onclick=()=>{paused7=!paused7;runMotion()};
+document.addEventListener('visibilitychange',runMotion);window.addEventListener('lab-motion',runMotion);
+const zoomScene=$l('zoomScene'), sceneBox=$l('arena'), panScene=sceneBox.querySelector('.panScene');
+function expandScene(zoom){
+ sceneBox.classList.toggle('zoomed',zoom);
+ zoomScene.setAttribute('aria-pressed',String(zoom));
+ zoomScene.textContent=zoom?'缩小场景':'放大场景';
+ if(!active)return;
+ $l('how').textContent=zoom?'滑动空白处平移，拖动目标调参数':active.hint;
+ if(zoom){
+  const obj=drawing.querySelector('[data-drag]');
+  const rect=obj?.getBoundingClientRect(),pane=panScene.getBoundingClientRect();
+  panScene.scrollLeft=rect?rect.left+rect.width/2-pane.left-pane.width/2:(panScene.scrollWidth-pane.width)/2;
+ }else panScene.scrollLeft=0;
+}
+zoomScene.onclick=()=>expandScene(!sceneBox.classList.contains('zoomed'));
+matchMedia('(max-width:955px)').addEventListener('change',()=>expandScene(false));
+const newToast=msg=>{
+ $l('toast').textContent=msg;$l('toast').hidden=false;
+ clearTimeout(popupTimer);popupTimer=setTimeout(()=>$l('toast').hidden=true,2400);
+};
+function plotTip(x){
+ if(!active)return;
+ const arr=drawCanvas(chart,value,null,x),out=$l('scopeTip');
+ out.hidden=!arr.length;
+ if(!out.hidden){
+  out.textContent=arr.join('\n');
+  out.style.left=Math.max(0,Math.min(chart.clientWidth-out.offsetWidth-2,x+14))+'px';
+ }
+}
+let readingX=0;
+chart.onpointerdown=chart.onpointermove=e=>{readingX=e.clientX-chart.getBoundingClientRect().left;plotTip(readingX)};
+chart.onpointerleave=chart.onblur=()=>plotTip(null);
+chart.onkeydown=e=>{
+ if(e.key==='Escape')plotTip(null);
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();readingX=Math.max(0,Math.min(chart.clientWidth,readingX+(e.key==='ArrowRight'?6:-6)));plotTip(readingX);
+ }
+};
+function dragMove(e){
+ const spot=new DOMPoint(e.clientX,e.clientY).matrixTransform(arena.getScreenCTM().inverse());
+ update7(active.drag(drag7.key,spot.x,spot.y,params7,value));
+}
+arena.onpointerdown=e=>{
+ const item=e.target.closest('[data-drag]');if(!item||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();arena.setPointerCapture(e.pointerId);
+ drag7={key:item.dataset.drag,id:e.pointerId};
+};
+arena.onpointermove=e=>{if(drag7?.id===e.pointerId)dragMove(e)};
+arena.onlostpointercapture=()=>drag7=null;
+$l('restore').onclick=()=>{params7=controlsOf(active);presets.set(active.id,params7);render7()};
+$l('try').onclick=()=>update7(value.next[1]);
+$l('freeze').onclick=()=>{pins.set(active.id,value);pinInfo();newToast('已固定当前参数，调整后可对比两组结果。')};
+function show7(title,html,wide=false){
+ $l('dialogName').textContent=title;
+ $l('dialogContent').innerHTML=html;
+ modal7.classList.toggle('wide',wide);modal7.showModal();modal7.scrollTop=0;runMotion();
+}
+function hide7(){modal7.close()}
+modal7.querySelector('.close').onclick=hide7;
+modal7.onclick=e=>{if(e.target!==modal7)return;const r=modal7.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hide7()};
+modal7.onclose=()=>{view=null;$l('dialogContent').replaceChildren();runMotion()};
+$l('theory').onclick=()=>show7(active.subject+' · 实验原理',active.theory);
+function getPair(){
+ if(ref)return [ref,value];
+ return [value,calc7(normalize(params7,value.next[1]))];
+}
+function viewRedraw(){
+ if(!modal7.open||!view)return;
+ const common=unified(view);
+ modal7.querySelectorAll('canvas').forEach((el,i)=>drawCanvas(el,view[i],common));
+}
+function pair7(){
+ view=getPair();
+ const same=view[0].settings===view[1].settings;
+ let html='<p>'+(ref?(same?'两组参数相同。关闭后试着改一个参数，再查看差异。':'第一组是固定的基准，第二组是当前结果。'):'用当前参数和建议的下一次实验做同轴对照。可以直接应用第二组参数。')+'</p><div class="pair">';
+ html+=view.map((r,i)=>'<article><h3>'+(ref?(i?'当前':'基准'):(i?'建议':'当前'))+' · '+r.finding+'</h3><small>'+r.settings+'</small><div class="graphKey">'+graphLegend(r.plot)+'</div><canvas></canvas><strong>'+r.metrics.map(([k,v,u])=>k+' '+v+' '+u).join('　')+'</strong><p class="context">'+r.reason+'</p></article>').join('');
+ html+='</div><div class="dialogBtns">'+(ref?'<button id="free">取消固定</button>':'<button id="adopt" class="outline">应用建议参数</button>')+'<button class="primary" id="pairPNG">'+icon7('export')+'导出对照图 PNG</button></div>';
+ show7(active.subject+' · 实验对照',html,true);viewRedraw();
+ if(ref)$l('free').onclick=()=>{pins.delete(active.id);pinInfo();hide7()};
+ else $l('adopt').onclick=()=>{update7(view[1].p);hide7()};
+ $l('pairPNG').onclick=()=>export7('both');
+}
+$l('pairView').onclick=pair7;
+$l('larger').onclick=()=>{
+ view=[value];show7(value.plot.title,'<p>'+value.settings+'</p><div class="graphKey">'+graphLegend(value.plot)+'</div><canvas class="enlarged"></canvas><div class="callout">'+value.finding+'。'+value.reason+'</div>',true);viewRedraw();
+};
+function openList(b){
+ $l('suiteExports').hidden=!b;$l('downloads').setAttribute('aria-expanded',b);
+}
+$l('downloads').onclick=()=>openList($l('suiteExports').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.drop'))openList(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$l('suiteExports').hidden){openList(false);$l('downloads').focus()}});
+function export7(kind){
+ const prefix='RadarLab-'+active.id;
+ const save=(blob,name)=>{
+  const anchor=document.createElement('a');anchor.href=URL.createObjectURL(blob);anchor.download=prefix+name;
+  document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(anchor.href),15000);
+ };
+ if(kind==='csv')save(new Blob([makeCsv(value)],{type:'text/csv;charset=utf-8'}),'.csv');
+ if(kind==='py')save(new Blob([pythonFigure(value)],{type:'text/plain;charset=utf-8'}),'.py');
+ if(kind==='one'||kind==='both'){
+   const both=kind==='both';png(both?getPair():[value],active.subject).toBlob(b=>save(b,both?'-comparison.png':'.png'));
+ }
+}
+$l('suiteExports').onclick=e=>{
+ if(!e.target.dataset.out)return;openList(false);
+ if(e.target.dataset.out==='both'&&!ref){pair7();return}
+ export7(e.target.dataset.out);
+};
+new ResizeObserver(()=>{if(active)drawCanvas(chart,value)}).observe(chart);
+window.addEventListener('resize',viewRedraw);
+switcher.innerHTML=defs.map(([id,label,shortLabel,path])=>'<a href="#'+id+'" aria-label="'+label+'"><svg class="ic" aria-hidden="true"><path d="'+path+'"/></svg><span>'+label+'</span></a>').join('');
+const phone=matchMedia('(max-width:590px)');
+function tabs7(){Array.from(switcher.children).forEach((a,i)=>{a.lastChild.textContent=defs[i][phone.matches?2:1]})}
+phone.addEventListener('change',tabs7);tabs7();
+function route(){
+ const hash=location.hash.slice(1),key=hash==='range'||labs.has(hash)?hash:'speed';
+ const i=defs.findIndex(d=>d[0]===key);
+ const special=key==='range';
+ active=labs.get(key);
+ if(modal7.open)hide7();if($l('modal').open)$l('modal').close();
+ openList(false);$l('exportMenu').hidden=true;$l('exportBtn').setAttribute('aria-expanded','false');
+ $l('toast').hidden=true;
+ drag7=null;expandScene(false);
+ Array.from(switcher.children).forEach((a,k)=>{if(k===i)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $l('oldNav').hidden=!special;$l('oldLab').hidden=!special;
+ $l('newLab').hidden=special;$l('newNav').hidden=special;
+ document.title=defs[i][1]+' · 虚拟雷达实验室 | RadarLab Pro';
+ if(active){
+  params7=presets.get(key)||controlsOf(active);
+  if (!presets.has(key) && labQuery.get('from')===key) {
+   const values=Object.fromEntries([...labQuery].filter(([,v])=>v!=='').map(([k,v])=>[k,Number(v)]));
+   params7=normalize(params7,values);
+  }
+  const course={speed:'doppler',angle:'aoa',cfar:'cfar',multipath:'multipath',breath:'vital',mapping:'autonomous-slam'};
+  $l('labCourse').href='../lessons/'+course[key]+'.html';
+  $l('labCourse').textContent='学习'+defs[i][2]+'原理 ↗';
+  time=0;
+  $l('subject').innerHTML='实验 0'+(i+1)+' <i></i> '+active.subject;
+  $l('question').textContent=active.title;
+  $l('how').textContent=active.hint;arena.setAttribute('aria-label',active.hint);
+  makeControls();render7();
+  const next=defs[(i+1)%defs.length];
+  $l('advance').innerHTML=(i===defs.length-1?'回到':'下个实验　')+next[1]+icon7('right');
+  $l('advance').onclick=()=>location.hash=next[0];
+ }
+ runMotion();window.dispatchEvent(new Event('experimentchange'));window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 const key='radarlab-pro-desk-history-v1';
 const known = item => item && typeof item.title==='string' && typeof item.href==='string'
   && item.title.length<=240 && item.href.length<=420
-  && /^(?:#[\w/-]+|(?:\.\/lessons\/[\w-]+\.html|\?lesson=[\w-]+)(?:#[\w-]+)?|https:\/\/[^\s]+)$/.test(item.href);
+  && /^(?:#[\w/-]+|(?:\.\/lessons\/[\w-]+\.html|\?lesson=[\w-]+)(?:#[\w-]+)?|\.\/lab\/(?:\?[A-Za-z0-9.&=_-]{1,240})?#(?:range|speed|angle|cfar|multipath|breath|mapping)|https:\/\/[^\s]+)$/.test(item.href);
 function readVisits(){
   try{return JSON.parse(localStorage.getItem(key)||'[]').filter(known).slice(0,4)}catch{return []}
 }
@@ -11,7 +11,9 @@ function storeVisits(items){
 const pageKey = href => href.startsWith('?lesson=') ? './lessons/'+href.slice(8).split('#')[0]+'.html' : href.split('#')[0];
 function updated(visits, v){
   const page=pageKey(v.href);
-  const samePage=x=>page.startsWith('./lessons/') && pageKey(x.href)===page;
+  const samePage=x=>page.startsWith('./lab/')
+    ? x.href.startsWith('./lab/') && x.href.split('#')[1]===v.href.split('#')[1]
+    : page.startsWith('./lessons/') && pageKey(x.href)===page;
   return [v,...visits.filter(x=>x.href!==v.href && !samePage(x))].slice(0,4);
 }
 export function rememberReading(current) {

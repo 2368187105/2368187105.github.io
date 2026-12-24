@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#edf2f6">
-<meta name="description" content="RadarLab Pro 毫米波雷达工具台，支持 FMCW 参数对比、距离谱分析和三维点云回放，提供交互实验、专业课程、论文和代码检索。">
+<meta name="description" content="RadarLab Pro 毫米波雷达工具台，支持 FMCW 参数对比、距离谱分析和三维点云回放，提供七项虚拟雷达实验、专业课程、论文和代码检索。">
 <title>RadarLab Pro · 毫米波雷达工具台</title>
 <link rel="canonical" href="https://2368187105.github.io/RadarLab-Pro/">
 <link rel="stylesheet" href="./assets/radarlab.css?v=20261215-26">
@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="./assets/lab-share.css?v=1">
 <link rel="stylesheet" href="./assets/bench.css?v=7">
 <link rel="stylesheet" href="./assets/first-week.css?v=1">
+<link rel="stylesheet" href="./assets/home-lab.css?v=1">
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
@@ -28,6 +29,7 @@
   <nav class="nav" aria-label="主导航">
     <div class="navlabel">工具</div>
     <button class="active" data-tab="overview"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#overview"/></svg>工具首页</button>
+    <a class="vl-nav" href="./lab/#speed" data-visit="多普勒测速"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1l-6-10V3M8 14h8"/></svg>虚拟实验室</a>
     <button data-tab="bench"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>雷达分析</button>
     <div class="navlabel">学习</div>
     <button data-tab="roadmap"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#roadmap"/></svg>学习路线</button>
@@ -49,26 +51,44 @@
 <main id="main">
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top tool-hero">
-    <div class="eyebrow">毫米波雷达　/　信号处理　/　智能感知</div>
-    <h1>RadarLab Pro <span>雷达工具台</span></h1>
+    <h1>RadarLab <em>Pro</em><span>毫米波雷达工具台</span></h1>
     <form id="deskForm" role="search" autocomplete="off">
-      <svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#search"/></svg><input type="search" id="hubSearch" aria-label="搜索雷达资料和工具" placeholder="搜工具、论文，或问“雷达怎么测距”" maxlength="180" spellcheck="false">
+      <svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#search"/></svg><input type="search" id="hubSearch" aria-label="搜索雷达资料和工具" placeholder="搜实验、工具、论文，或问“雷达怎么测距”" maxlength="180" spellcheck="false">
       <kbd>/</kbd><button type="submit">搜索</button>
     </form>
-    <div class="desk-topics"><span>快速查找</span><button type="button" data-query="CFAR">CFAR</button><button type="button" data-query="ICP">ICP</button><button type="button" data-query="距离分辨率">距离分辨率</button><button type="button" data-query="多普勒">多普勒</button><button type="button" data-query="SLAM">SLAM</button></div>
+    <div class="desk-topics"><span>快速查找</span><button type="button" data-query="虚拟实验室">虚拟实验室</button><button type="button" data-query="CFAR">CFAR</button><button type="button" data-query="ICP">ICP</button><button type="button" data-query="距离分辨率">距离分辨率</button><button type="button" data-query="多普勒">多普勒</button><button type="button" data-query="SLAM">SLAM</button></div>
   </header>
   <section id="bench" class="section" aria-label="雷达分析"></section>
   <section id="overview" class="section active">
     <div id="deskResults" hidden></div>
     <div id="deskHome">
-      <a class="fw-start" id="weekStart" href="#roadmap/1">
-        <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true">
-          <path d="M3 33h42M5 28l6-1 4-6 4 6 4-1 6-18 5 17 4 2 6-1" stroke-linejoin="round"/>
-          <circle cx="29" cy="8" r="4.4" fill="#e58b32" stroke="#fff"/>
-        </svg>
-        <span><strong id="weekTitle">第一次学雷达？</strong><span id="weekDesc">不用开发板，3 分钟看懂第一张距离谱</span></span>
-        <b id="weekAction">开始实验</b>
-      </a>
+      <section id="homeLab" aria-label="虚拟雷达实验室">
+        <div class="vl-main">
+          <div class="vl-copy">
+            <div class="vl-label"><i></i>虚拟雷达实验室 <span class="vl-num">02 / 07</span></div>
+            <h2>车在靠近，还是在远离？</h2>
+            <p class="vl-hint">左右拖动车辆，改变速度和方向</p>
+            <a class="vl-go" href="./lab/#speed" data-visit="多普勒测速"><span>进入测速实验</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+          </div>
+          <div class="vl-view">
+            <iframe title="多普勒测速 · 拖动车辆改变速度"></iframe>
+            <div class="vl-out" role="status"></div>
+          </div>
+        </div>
+        <div class="vl-tabs" role="group" aria-label="切换实验预览"></div>
+      </section>
+      <div class="desk-strip">
+        <h2 class="desk-title">常用工具</h2>
+        <div id="deskRecent" hidden><span>最近使用</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <button type="button" id="deskContinue" aria-expanded="false" aria-controls="deskActivity">
+          <span>继续上次分析</span><small hidden></small><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div id="deskActivity" hidden>
+        <div id="deskProgress" hidden></div>
+        <p id="deskNoProgress">在参数对比、距离谱或三维点云中点击「保存进度」，下次就能在这里继续。原始文件需重新选择。</p>
+        <div id="deskVisits" hidden><strong>最近使用</strong><div></div><button type="button">清空历史</button></div>
+      </div>
       <nav class="bench-links" aria-label="雷达分析工具">
         <a class="entry" href="#bench/config" data-visit="参数对比">
           <span class="entry-icon"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h12m4 0h2"/><circle cx="9" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></span>
@@ -86,22 +106,18 @@
           <span class="entry-description">逐帧回放，调整视角和距离范围</span>
         </a>
       </nav>
-      <div class="desk-strip">
-        <h2 class="desk-title">常用工具</h2>
-        <div id="deskRecent" hidden><span>最近使用</span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <button type="button" id="deskContinue" aria-expanded="false" aria-controls="deskActivity">
-          <span>继续上次分析</span><small hidden></small><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-      </div>
-      <div id="deskActivity" hidden>
-        <div id="deskProgress" hidden></div>
-        <p id="deskNoProgress">在参数对比、距离谱或三维点云中点击「保存进度」，下次就能在这里继续。原始文件需重新选择。</p>
-        <div id="deskVisits" hidden><strong>最近使用</strong><div></div><button type="button">清空历史</button></div>
-      </div>
+      <a class="fw-start" id="weekStart" href="#roadmap/1">
+        <svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true">
+          <path d="M3 33h42M5 28l6-1 4-6 4 6 4-1 6-18 5 17 4 2 6-1" stroke-linejoin="round"/>
+          <circle cx="29" cy="8" r="4.4" fill="#e58b32" stroke="#fff"/>
+        </svg>
+        <span><strong id="weekTitle">第一次学雷达？</strong><span id="weekDesc">不用开发板，3 分钟看懂第一张距离谱</span></span>
+        <b id="weekAction">开始实验</b>
+      </a>
       <div class="desk-panels">
         <div id="deskCalc"></div>
         <div class="desk-labs">
-          <div class="lab-head"><h2><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#experiments"/></svg>交互实验</h2><button id="deskRestore" type="button"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#route"/></svg>恢复实验</button></div>
+          <div class="lab-head"><h2><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#experiments"/></svg>算法演示</h2><button id="deskRestore" type="button"><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#route"/></svg>恢复实验</button></div>
           <div class="lab-list"><a href="#teaching/range" data-visit="距离 FFT" class="lab-link">
   <span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h4l2-4 2 3 3-15 3 15 2-2 2 3h2"/></svg></span>
   <b>距离 FFT</b><small>带宽与测距</small><svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#arrow"/></svg></a><a href="#teaching/doppler" data-visit="多普勒测速" class="lab-link">
@@ -642,12 +658,13 @@
 <script type="module">
 import {setupLabShare} from './assets/lab-share.mjs';
 import {setupDeskCalc} from './assets/desk-calc.mjs';
-import {setupDeskHistory} from './assets/desk-history.mjs?v=2';
+import {setupDeskHistory} from './assets/desk-history.mjs?v=3';
 setupLabShare();
 setupDeskCalc();
 setupDeskHistory();
 </script>
-<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=4';setupDeskSearch();</script>
+<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=5';setupDeskSearch();</script>
 <script type="module" src="./assets/bench.mjs?v=8"></script>
+<script type="module" src="./assets/home-lab.mjs?v=1"></script>
 </body>
 </html>
