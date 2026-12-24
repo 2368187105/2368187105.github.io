@@ -1596,6 +1596,6 @@
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-24T04:15:32+00:00",
-  "error": "HTTP Error 429: Unknown Error"
+  "last_attempt_at": "2026-12-24T05:11:14+00:00",
+  "error": "HTTP Error 429: Too Many Requests"
 }
