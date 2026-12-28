@@ -1,7 +1,7 @@
 import {setupImport} from './smart-data.mjs';
-import {report} from './import-bridge.mjs';
+import {report,sendRadarFile} from './import-bridge.mjs';
 import {cloudHealth} from './cloud-health.mjs';
-import {trackPanel,setupTracking} from './track-panel.mjs';
+import {trackPanel,setupTracking} from './track-panel.mjs?v=2';
 import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData} from './bench-data.mjs?v=6';
 import {drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=5';
 import {walkDemo,walkCsv} from './walk-demo.mjs?v=1';
@@ -105,6 +105,7 @@ root.innerHTML=`
         <option value="1">1 m（100 厘米）</option>
       </select></label>
       <p id="cloudSummary"></p>
+    <button id="scanFrames" hidden>用此文件做 ICP / SLAM ↗</button>
     </div>
     ${clusterPanel}
     ${trackPanel}
@@ -300,7 +301,8 @@ function updateCloud(){
   render();
 }
 function setCloud(next,name,file=null){
-  if(cloud&&/^#bench\/cloud\?lab=(walk|pair)$/.test(location.hash)&&location.hash!=='#bench/cloud?lab='+next.demo){
+  if(cloud&&/^#bench\/cloud\?lab=(walk|pair|track)$/.test(location.hash)&&location.hash!=='#bench/cloud?lab='+next.demo&&
+     !(next.demo==='walk'&&location.hash==='#bench/cloud?lab=track')){
     history.replaceState(history.state,'','#bench/cloud');
   }
   $('cloudError').textContent='';
@@ -315,6 +317,7 @@ function setCloud(next,name,file=null){
     :'按帧号排序，以每秒 6 帧预览。';
   clustering.restore(next.pair?{enabled:true}:null,!!next.pair);
   tracking.reset(next);
+  $('scanFrames').hidden=!file||next.frames.length<2;
   $('bx-cloud').classList.toggle('show-first',!!file||walking);
   report($('cloudCheck'),file?cloudHealth(next):null,'点云诊断');
   if(next.pair)view={az:0,el:Math.PI/2,zoom:1};
@@ -324,6 +327,7 @@ function setCloud(next,name,file=null){
   $('cloudSummary').textContent=file?'检查结果见「点云诊断」。':'当前为教学示例。';
   updateCloud();
 }
+$('scanFrames').onclick=()=>{if(cloudFile)sendRadarFile('./algorithms/',cloudFile,'map',message=>$('cloudError').textContent=message)};
 $('trackQuick').onclick=()=>$('trackOn').click();
 const cancelCloudRead=loadCloudFile((text,name,file)=>setCloud(cloudData(text,name,100000),name,file));
 function startPlayback(){
@@ -345,6 +349,7 @@ function loadExample(walk){
   const data=walk?walkDemo():pairCloud();
   cancelCloudRead();setCloud(data,data.label);
   if(walk&&!reduceMotion.matches)startPlayback();
+  return true;
 }
 $('clPair').onclick=()=>loadExample(false);
 $('cloudWalk').onclick=()=>{
@@ -428,6 +433,11 @@ function route(){
     const preset=parseFmcwScenario(query);
     if(!preset)$('bxNotice').textContent='实验链接中的参数无效，已保留当前数据。';
     else reader.loadScenario(preset);
+  }
+  if(chosen==='cloud'&&query==='lab=track'&&loadExample(true)){
+    tracking.reset(cloud,{enabled:false,filter:'kf',association:'hungarian'});
+    $('trackOn').click();
+    if(!reduceMotion.matches)startPlayback();
   }
   if(chosen==='cloud'&&(query==='lab=pair'||query==='lab=walk'))loadExample(query==='lab=walk');
   for(const k of Object.keys(tools)){

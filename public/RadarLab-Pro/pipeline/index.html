@@ -9,7 +9,17 @@
 <link rel="icon" href="../assets/radar.svg">
 <link rel="stylesheet" href="../assets/flow.css?v=2">
 <link rel="stylesheet" href="../assets/health.css">
-<script type="module" src="../assets/flow-app.mjs?v=2"></script>
+<style>
+.narrative #tryStep{color:#085f57}
+#stepGuide{margin:7px 1px 0;font-size:13px;line-height:1.7;color:#385763}
+#stepGuide summary{padding:4px 0;color:#10685f;font-weight:650}
+#stepGuide[open]{border-bottom:1px solid #dbe8e8;padding-bottom:9px}
+#stepGuide p{margin:5px 0;overflow-wrap:anywhere}
+#stepGuide b{margin-right:.6em;color:#183949}
+#nextLabs:not([hidden]){display:flex;gap:4px 20px;flex-wrap:wrap;margin-top:7px}
+#nextLabs a{color:#076962;text-decoration:underline;text-underline-offset:3px}
+</style>
+<script type="module" src="../assets/flow-app.mjs?v=3"></script>
 </head>
 <body>
 <header>
@@ -55,7 +65,14 @@
      <canvas id="beam" aria-label="Bartlett 方位谱，固定俯仰下的相对功率"></canvas><p id="beamNote"></p>
    </div>
    <div id="leak" hidden><span id="nearby"></span><button class="outline" id="flipWindow"></button></div>
-   <div class="narrative"><div><strong id="keyIdea"></strong><p id="why"></p></div><button id="next"></button></div>
+   <div class="narrative"><div><strong id="keyIdea"></strong><p id="why"></p><p id="tryStep"></p></div><button id="next"></button></div>
+   <details id="stepGuide">
+    <summary>这一步怎么算？哪些地方容易看错？</summary>
+    <p><b>原理</b><span id="stepFormula"></span></p>
+    <p><b>代入本帧</b><span id="stepNow"></span></p>
+    <p><b>容易看错</b><span id="stepPitfall"></span></p>
+    <div id="nextLabs" hidden><a href="../algorithms/#angle">比较不同测角算法 →</a><a href="../#bench/cloud?lab=track">用多帧点云跟踪目标 →</a></div>
+   </details>
   </section>
   <aside class="card panel">
    <div class="line"><h2>处理参数</h2><button id="restore" class="link">恢复默认</button></div>

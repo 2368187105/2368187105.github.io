@@ -44,3 +44,18 @@
  #bench #bx-cloud .bx-actions #trackQuick,#bench #bx-cloud .bx-actions #cloudReset{grid-column:span 2}
  #bench #bx-cloud #trackQuick[hidden]+#cloudReset{grid-column:1/-1}
 }
+
+#trackOptions>label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:12px 0;font-size:13px;font-weight:600}
+#trackOptions select{min-width:0;width:64%;max-width:240px;height:34px;padding:4px;font-size:13px}
+#bench .trackLesson{background:#eef7f7;padding:10px 12px;margin:10px 0;border-radius:8px}
+#bench .trackLesson summary{font-size:13px;font-weight:600;color:#036b63;cursor:pointer}
+#bench #scanFrames{width:100%;margin-top:10px}
+#deskHome .algo-links{background:white;border:1px solid #cfdee7;border-radius:12px;padding:13px 16px;display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}
+.algo-links b{color:#112f4a;font-size:15px}
+#deskHome .algo-links a{color:#056e65;font-size:14px;font-weight:620;display:inline-flex;gap:6px;align-items:center;text-decoration:none}
+#deskHome .algo-links a:hover{text-decoration:underline}
+#deskHome .algo-links a small{color:#60798b;font-size:11px;font-weight:500}
+@media(max-width:760px){#deskHome .algo-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}#deskHome .algo-links b{grid-column:1/-1}#deskHome .algo-links a{font-size:13px;flex-wrap:wrap;gap:4px}}
+
+#bench #matchDemo{margin:8px 0 12px;padding:10px;background:white;border-radius:7px;color:#154e50;font-size:13px;line-height:1.65}
+#bench #matchExample{font-size:13px;min-height:32px;padding:5px 9px}

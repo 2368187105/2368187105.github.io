@@ -169,6 +169,7 @@ function rank(index, search) {
 }
 
 function validTarget(r) {
+  if(r.kind==='tool'&&/^\.\/algorithms\/#(angle|icp|slam|vital)$/.test(r.href))return true;
   if (r.kind === 'paper') return /^https:\/\/[^/\s]+\/\S*$/i.test(r.href);
   if (r.kind === 'code') return /^\.\/lessons\/[\w-]+\.py$/.test(r.href);
   return /^(?:\.\/lessons\/[\w-]+\.html(?:#[\w-]+)?|#(?:overview|teaching|radarcourse|glossary|ai)\/[\w-]+)$/.test(r.href);
@@ -260,6 +261,11 @@ export function setupDeskSearch() {
     }).then(data => {
       index = indexRows([
         ...labRows,
+        {kind:'tool',source:'算法实验',href:'./algorithms/#angle',title:'角度 FFT、Capon 与 MUSIC 测角',tags:'空间谱 MVDR DOA Bartlett 波束形成 阵列快拍',body:'同距离的两个人，为什么角度谱只有一个峰？'},
+        {kind:'tool',source:'算法实验',href:'./algorithms/#icp',title:'ICP 点云配准',tags:'二维位姿 刚体变换 迭代最近点 均方根误差',body:'匹配同一房间的两帧扫描，查看旋转和平移。'},
+        {kind:'tool',source:'算法实验',href:'./algorithms/#slam',title:'SLAM 定位与建图',tags:'位姿图优化 闭环 回环 ICP 雷达里程计',body:'为什么回到起点时轨迹合不上？'},
+        {kind:'tool',source:'算法实验',href:'#bench/cloud?lab=track',title:'卡尔曼滤波与匈牙利匹配',tags:'目标跟踪 EKF KF αβ 数据关联 扩展卡尔曼',body:'从多帧点云估计位置，逐帧跟踪。'},
+        {kind:'tool',source:'算法实验',href:'./algorithms/#vital',title:'生命体征 · 呼吸与心率候选',tags:'微动 相位解缠 胸腔 位移 FFT 心跳',body:'从固定距离格的慢时间相位找节律，识别运动干扰。'},
         {kind:'tool',source:'雷达分析',href:'./pipeline/',title:'信号处理 · 从 ADC 到点云',tags:'处理流水线 处理流程 原始回波 四通道 2D CFAR 目标检测 CA-CFAR GOCA SOCA OS-CFAR MTI 杂波 去直流 Hann Hamming Blackman Bartlett 波束形成 距离速度 角度估计 三维坐标 2x2 阵列 BIN I/Q',body:'同一帧数据逐步查看距离谱、多普勒、检测门限与测角点云。支持导入复数采样。'},
         {kind:'tool',source:'三维点云',href:'#bench/cloud?lab=walk',title:'人体行走点云 · 教学仿真',tags:'步态 人体点云 运动轨迹 回放 动态点云 行人',body:'旋转视角，逐帧看 3 秒的步态变化，下载示例 CSV。'},
         ...data.filter(validTarget),

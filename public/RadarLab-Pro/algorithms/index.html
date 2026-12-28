@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>算法实验室 · RadarLab Pro</title>
+<link rel="icon" href="../assets/radar.svg">
+<link rel="stylesheet" href="../assets/advanced.css">
+<script type="module" src="../assets/advanced-page.mjs"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../"><img src="../assets/radar.svg" width="30" height="30" alt="">RadarLab <b>Pro</b></a>
+<a href="../lab/">基础实验</a><a href="../pipeline/">信号处理链</a>
+</div></header>
+<main class="wrap">
+<nav aria-label="算法实验">
+<a href="#angle">阵列测角</a><a href="#icp">点云配准</a><a href="#slam">定位与建图</a><a href="#vital">呼吸与心跳</a><a href="../#bench/cloud?lab=track">目标跟踪 ↗</a>
+</nav>
+<section class="intro">
+<div><div id="kicker"></div><h1 id="question"></h1><p id="lead"></p></div>
+<button class="primary" id="try"></button>
+</section>
+<noscript>请启用 JavaScript 来运行交互实验。</noscript>
+<div id="error" role="alert" hidden></div>
+<div class="grid">
+<section class="display panel">
+<div class="row"><h2 id="chartTitle"></h2><span id="source"></span></div>
+<div id="scope"><div id="legend"></div><canvas id="plot" role="img" aria-describedby="result"></canvas></div>
+<div id="scrub"></div>
+<div id="metrics"></div>
+<div aria-live="polite" id="result"></div>
+</section>
+<aside>
+<section class="panel">
+<div class="row"><h2>实验参数</h2><button id="reset">恢复示例</button></div>
+<div id="fields"></div>
+</section>
+<section class="panel files">
+<h2>用自己的数据</h2><p id="format"></p>
+<input type="file" id="file" hidden>
+<div class="actions"><button id="pick">导入文件</button><button id="sample">示例 CSV</button><button id="save">导出结果</button></div>
+<small>仅在本机处理，刷新后清除。单个文件 ≤ 8 MB。</small>
+</section>
+</aside>
+</div>
+<section class="panel learn">
+<div class="row"><h2>图背后的原理</h2><a id="next"></a></div>
+<div id="notes"></div>
+<details id="deep"><summary>展开公式、假设和参考资料</summary><div id="math"></div></details>
+</section>
+<footer><a href="../">← 返回 Pro 首页</a> <span>RadarLab Pro · 算法实验室</span></footer>
+</main>
+</body>
+</html>
