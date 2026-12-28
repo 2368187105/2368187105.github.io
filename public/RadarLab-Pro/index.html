@@ -60,7 +60,7 @@
       <kbd>/</kbd><button type="submit">搜索</button>
     </form>
     <button type="button" id="smartStart" title="自动识别点云、时域采样、I/Q 与配置文件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>智能导入</button></div>
-    <div class="desk-topics"><span>快速查找</span><button type="button" data-query="虚拟实验室">虚拟实验室</button><button type="button" data-query="CFAR">CFAR</button><button type="button" data-query="ICP">ICP</button><button type="button" data-query="距离分辨率">距离分辨率</button><button type="button" data-query="多普勒">多普勒</button><button type="button" data-query="SLAM">SLAM</button></div>
+    <div class="desk-topics"><span>快速查找</span><a href="./fmcw/" data-visit="FMCW 测距入门" style="color:#006b61;font-weight:700;text-decoration:underline;text-underline-offset:3px">新手先看 · 雷达怎么测距？</a><button type="button" data-query="虚拟实验室">虚拟实验室</button><button type="button" data-query="CFAR">CFAR</button><button type="button" data-query="ICP">ICP</button><button type="button" data-query="距离分辨率">距离分辨率</button><button type="button" data-query="多普勒">多普勒</button><button type="button" data-query="SLAM">SLAM</button></div>
   </header>
   <section id="bench" class="section" aria-label="雷达分析"></section>
   <section id="overview" class="section active">
@@ -690,18 +690,18 @@
   <footer class="foot">SJTU-mmWave-RadarLab · Research learning hub · 资料入口指向论文、实验室、数据集与官方文档。论文正式引用、版本和代码可用性请以原始来源为准。<br>阅读进度、收藏、笔记和实验记录保存在当前浏览器本地。请定期导出备份；实验附件独立保存在此设备。</footer>
 </main>
 </div>
-<script type="module" src="./assets/main.mjs?v=20261223-28"></script>
+<script type="module" src="./assets/main.mjs?v=20261228-29"></script>
 <script type="module">import {setupLearningHub} from "./assets/learning-hub.mjs?v=20261215-26";setupLearningHub();</script>
 <script type="module">import {setupResearchWorkbench} from "./assets/research-workbench.mjs?v=20261215-26";setupResearchWorkbench();</script>
 <script type="module">
 import {setupLabShare} from './assets/lab-share.mjs';
 import {setupDeskCalc} from './assets/desk-calc.mjs';
-import {setupDeskHistory} from './assets/desk-history.mjs?v=5';
+import {setupDeskHistory} from './assets/desk-history.mjs?v=6';
 setupLabShare();
 setupDeskCalc();
 setupDeskHistory();
 </script>
-<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=9';setupDeskSearch();</script>
+<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=10';setupDeskSearch();</script>
 <script type="module" src="./assets/bench.mjs?v=11"></script>
 <script type="module" src="./assets/home-lab.mjs?v=3"></script>
 </body>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="四步交互学习 FMCW 雷达测距。拖动罐子看回波往返，比较发射与接收频率，读距离谱，分开两个相邻的目标。">
+<title>跟着回波学测距 · RadarLab Pro</title>
+<link rel="icon" href="../assets/radar.svg">
+<link rel="stylesheet" href="../assets/range-tutor.css">
+<script type="module" src="../assets/range-tutor.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="../" aria-label="返回 RadarLab Pro 首页"><img src="../assets/radar.svg" width="29" height="29" alt="">RadarLab <em>Pro</em></a>
+    <span class="subject">跟着回波学测距</span>
+    <a href="../lessons/fmcw.html">完整讲义 ↗</a><a href="../lab/#range" id="lab">双目标实验 ↗</a>
+  </div>
+</header>
+<main class="wrap">
+  <nav aria-label="FMCW 测距四步">
+    <a href="#echo"><b>01</b>电波往返</a>
+    <a href="#chirp"><b>02</b>比较频率</a>
+    <a href="#fft"><b>03</b>读距离谱</a>
+    <a href="#pair"><b>04</b>分开双峰</a>
+  </nav>
+  <div class="intro">
+    <div>
+      <div class="eyebrow"><i></i> FMCW 测距 <span id="number"></span></div>
+      <h1 tabindex="-1" id="q">雷达怎么知道罐子有多远？</h1>
+      <p id="lead"></p>
+    </div>
+    <button class="bare" id="reset" aria-label="重置本步参数">↺ 重置本步</button>
+  </div>
+  <noscript>请打开浏览器的 JavaScript 来动手实验。<a href="../lessons/fmcw.html">也可以直接阅读讲义</a>。</noscript>
+  <div class="work">
+    <section aria-label="动手实验" class="card experiment">
+      <div class="screen">
+        <div class="tools"><div id="legend"></div><button id="play" type="button">暂停</button></div>
+        <canvas id="view" role="img" aria-describedby="interpret"></canvas>
+        <div id="caption"></div>
+      </div>
+      <div id="controls"></div>
+    </section>
+    <aside class="card reader" aria-label="读图与练习">
+      <h2 id="readTitle">跟着电波走一圈</h2>
+      <div id="metrics"></div>
+      <p id="interpret"></p>
+      <div class="quiz">
+        <h3 id="prompt"></h3>
+        <div id="choices" role="group" aria-labelledby="prompt"></div>
+        <p id="feedback" role="status"></p>
+      </div>
+      <div class="paging"><a id="prev"></a><a id="next"></a></div>
+    </aside>
+  </div>
+  <section class="card extra" aria-label="深入理解">
+    <div class="explain"><span>再想一步</span><div><h2 id="whyTitle"></h2><p id="why"></p></div></div>
+    <details id="math"><summary>算给我看<span>代入当前参数</span></summary><div id="formula"></div></details>
+    <details id="terms"><summary>这一步的术语<span id="keywords"></span></summary><dl id="glossary"></dl></details>
+  </section>
+  <section class="card finish" id="finish" hidden>
+    <h2>带着这组参数继续实验</h2>
+    <p id="config"></p>
+    <div><a id="labGo">双目标实验 →</a><a id="bench">分析原始采样 →</a><a id="lesson">讲义里的对照实验 →</a></div>
+  </section>
+  <footer><a href="../#roadmap/1">← 7 天入门 · 第 1 天</a><span>教学仿真 · 静止目标 · 无需硬件</span></footer>
+</main>
+</body>
+</html>

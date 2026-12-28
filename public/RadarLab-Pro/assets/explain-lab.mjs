@@ -113,6 +113,13 @@ function showExplanation() {
   const line = document.createElement('div');
   line.className = 'lab-idea';
   line.innerHTML = `<span>${short[id]}</span><button type="button">看懂这张图 ↓</button>`;
+  if(id==='range'){
+    const lesson=document.createElement('a');
+    lesson.href='../fmcw/';
+    lesson.textContent='从回波学测距 →';
+    lesson.style.cssText='font-weight:700;color:#00685f;margin-left:auto';
+    line.querySelector('button').before(lesson);
+  }
   line.querySelector('button').onclick = () => {
     panel.focus({preventScroll:true});
     panel.scrollIntoView({block:'center'});

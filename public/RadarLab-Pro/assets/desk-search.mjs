@@ -81,7 +81,7 @@ function beginnerGuide(subject, aliases, intent) {
   const start = q.replace(/^我?没有?(?:(?:毫米波)?雷达(?:开发板|硬件|设备|板子)?|开发板|硬件|设备|板子)/,'');
   const noBoard = start !== q && /^(?:也|还)?(?:能|可以|怎么|如何)(?:学习?|入门|做实验)(?:毫米波)?(?:雷达)?$/.test(start);
   if (noBoard || /^(?:零基础|新手)(?:怎么入门|怎么学|从哪[里儿]?开始学?)?$/.test(q) || /^(?:怎么|如何)学习?(?:毫米波)?雷达$/.test(q))
-    return {topic:'学习路线', links:['#roadmap','#teaching/range','./lessons/fmcw.html']};
+    return {topic:'学习路线', links:['#roadmap','./fmcw/','#teaching/range','./lessons/fmcw.html']};
 
   if (!intent || intent === '实验') {
     if (/^(?:一个人|一个目标)(?:为什么|怎么)(?:会)?有两(?:个|条)回波$/.test(q))
@@ -102,7 +102,7 @@ function beginnerGuide(subject, aliases, intent) {
   if (action === q && intent !== '代码') return;
   const measure = action.replace(/(?:目标|物体|人)的?/,'');
   if (/^(?:fmcw|调频连续波|rangefft|距离fft)?(?:测(?:量|出)?(?:距|距离)|知道有多远|判断距离)$/.test(measure))
-    return {topic:'FMCW', links:['#teaching/range','./lab/#range','./lessons/fmcw.html','./lessons/fmcw.html#overview']};
+    return {topic:'FMCW', links:['#teaching/range','./fmcw/','./lab/#range','./lessons/fmcw.html','./lessons/fmcw.html#overview']};
   if (/^(?:doppler|多普勒|dopplerfft|速度fft)?(?:测(?:量|出)?(?:速|速度|车速)|知道车?有多快)$/.test(measure))
     return {topic:'Doppler', links:['#teaching/doppler','./lab/#speed','./lessons/doppler.html','./lessons/doppler.html#phase']};
   if (/^(?:(?:知道|判断|测出|看出)(?:人|物体|目标|我)(?:在哪[里儿]?|在什么位置|的位置)|定位(?:人|物体|目标))$/.test(action))
@@ -269,6 +269,7 @@ export function setupDeskSearch() {
         {kind:'tool',source:'雷达分析',href:'./pipeline/',title:'信号处理 · 从 ADC 到点云',tags:'处理流水线 处理流程 原始回波 四通道 2D CFAR 目标检测 CA-CFAR GOCA SOCA OS-CFAR MTI 杂波 去直流 Hann Hamming Blackman Bartlett 波束形成 距离速度 角度估计 三维坐标 2x2 阵列 BIN I/Q',body:'同一帧数据逐步查看距离谱、多普勒、检测门限与测角点云。支持导入复数采样。'},
         {kind:'tool',source:'三维点云',href:'#bench/cloud?lab=walk',title:'人体行走点云 · 教学仿真',tags:'步态 人体点云 运动轨迹 回放 动态点云 行人',body:'旋转视角，逐帧看 3 秒的步态变化，下载示例 CSV。'},
         ...data.filter(validTarget),
+        {kind:'basic',source:'交互入门',href:'./fmcw/',title:'雷达怎么测距？跟着回波学 FMCW',tags:'零基础 入门 动画 测距原理 信号发射 回波延迟 混频 拍频 距离 FFT 带宽 距离分辨率',body:'拖动金属罐，从电波往返到距离谱，动手分开相隔 6 厘米的两个目标。'},
         {kind:'basic',source:'入门',href:'#roadmap',title:'新手学习路线 · 没有雷达开发板也能学',tags:'零基础 硬件',body:'先用浏览器里的单目标实验试着测距离，再按路线学习测速、测角和检测。'},
         {kind:'tool',source:'雷达分析',href:'#bench/config',title:'FMCW 参数对比',tags:'配置 帧率 采样窗口',body:'比较两套雷达配置的测距、测速和数据量。'},
         {kind:'tool',source:'雷达分析',href:'#bench/fft',title:'距离谱分析 · Range FFT',tags:'ADC BIN I/Q 距离 FFT 补零 NFFT 窗函数 去均值 复现包',body:'导入单通道单 chirp，查看峰值、距离谱和拍频。'},

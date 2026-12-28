@@ -1,5 +1,5 @@
 import {createStore} from './store.mjs';
-import {setupFirstWeek} from './first-week.mjs?v=1';
+import {setupFirstWeek} from './first-week.mjs?v=2';
 import {setupPapers} from './papers.mjs';
 import {loadLatestFeed} from './feed.mjs';
 import {setupExperiments} from './experiments.mjs?v=2';

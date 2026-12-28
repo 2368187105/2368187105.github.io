@@ -92,6 +92,7 @@ function setupChart(){
     const top=bins[peak],px=x(estimate),tx=x(r);
     const line=bins.slice(0,Math.floor(10/resolution)+1).map((v,i)=>x(i*resolution).toFixed(2)+','+(128-81*v/top).toFixed(2)).join(' ');
     $('weekPosition').textContent=r.toFixed(1)+' m';
+    $('weekFmcw').href='./fmcw/?distance='+r;
     $('weekEstimate').textContent=estimate.toFixed(2)+' m';
     slider.setAttribute('aria-valuetext',r.toFixed(1)+' 米，蓝峰读数 '+estimate.toFixed(2)+' 米');
     svg.setAttribute('aria-label','距离谱，目标距离 '+r+' 米，最高峰在 '+estimate.toFixed(2)+' 米');
@@ -175,7 +176,7 @@ export function setupFirstWeek(store){
         <button id="weekSave" class="fw-action" hidden>标记第 ${n} 天完成</button>
         <a id="weekNext" class="fw-action" hidden></a>
         <button id="weekReview" hidden>撤销完成</button>
-        ${n===1?'<a href="#teaching/range?cfg=v1,5,1">再试一次，自己调带宽 →</a>':''}
+        ${n===1?'<a id="weekFmcw" href="./fmcw/">跟着回波看蓝峰怎么来 →</a><a href="#teaching/range?cfg=v1,5,1">再试一次，自己调带宽 →</a>':''}
       </div>`;
     if(n===1)setupChart();
     const options=lesson.querySelectorAll('.fw-choices button');
