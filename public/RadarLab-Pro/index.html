@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="./assets/first-week.css?v=1">
 <link rel="stylesheet" href="./assets/home-lab.css?v=4">
 <link rel="stylesheet" href="./assets/lab-book.css?v=1">
+<link rel="stylesheet" href="./assets/health.css">
+<link rel="stylesheet" href="./assets/smart-data.css">
 </head>
 <body>
 <a href="#main" class="skip-link">跳至主要内容</a>
@@ -53,10 +55,11 @@
   <p id="workspaceStatus" class="callout" role="status" aria-live="polite" hidden></p>
   <header class="top tool-hero">
     <h1>RadarLab <em>Pro</em><span>毫米波雷达工具台</span></h1>
-    <form id="deskForm" role="search" autocomplete="off">
+    <div class="smart-search"><form id="deskForm" role="search" autocomplete="off">
       <svg class="ui-icon" aria-hidden="true" width="20" height="20"><use href="./assets/interface.svg#search"/></svg><input type="search" id="hubSearch" aria-label="搜索雷达资料和工具" placeholder="搜实验、工具、论文，或问“雷达怎么测距”" maxlength="180" spellcheck="false">
       <kbd>/</kbd><button type="submit">搜索</button>
     </form>
+    <button type="button" id="smartStart" title="自动识别点云、时域采样、I/Q 与配置文件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>智能导入</button></div>
     <div class="desk-topics"><span>快速查找</span><button type="button" data-query="虚拟实验室">虚拟实验室</button><button type="button" data-query="CFAR">CFAR</button><button type="button" data-query="ICP">ICP</button><button type="button" data-query="距离分辨率">距离分辨率</button><button type="button" data-query="多普勒">多普勒</button><button type="button" data-query="SLAM">SLAM</button></div>
   </header>
   <section id="bench" class="section" aria-label="雷达分析"></section>
@@ -690,8 +693,8 @@ setupLabShare();
 setupDeskCalc();
 setupDeskHistory();
 </script>
-<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=7';setupDeskSearch();</script>
-<script type="module" src="./assets/bench.mjs?v=9"></script>
+<script type="module">import {setupDeskSearch} from './assets/desk-search.mjs?v=8';setupDeskSearch();</script>
+<script type="module" src="./assets/bench.mjs?v=10"></script>
 <script type="module" src="./assets/home-lab.mjs?v=3"></script>
 </body>
 </html>

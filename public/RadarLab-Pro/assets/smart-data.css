@@ -1,0 +1,46 @@
+.smart-search{display:flex;min-width:0;align-items:stretch;gap:10px}
+.smart-search #deskForm{flex:1;min-width:0;margin:0}
+.tool-hero #smartStart,#bench #bxImport,#smartDialog button{background:#00796e;border:1px solid #00796e;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;font:600 14px/1.4 "Microsoft YaHei",sans-serif;border-radius:9px;cursor:pointer;white-space:nowrap}
+#smartStart svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#bench #bxImport{color:#005d56;background:#edfffa;border-color:#c1efe9}
+#smartDialog{box-sizing:border-box;background:white;color:#143247;width:min(490px,94vw);border:0;margin:auto;padding:22px;border-radius:17px;box-shadow:0 20px 65px #03182645;font:14px/1.6 "Microsoft YaHei",sans-serif}
+#smartDialog::backdrop{background:#0b23389e}
+#smartDialog header,#smartDialog footer{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#smartDialog h2{margin:0;font-size:20px}
+#smartDialog p{font-size:14px;line-height:1.7;margin:10px 0;color:#466075}
+#smartDialog header button{color:#425966;background:#f0f4f7;width:32px;height:32px;font-size:23px;border:0}
+#smartDialog label{position:relative;cursor:pointer;padding:30px 12px;border-radius:10px;border:1.5px dashed #6db4ac;background:#effaf8;text-align:center;display:grid;gap:8px;overflow-wrap:anywhere;color:#00675d}
+#smartDialog label:focus-within{outline:3px solid #58b9b1}
+#smartDialog label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#smartDialog small{font-size:13px;color:#496474}
+#smartDialog [role=status]{margin-top:14px;overflow-wrap:anywhere}
+#smartDialog footer button+button{background:white;border-color:#cddee4;color:#046f65}
+#bench .health details{margin:7px 0 12px}
+#bench .health p{margin:6px 0 2px}
+#bench #trackOptions{margin-top:10px}
+#bench #trackGate{width:100%;accent-color:#00796e}
+#bench #trackOn[aria-pressed=true]{background:#e2f6f2;color:#00635b}
+#bench #trackReport{background:#fff4dc;color:#704312}
+@media(max-width:650px){
+  .smart-search{gap:6px}.tool-hero #smartStart,#bench #bxImport{padding:7px 10px;font-size:13px}
+  .smart-search #smartStart svg,.smart-search kbd{display:none}
+  .smart-search #hubSearch{width:40px;min-width:0;flex:1}
+  #bench .bx-session{flex-wrap:wrap;gap:4px;justify-content:flex-end}
+  #bench .bx-head h2{white-space:nowrap}
+  #bench #bxSave{font-size:13px;padding:7px}
+  #bench #bxSave svg{display:none}
+}
+
+#bench #trackQuick{color:#006457;background:#e6f6f3;border-color:#c1e6df}
+#bench #trackQuick[aria-pressed=true]{background:#00746b;color:#fff}
+@media(max-width:960px){
+ #bench #bx-cloud.show-first .bx-view{order:-2}
+ #bench #bx-cloud.show-first #tracking{order:-2;grid-column:1/-1}
+ #bench #bx-cloud.show-first .rx-cluster{order:-1}
+}
+
+@media(max-width:510px){
+ #bench #bx-cloud .bx-actions:has(#trackQuick){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ #bench #bx-cloud .bx-actions #trackQuick,#bench #bx-cloud .bx-actions #cloudReset{grid-column:span 2}
+ #bench #bx-cloud #trackQuick[hidden]+#cloudReset{grid-column:1/-1}
+}

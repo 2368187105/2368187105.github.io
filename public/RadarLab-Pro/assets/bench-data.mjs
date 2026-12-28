@@ -1,5 +1,5 @@
 import {radarParameters} from './research-workbench.mjs?v=20261215-26';
-import {parseTable,numeric} from './experiment-data.mjs';
+import {parseTable,numeric} from './experiment-data.mjs?v=2';
 import {C} from './algorithms.mjs';
 import {binaryLayout,unpack,rejectPackets,parseSignalText,readColumns,maxSamples} from './signal-import.mjs?v=4';
 
@@ -55,16 +55,16 @@ export function evaluateConfig(p) {
   return result;
 }
 
-function table(text,name) {
+function table(text,name,limit) {
   if(/\.csv$/i.test(name)){
     let lines=0;
-    for(const row of text.split(/\r?\n/,5002)){
-      if(++lines>5001&&row.trim())throw Error('CSV 最多 5,000 行数据。');
+    for(const row of text.split(/\r\n?|\n/,limit+2)){
+      if(++lines>limit+1&&row.trim())throw Error('CSV 最多 '+limit+' 行数据。');
       if(row.length>32768)throw Error('CSV 单行过长。');
     }
   }
-  const data=parseTable(text.replace(/^\uFEFF/,''),name);
-  if(data.total>5000)throw Error('CSV / JSON 超过 5,000 行，请先分段导出。');
+  const data=parseTable(text.replace(/^\uFEFF/,''),name,limit);
+  if(data.total>limit)throw Error('CSV / JSON 超过 '+limit+' 行，请先分段导出。');
   const keys=data.columns.map(k=>k.trim().toLowerCase());
   if(keys.some(k=>!k)||new Set(keys).size!==keys.length)throw Error('请检查空列名或同名列。');
   return data.rows.map(r=>Object.fromEntries(data.columns.map((k,i)=>[keys[i],r[k]])));
@@ -139,19 +139,20 @@ function asciiPCD(text){
   });
 }
 
-export function cloudData(text,name){
-  const rows=/\.pcd$/i.test(name)?asciiPCD(text):table(text,name);
+export function cloudData(text,name,limit=5000){
+  if(!Number.isInteger(limit)||limit<1||limit>100000)throw Error("点云记录上限无效。");
+  const rows=/\.pcd$/i.test(name)?asciiPCD(text):table(text,name,limit);
   const hasFrame=rows.some(r=>'frame' in r);
-  const map=new Map();let count=0,radius=0;
-  for(const r of rows){
-    if(![r.x,r.y,r.z,hasFrame?r.frame:0].every(numeric))continue;
+  const map=new Map(),invalidRows=[];let count=0,radius=0;
+  for(const [index,r] of rows.entries()){
+    if(![r.x,r.y,r.z,hasFrame?r.frame:0].every(numeric)){if(invalidRows.length<3)invalidRows.push(index+1);continue}
     const x=+r.x,y=+r.y,z=+r.z,f=hasFrame?+r.frame:0,range=Math.hypot(x,y,z);
-    if(!Number.isSafeInteger(f)||f<0||!Number.isFinite(range)||range>1e8)continue;
+    if(!Number.isSafeInteger(f)||f<0||!Number.isFinite(range)||range>1e8){if(invalidRows.length<3)invalidRows.push(index+1);continue}
     if(!map.has(f))map.set(f,[]);
     map.get(f).push({x,y,z,range});radius=Math.max(radius,range);count++;
   }
   if(!count)throw Error('没有有效点。请检查 x、y、z 数值及可选的非负整数 frame。');
   const frames=[...map.keys()].sort((a,b)=>a-b);
   const gaps=frames.at(-1)-frames[0]+1-frames.length;
-  return {frames,map,count,skipped:rows.length-count,radius,gaps};
+  return {frames,map,count,skipped:rows.length-count,radius,gaps,hasFrame,invalidRows};
 }

@@ -1,0 +1,8 @@
+.health[hidden]{display:none}
+.health details{background:#f1f8f8;color:#264e60;padding:9px 13px;border:1px solid #d3e7e6;border-radius:10px;margin:10px 0 14px;line-height:1.6;font-size:13px}
+.health summary{font-size:13px;color:#125d60;font-weight:650;cursor:pointer;overflow-wrap:anywhere}
+.health summary b{display:inline-block;background:#ffebce;color:#904510;padding:1px 7px;border-radius:5px;margin-left:6px;font-size:12px}
+.health dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,110px),1fr));gap:6px;margin:9px 0 2px}
+.health dl div{background:white;padding:6px 10px;border:1px solid #dce8ed;border-radius:6px}
+.health dt{font-size:12px;color:#4b6679}.health dd{margin:1px 0 0;color:#163854;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.health p{margin:7px 0 2px}.health p.warn,#bench .health p.warn{color:#944511}

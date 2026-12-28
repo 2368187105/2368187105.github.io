@@ -7,8 +7,9 @@
 <title>从 ADC 到点云 · 信号处理 | RadarLab Pro</title>
 <meta name="description" content="从一帧复数 ADC 采样查看距离谱、距离多普勒、二维 CA-CFAR 检测和阵列测角点云。支持本地 CSV、TXT、TSV 和交错 int16 BIN。">
 <link rel="icon" href="../assets/radar.svg">
-<link rel="stylesheet" href="../assets/flow.css">
-<script type="module" src="../assets/flow-app.mjs"></script>
+<link rel="stylesheet" href="../assets/flow.css?v=2">
+<link rel="stylesheet" href="../assets/health.css">
+<script type="module" src="../assets/flow-app.mjs?v=2"></script>
 </head>
 <body>
 <header>
@@ -26,15 +27,16 @@
  <div class="intro">
   <div><h1>从 ADC 到点云</h1><div class="caption" id="summary">载入中…</div></div>
   <div class="source"><span id="sourceType">仿真</span><select id="source" aria-label="切换数据来源">
-    <option value="cross">同距双车与静止目标</option><option value="weak">弱回波挑战</option><option value="mono">单通道对照</option>
+    <option value="cross">同距双车与静止目标</option><option value="weak">弱回波挑战</option><option value="sidelobe">强回波旁的弱目标 · 换窗实验</option><option value="mono">单通道对照</option>
   </select></div>
  </div>
  <div id="notice" role="status" hidden></div>
+ <div id="iqCheck" class="health" hidden></div>
  <nav id="steps" aria-label="信号处理步骤">
   <button><span>01</span><b>I/Q 采样</b><small>ADC</small><canvas aria-hidden="true"></canvas></button>
   <button><span>02</span><b>距离谱</b><small>Range FFT</small><canvas aria-hidden="true"></canvas></button>
   <button><span>03</span><b>距离速度</b><small>Doppler FFT</small><canvas aria-hidden="true"></canvas></button>
-  <button><span>04</span><b>目标检测</b><small>CA-CFAR</small><canvas aria-hidden="true"></canvas></button>
+  <button><span>04</span><b>目标检测</b><small id="algName">CA-CFAR</small><canvas aria-hidden="true"></canvas></button>
   <button><span>05</span><b>三维点云</b><small>AoA</small><canvas aria-hidden="true"></canvas></button>
  </nav>
  <div class="workspace">
@@ -48,12 +50,33 @@
     <div id="unavailable" hidden><strong></strong><p></p><button id="restoreDemo">查看四通道示例</button></div>
    </div>
    <div class="line readout"><output id="reading"></output><span id="legend"></span></div>
+   <div id="beamBox" hidden>
+     <h3>Bartlett 方位谱 <small>固定俯仰切片</small></h3>
+     <canvas id="beam" aria-label="Bartlett 方位谱，固定俯仰下的相对功率"></canvas><p id="beamNote"></p>
+   </div>
+   <div id="leak" hidden><span id="nearby"></span><button class="outline" id="flipWindow"></button></div>
    <div class="narrative"><div><strong id="keyIdea"></strong><p id="why"></p></div><button id="next"></button></div>
   </section>
   <aside class="card panel">
    <div class="line"><h2>处理参数</h2><button id="restore" class="link">恢复默认</button></div>
+   <details id="filters">
+    <summary>预处理与加窗 <small id="windowMode"></small></summary>
+    <div class="line"><label for="fastWindow">距离窗</label><select id="fastWindow"><option value="hann">Hann</option><option value="rect">矩形</option><option value="hamming">Hamming</option><option value="blackman">Blackman</option></select></div>
+    <div class="line"><label for="slowWindow">多普勒窗</label><select id="slowWindow"><option value="hann">Hann</option><option value="rect">矩形</option><option value="hamming">Hamming</option><option value="blackman">Blackman</option></select></div>
+    <label class="toggle"><input type="checkbox" id="removeMean">去直流 <span>每条 chirp 减均值</span></label>
+    <label class="toggle"><input type="checkbox" id="mti">双脉冲 MTI <span>相邻 chirp 作差</span></label>
+    <small>MTI 与下方去静态互斥，首条差分补零。都会削弱慢速目标。</small>
+   </details>
    <label class="toggle"><input type="checkbox" id="dc">去静态杂波 <span>慢时间减均值</span></label>
-   <div class="line"><label for="pfa">标称虚警概率</label><select id="pfa"><option value="0.01">10⁻²</option><option value="0.001">10⁻³</option><option value="0.0001">10⁻⁴</option><option value="0.00001" selected>10⁻⁵</option><option value="0.000001">10⁻⁶</option><option value="0.00000001">10⁻⁸</option></select></div>
+   <div class="line"><label for="method">检测方法</label><select id="method">
+    <option value="CA">CA · 均值</option><option value="GOCA">GOCA · 取大</option><option value="SOCA">SOCA · 取小</option><option value="OS">OS · 有序统计</option>
+   </select></div>
+   <div id="manual" hidden>
+    <label>手动门限倍数 <output id="factorN">5×</output><input type="range" id="factor" min="1" max="40" step="0.5" value="5"></label>
+    <label id="rankField" hidden>升序位置 <output id="rankN"></output><input type="range" id="percentile" min="5" max="100" step="5" value="75"></label>
+    <small id="manualHint"></small>
+   </div>
+   <div class="line" id="autoPfa"><label for="pfa">标称虚警概率</label><select id="pfa"><option value="0.01">10⁻²</option><option value="0.001">10⁻³</option><option value="0.0001">10⁻⁴</option><option value="0.00001" selected>10⁻⁵</option><option value="0.000001">10⁻⁶</option><option value="0.00000001">10⁻⁸</option></select></div>
    <div class="sliders">
     <label>训练宽度 <output id="trainN"></output><input id="train" type="range" min="1" max="10" value="4" step="1"></label>
     <label>保护宽度 <output id="guardN"></output><input id="guard" type="range" min="0" max="5" value="1" step="1"></label>
@@ -64,6 +87,7 @@
    <div class="metrics" aria-live="polite">
     <div>受检单元<strong id="tested"></strong></div><div>检测峰<strong id="found"></strong></div><div>有效点<strong id="valid"></strong></div>
    </div>
+   <button id="compareMethods" class="outline">对比四种 CFAR 方法</button>
    <div id="meta"></div>
    <button id="params" class="link">采集参数与阵列布局 →</button>
   </aside>

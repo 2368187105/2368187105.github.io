@@ -71,7 +71,7 @@ export function drawSpectrum(canvas,result,cursor,{baseline,targets,focus}={}){
 }
 
 export const defaultView=data=>data?.demo==='walk'?{az:-.42,el:.18,zoom:1}:{az:-.46,el:.54,zoom:1};
-export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null){
+export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null,tracks=null){
   const s=surface(canvas);if(!s)return;
   const {w,h,c,line,label}=s;
   const walking=data.demo==='walk';
@@ -131,6 +131,19 @@ export function drawCloud(canvas,data,frame,limit,view,grid=0.1,clusters=null){
     }
   }
   c.fillStyle='#fff';c.beginPath();c.arc(...origin,3,0,Math.PI*2);c.fill();
+  for(const t of tracks||[]){
+    const color=clusterColor((t.id+2)%6);
+    const trail=t.path.map(p=>project(p.x,p.y,p.z));
+    for(let j=1;j<trail.length;j++){
+      line(trail[j-1],trail[j],'#092435',5);
+      line(trail[j-1],trail[j],color,2.5);
+    }
+    const [x,y]=project(t.x,t.y,t.z);
+    c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.stroke();
+    const tx=Math.max(1,Math.min(x+10,w-53)),ty=Math.max(31,Math.min(y-27,h-44));
+    c.fillStyle='#092435eb';c.fillRect(tx,ty,50,21);
+    label('T'+t.id,tx+5,ty+15,color);
+  }
   if(clusters){
     label('XY 聚类 · '+clusters.groups+' 簇',15,21,ink);
     label('网格 '+Number(spacing.toPrecision(3))+' m',w-15,21,muted,'right');

@@ -1,6 +1,17 @@
 import {defaultConfig, validateConfig, fftPlan} from './rd-core.mjs?v=2';
 
+import {extraNoise} from './cfar-extra.mjs';
+
 const C = 299792458;
+function taper(plan,length,name) {
+  if(name==='hann')return plan.win;
+  if(!['rect','hamming','blackman'].includes(name))throw Error('未支持的窗函数。');
+  return Float64Array.from({length},(_,i)=>{
+    const x=2*Math.PI*i/length;
+    if(name==='rect')return 1;
+    return name==='hamming' ? .54-.46*Math.cos(x):.42-.5*Math.cos(x)+.08*Math.cos(2*x);
+  });
+}
 const finite = Number.isFinite;
 const dbOf = p => 10*Math.log10(Math.max(1e-30,p));
 const nullPosition = {x:null, y:null, z:null, az:null, el:null};
@@ -15,11 +26,14 @@ function relativeDb(power, max) {
 // Interleaved complex samples: chirp-major within each synchronous receiver.
 // A common input scale preserves relative channel amplitudes without overflowing
 // the FFT. The unrounded linear power, not the display in dB, feeds detection.
-export function transform(channels, c=defaultConfig, dc=false) {
+export function transform(channels, c=defaultConfig, dc=false, {removeMean=false,mti=false,fastWindow='hann',slowWindow='hann'}={}) {
   validateConfig(c);
   if (!Array.isArray(channels) || ![1,4].includes(channels.length))
     throw Error('需要 1 或 4 个同步接收通道。');
   if (typeof dc!=='boolean') throw Error('去静态选项须为布尔值。');
+  if(typeof mti!=='boolean'||typeof removeMean!=='boolean')throw Error('预处理开关须为布尔值。');
+  if(![fastWindow,slowWindow].every(key=>['hann','rect','hamming','blackman'].includes(key)))throw Error('未支持的窗函数。');
+  if(dc&&mti)throw Error('请选择一种慢时间去杂波方法。');
   const {n,m,fs,slope,fc,pri} = c;
   const cols=n/2, cells=m*cols, size=2*n*m, count=channels.length;
   let scale=0;
@@ -37,6 +51,7 @@ export function transform(channels, c=defaultConfig, dc=false) {
   let maximum=0;
   if (scale>0) {
     const fast=fftPlan(n), slow=fftPlan(m);
+    const wx=taper(fast,n,fastWindow),wy=taper(slow,m,slowWindow);
     const buffer=new Float64Array(size), mean=new Float64Array(2*n);
     for (let rx=0;rx<count;rx++) {
       const iq=channels[rx], spectrum=spectra[rx];
@@ -47,17 +62,25 @@ export function transform(channels, c=defaultConfig, dc=false) {
       }
       for (let i=0;i<m;i++) {
         const start=2*n*i;
+        let mr=0,mi=0;
         for (let j=0,k=start;j<n;j++,k+=2) {
-          buffer[k]=(iq[k]/scale-mean[2*j])*fast.win[j];
-          buffer[k+1]=(iq[k+1]/scale-mean[2*j+1])*fast.win[j];
+          // Two-pulse canceller has no predecessor at the frame boundary.
+          const prev=mti?k-(i?2*n:0):0;
+          const re=iq[k]/scale-(mti?iq[prev]/scale:mean[2*j]);
+          const im=iq[k+1]/scale-(mti?iq[prev+1]/scale:mean[2*j+1]);
+          buffer[k]=re;buffer[k+1]=im;
+          if(removeMean){mr+=(re-mr)/(j+1);mi+=(im-mi)/(j+1)}
+        }
+        for(let j=0,k=start;j<n;j++,k+=2){
+          buffer[k]=(buffer[k]-mr)*wx[j];buffer[k+1]=(buffer[k+1]-mi)*wx[j];
         }
         fast.run(buffer,start,2);
         // Range-only profile must precede the Doppler taper and transform.
         for (let j=0,k=start;j<cols;j++,k+=2) {
           const re=buffer[k], im=buffer[k+1];
           profilePower[j]+=(re*re+im*im)/(m*count);
-          buffer[k]=re*slow.win[i];
-          buffer[k+1]=im*slow.win[i];
+          buffer[k]=re*wy[i];
+          buffer[k+1]=im*wy[i];
         }
       }
       for (let j=0;j<cols;j++) {
@@ -161,7 +184,7 @@ function trainingSums(power,rows,cols,train,guard) {
   return wide;
 }
 
-export function detect(d,{train=4,guard=1,pfa=1e-5}={}) {
+export function detect(d,{train=4,guard=1,pfa=1e-5,method='CA',factor=5,percentile=75}={}) {
   if (!d || ![1,4].includes(d.count) || d.power?.length!==d.rows*d.cols ||
       d.db?.length!==d.rows*d.cols || d.spectra?.length!==(d.count===4?4:0))
     throw Error('请先计算距离–多普勒谱。');
@@ -172,10 +195,14 @@ export function detect(d,{train=4,guard=1,pfa=1e-5}={}) {
     throw Error('每侧训练格至少为 1，保护格至少为 0，且完整方窗必须能放进谱图。');
   if (!finite(pfa) || !(pfa>0 && pfa<1)) throw Error('标称虚警概率须在 0 与 1 之间。');
   const training=(2*radius+1)**2-(2*guard+1)**2;
-  const alpha=caFactor(training,d.count,pfa);
+  if(!['CA','GOCA','SOCA','OS'].includes(method))throw Error('未知检测方法。');
+  if(!finite(factor)||factor<=0||!finite(percentile)||percentile<=0||percentile>100)throw Error('门限倍数或排序位置无效。');
+  const rank=Math.ceil(training*percentile/100);
+  const alpha=method==='CA'?caFactor(training,d.count,pfa):factor;
   const tested=(rows-2*radius)*(cols-2*radius);
   const threshold=new Float32Array(power.length).fill(NaN);
-  const ring=trainingSums(power,rows,cols,train,guard);
+  const ring=method==='CA'?trainingSums(power,rows,cols,train,guard)
+    :extraNoise(power,rows,cols,train,guard,method,rank);
   // A noiseless bin-centred sinusoid still produces roundoff elsewhere.
   // Suppress numerical residue only in peak picking; preserve the raw map and thresholds.
   const roundoff=maximum*(16*Number.EPSILON*(rows+2*cols))**2;
@@ -183,7 +210,7 @@ export function detect(d,{train=4,guard=1,pfa=1e-5}={}) {
   for (let i=radius;i<rows-radius;i++) {
     cell: for (let j=radius;j<cols-radius;j++) {
       const k=i*cols+j;
-      const noise=ring[k]/training;
+      const noise=method==='CA'?ring[k]/training:ring[k];
       const limit=alpha*noise;
       threshold[k]=maximum ? dbOf(limit/maximum) : -300;
       if (!(power[k]>limit && power[k]>roundoff)) continue;
@@ -202,6 +229,6 @@ export function detect(d,{train=4,guard=1,pfa=1e-5}={}) {
     return {i,j,range,speed,db:db[k],threshold:threshold[k],snr,
       ...direction(spectra,k,range,snr)};
   });
-  return {hits,total:peaks.length,tested,threshold,training,alpha};
+  return {hits,total:peaks.length,tested,threshold,training,alpha,method,rank};
 }
 

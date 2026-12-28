@@ -2,7 +2,11 @@ import {defaultConfig as c} from './rd-core.mjs';
 // A fixed 1 TX, 2 × 2 RX virtual experiment, in horizontal-then-vertical order.
 // Everything downstream, including the cloud, must consume these ADC values alone.
 export function demoFrame(mode='cross'){
-  const targets=[
+  // Off-grid strong return leaks into a weaker target at the same speed.
+  const targets=mode==='sidelobe'?[
+    [22.45,-6,-.37,.088,10200,.31],
+    [30,-6,.28,.165,270,1.57]
+  ]:[
     // fast and slow DFT bins, x/r, z/r, peak level in ADC counts, phase
     [30,-8,-.37,.088,5800, .31],
     [30,10, .28,.165,4400,1.57],

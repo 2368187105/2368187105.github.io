@@ -1,8 +1,12 @@
 import {defaultConfig,validateConfig} from './rd-core.mjs?v=2';
 import {fmt} from './rd-plot.mjs';
-import {transform,detect} from './flow-core.mjs';
+import {transform,detect} from './flow-core.mjs?v=2';
+import {iqHealth} from './iq-health.mjs';
+import {identifyRadar} from './identify-radar.mjs';
+import {report,sendRadarFile,acceptRadarFile} from './import-bridge.mjs';
+import {drawBeam} from './beam-scan.mjs';
 import {parseText,parseBin,frameCSV,hitsCSV,cloudCSV} from './flow-io.mjs';
-import {demoFrame,demoBin} from './flow-demo.mjs';
+import {demoFrame,demoBin} from './flow-demo.mjs?v=2';
 import {drawSignal,previews,drawWindow,signed} from './flow-plots.mjs';
 import {drawCloud} from './flow-cloud.mjs';
 
@@ -21,8 +25,16 @@ const tag=(color,name)=>'<i style="background:'+color+'"></i>'+name;
 const current=()=>s.det.hits[s.selected];
 const usable=h=>h?.x!=null;
 const tell=msg=>{$('notice').textContent=msg;$('notice').hidden=!msg};
+const winNames={hann:'Hann',rect:'矩形',hamming:'Hamming',blackman:'Blackman'};
+const description={
+  GOCA:'取训练环左右两半中较大的均值，偏向压低杂波边缘的虚警。',
+  SOCA:'取较小的均值，减轻一侧强峰抬高背景的影响，也可能放过更多噪声。',
+  OS:'用训练格功率从小到大排序后的指定项估计背景。位置越靠后，门限通常越高。'
+};
 function defaults(){
-  Object.assign(s,{train:4,guard:1,pfa:1e-5,dc:false});
+  Object.assign(s,{train:4,guard:1,pfa:1e-5,dc:false,removeMean:false,mti:false,fastWindow:'hann',slowWindow:'hann',method:'CA',factor:5,percentile:75});
+  for(const k of ['fastWindow','slowWindow','method','factor','percentile'])$(k).value=s[k];
+  $('mti').checked=$('removeMean').checked=false;
   $('dc').checked=false;$('pfa').value=s.pfa.toFixed(5);
 }
 function openFrame(channels,cfg,source,name,stage=2,dc=false){
@@ -40,9 +52,18 @@ function openFrame(channels,cfg,source,name,stage=2,dc=false){
   $('chirp').value=1;$('chirp').max=cfg.m;
   $('summary').textContent=(name?name+' · ':'')+channels.length+' RX · '+cfg.m+' 条 chirp × '+cfg.n+' 点 · '+cfg.fc+' GHz';
   $('meta').textContent='采样 '+cfg.fs+' MS/s · 斜率 '+cfg.slope+' MHz/μs · PRI '+cfg.pri+' μs。网格 '+number(d.dr,4)+' m × '+number(d.dv,4)+' m/s。';
+  report($('iqCheck'),source==='input'||source==='rdFile'?iqHealth(channels,cfg,{binary:source==='input'&&/\.(bin|adc|dat|raw)$/i.test(name)}):null,'原始采样诊断');
   tell('');run(true);
 }
-function demo(mode,step=2){openFrame(demoFrame(mode),defaultConfig,mode,'',step)}
+function demo(mode,step=2){
+  openFrame(demoFrame(mode),defaultConfig,mode,'',mode==='sidelobe'?1:step);
+  if(mode==='sidelobe')changeWindow('rect');
+}
+function changeWindow(key){
+  $('fastWindow').value=s.fastWindow=key;
+  s.d=transform(s.channels,s.cfg,s.dc,s);run();
+}
+$('flipWindow').onclick=()=>changeWindow(s.fastWindow==='rect'?'hann':'rect');
 function run(fresh=false){
   const {d}=s,limit=Math.floor((Math.min(d.rows,d.cols)-1)/2);
   s.guard=bounds(s.guard,0,Math.min(5,limit-1));s.train=bounds(s.train,1,Math.min(10,limit-s.guard));
@@ -53,6 +74,13 @@ function run(fresh=false){
   s.det=detect(d,s);
   const {hits,total,training,tested,alpha}=s.det;
   s.valid=hits.filter(usable).length;
+  const ca=s.method==='CA';
+  $('windowMode').textContent=winNames[s.fastWindow]+' / '+winNames[s.slowWindow]+(s.removeMean?' · DC':'')+(s.mti?' · MTI':'');
+  $('algName').textContent=s.method+'-CFAR';titles[3]='二维 '+s.method+'-CFAR';
+  $('manual').hidden=ca;$('autoPfa').hidden=!ca;$('rankField').hidden=s.method!=='OS';
+  $('factorN').textContent=s.factor+'×';
+  $('rankN').textContent=s.percentile+'% · 第 '+s.det.rank+' 格';
+  $('manualHint').textContent=ca?'':description[s.method]+' 手动倍数不对应标称虚警概率。';
   $('count').textContent=training+' 个训练单元';
   $('coefficient').textContent='门限系数 α = '+number(alpha,3);
   $('tested').textContent=tested.toLocaleString('zh-CN');
@@ -82,23 +110,33 @@ function narrative(){
     label='一条 chirp 里，信号怎样变化？';
     why='I 和 Q 是同一个复数采样的两个分量。切换接收通道或 chirp 可对比原始波形，去静态只影响后续计算。';
   }else if(d.empty){
-    label='没有剩余回波';why=dc?'关闭去静态杂波，确认原始信号是否只含静止分量。':'检查 I/Q 采样中是否有非零数据。';
+    label='没有剩余回波';why=dc||s.mti||s.removeMean?'关闭去直流、去静态或 MTI，确认原始信号是否只含静止分量。':'检查 I/Q 采样中是否有非零数据。';
   }else if(stage===1){
     label='把快时间变化换成距离';
-    why=source==='cross'||source==='mono'?'两辆车都在 7 m 附近，这个峰里藏着两个目标。下一步沿连续 chirp 测速度。':'每条 chirp 加 Hann 窗做距离 FFT，再对各通道、各条的线性功率取平均。横向越远，拍频越高。';
+    why=source==='cross'||source==='mono'?'两辆车都在 7 m 附近，这个峰里藏着两个目标。下一步沿连续 chirp 测速度。':'每条 chirp 加'+winNames[s.fastWindow]+'窗做距离 FFT，再对各通道、各条的线性功率取平均。横向越远，拍频越高。';
   }else if(stage===2){
     label='同一列的亮点一样远，速度可以不同';
-    why=['cross','mono'].includes(source)?(dc?'去静态后，约 10.54 m 处的零速回波消失了。两辆移动的车仍在同一列。':'7.03 m 处有两个亮点，一个靠近，一个远离。试试去静态，观察 10.54 m 处的第三个亮点。'):
+    why=['cross','mono'].includes(source)?(dc||s.mti?'去除静态分量后，约 10.54 m 处的零速回波消失了。两辆移动的车仍在同一列。':'7.03 m 处有两个亮点，一个靠近，一个远离。试试去静态，观察 10.54 m 处的第三个亮点。'):
       '对每个距离格跨 chirp 做多普勒 FFT，纵轴读出径向速度。点击亮点可读数，下一步检查哪些位置超过门限。';
   }else if(stage===3){
     label=s.cut?'青线是回波，橙线是局部门限':'每个待检格都有自己的门限';
-    why=source==='weak'?'试着把标称虚警概率从 10⁻⁵ 改为 10⁻⁸，留意 10.54 m 附近的静止弱峰。关闭去静态再比较。':
+    why=s.method!=='CA'?description[s.method]:source==='weak'?'试着把标称虚警概率从 10⁻⁵ 改为 10⁻⁸，留意 10.54 m 附近的静止弱峰。关闭去静态和 MTI 再比较。':
       s.cut?'切片固定当前径向速度。两端缺少完整训练窗，不画门限。更换检测行可跟随另一个峰。':
       '青框内扣除橙框，再用剩余格估计背景。超过门限后保留局部峰，虚线框外不检测。点「门限切片」查看判据。';
   }else{
     label=s.valid?'方向确定后，距离就有了空间位置':'保留能确定的测量值';
     why=s.valid?'用水平和垂直接收对的相位差估计方向，再结合斜距求坐标。拖动旋转，按 + 或 − 缩放，点击编号可定位检测行。':
       '距离和速度仍可在前面的步骤中检查。没有可靠方向信息时，检测表保留空坐标。';
+  }
+  $('leak').hidden=source!=='sidelobe';
+  if(source==='sidelobe'){
+    const isRect=s.fastWindow==='rect',weak=det.hits.some(h=>h.i===26&&h.j===30);
+    $('nearby').textContent=winNames[s.fastWindow]+'窗 · 7.03 m 弱峰'+(weak?'已检出':'未检出');
+    $('flipWindow').textContent=isRect?'改用 Hann 窗':'改用矩形窗';
+    if(stage===1||stage===2){
+      label='实际只有两个目标，为什么峰数会变？';
+      why='强目标落在两个距离格之间。试着切换距离窗，观察 7.03 m 附近的弱目标。两者径向速度相同，换窗可以压低旁瓣，也会改变主瓣宽度。';
+    }
   }
   $('keyIdea').textContent=label;$('why').textContent=why;
   $('next').textContent=stage<4?'下一步 · '+labels[stage+1]+' →':'回到 I/Q 采样 ↺';
@@ -127,6 +165,8 @@ function paint(){
   if(!s.d)return;
   const {stage:k,probe:t,det,d,cfg}=s;
   const read=$('reading');
+  $('beamBox').hidden=k!==4||!usable(current());
+  if(!$('beamBox').hidden)$('beamNote').textContent=drawBeam($('beam'),s.d,current());
   if(k===4){
     plot=s.valid?drawCloud(canvas,det.hits,{...s.view,selected:s.selected}):null;
     const a=current();
@@ -177,8 +217,33 @@ steps.forEach((b,i)=>b.onclick=()=>stage(i));
 $('next').onclick=()=>stage((s.stage+1)%5);
 $('source').onchange=e=>demo(e.target.value,s.stage);
 $('restoreDemo').onclick=()=>demo('cross',4);
-$('dc').onchange=e=>{s.dc=e.target.checked;s.d=transform(s.channels,s.cfg,s.dc);run()};
-for(const name of ['pfa','train','guard'])$(name).oninput=e=>{s[name]=+e.target.value;run()};
+for(const name of ['dc','removeMean','mti','fastWindow','slowWindow'])$(name).onchange=e=>{
+  s[name]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+  if(name==='dc'&&s.dc)s.mti=$('mti').checked=false;
+  if(name==='mti'&&s.mti)s.dc=$('dc').checked=false;
+  s.d=transform(s.channels,s.cfg,s.dc,s);run();
+};
+let rerun;
+for(const name of ['pfa','train','guard','factor','percentile'])$(name).oninput=e=>{
+  s[name]=+e.target.value;
+  clearTimeout(rerun);
+  if(s.method==='OS'&&s.d.power.length>32000)rerun=setTimeout(()=>run(),75);
+  else run();
+};
+$('method').onchange=()=>{s.method=$('method').value;run()};
+$('compareMethods').onclick=()=>{
+  const results=['CA','GOCA','SOCA','OS'].map(method=>method===s.method?s.det:detect(s.d,{...s,method}));
+  popup('同一帧 · 四种检测方法',
+    '<p>使用相同的距离速度图、训练窗和保护窗。点方法名可以查看对应的门限和检测峰。</p>'+
+    '<div id="methodGrid"><table><thead><tr><th>方法</th><th>系数 α</th><th>检测峰</th><th>有效点</th></tr></thead><tbody>'+
+    results.map(d=>'<tr><td><button data-mode="'+d.method+'">'+d.method+' →</button></td><td>'+number(d.alpha,3)+'</td><td>'+d.total+'</td><td>'+d.hits.filter(usable).length+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<p>CA 用标称虚警概率 '+s.pfa.toExponential(0)+' 计算系数。另三种使用相同的手动倍数 '+s.factor+'，其中 OS 取第 '+s.det.rank+' / '+s.det.training+' 格。</p>'+
+    '<p>四种设置的实际虚警率未对齐。峰数更多也可能来自噪声。有效点仅统计最强 128 个峰中通过测角检查的点。</p>');
+  for(const btn of content.querySelectorAll('[data-mode]'))btn.onclick=()=>{
+    $('method').value=s.method=btn.dataset.mode;dialog.close();stage(3);run();
+    $('plotTitle').scrollIntoView({block:'nearest'});
+  };
+};
 $('restore').onclick=()=>{defaults();s.d=transform(s.channels,s.cfg);s.view=startView();run(true)};
 $('channel').onchange=e=>{s.channel=+e.target.value;paint()};
 $('chirp').onchange=e=>{
@@ -255,7 +320,9 @@ $('export').onclick=()=>{
      <button class="outline" id="saveJSON">处理参数 JSON <small>无采样数据 ↓</small></button>
      <button class="outline" id="savePNG" ${canvas.hidden?'disabled':''}>当前图表 PNG <small>↓</small></button>
     </div>
+    <button type="button" class="link" id="handoffCloud" ${s.valid?'':'disabled'}>用这帧点云做 DBSCAN 聚类 ↗</button>
     <small>将点云 CSV 拖入 <a href="../#bench/cloud" target="_blank" rel="noopener">三维点云查看器 ↗</a> 可继续旋转、筛选和聚类。每一行是一个检测峰，最多导出最强的 128 个。</small>`);
+  $('handoffCloud').onclick=()=>sendRadarFile('../',new File([cloudCSV(s.det.hits)],category()+'-cloud.csv',{type:'text/csv'}),'bench',msg=>{dialog.close();tell(msg)});
   $('saveHits').onclick=saveHits;
   $('saveCloud').onclick=()=>download(cloudCSV(s.det.hits),category()+'-cloud.csv');
   $('saveIQ').onclick=()=>download(frameCSV(s.channels,s.cfg),category()+'-frame.csv');
@@ -263,8 +330,8 @@ $('export').onclick=()=>{
   $('saveJSON').onclick=()=>{
     const {n,m,fs,slope,pri,fc}=s.cfg;
     const report={source:s.source,samples:n,chirps:m,fs_Msps:fs,slope_MHz_us:slope,pri_us:pri,fc_GHz:fc,rx:s.d.count,
-      rx_xz_half_wavelength:[[0,0],[1,0],[0,1],[1,1]].slice(0,s.d.count),window:'periodic Hann',remove_static:s.dc,
-      cfar:{method:'CA',train:s.train,guard:s.guard,nominal_pfa:s.pfa,alpha:s.det.alpha,edge:'skip',peak_cap:128},
+      rx_xz_half_wavelength:[[0,0],[1,0],[0,1],[1,1]].slice(0,s.d.count),window:{range:s.fastWindow,doppler:s.slowWindow},remove_static:s.dc,fast_mean:s.removeMean,two_pulse_mti:s.mti,
+      cfar:{method:s.method,train:s.train,guard:s.guard,nominal_pfa:s.method==='CA'?s.pfa:null,os_rank:s.method==='OS'?s.det.rank:null,alpha:s.det.alpha,edge:'skip',peak_cap:128},
       range_step_m:s.d.dr,speed_step_m_s:s.d.dv,detections:s.det.total,positions:s.valid};
     download(JSON.stringify(report,null,2),category()+'-parameters.json','application/json');
   };
@@ -286,25 +353,29 @@ $('learn').onclick=()=>popup('一帧数据如何变成点云？',`
   <h3>01　同一帧复数采样</h3>
   <p>每条 chirp 内记录 I + jQ。图上按当前通道、当前 chirp 的最大分量归一化，读数保留原始数值。去静态会在后续加窗前，对每个采样位置减去跨 chirp 的均值，慢速目标也可能减弱。</p>
   <h3>02　快时间测距离</h3>
-  <p>加周期 Hann 窗后做距离 FFT，取正拍频一半的网格。按 chirp 和通道对线性功率求平均，换成相对 dB。距离格间隔为 c·fₛ/(2SN)。</p>
+  <p>可先对每条 chirp 分别去直流。双脉冲 MTI 沿慢时间做相邻差分，首条补零。默认加周期 Hann 窗后做距离 FFT，取正拍频一半的网格。按 chirp 和通道对线性功率求平均，换成相对 dB。距离格间隔为 c·fₛ/(2SN)。</p>
   <h3>03　慢时间测速度</h3>
-  <p>每个距离格跨 chirp 加 Hann 窗做第二次 FFT，将零速移到中间。各通道功率取平均，速度格间隔为 c/(2f꜀·M·PRI)。N 是采样点数，M 是 chirp 数，S 是调频斜率，PRI 是同一发射通道的重复间隔。超出无模糊速度范围会折返。</p>
-  <h3>04　二维单元平均恒虚警检测</h3>
+  <p>每个距离格跨 chirp 加所选多普勒窗做第二次 FFT，将零速移到中间。各通道功率取平均，速度格间隔为 c/(2f꜀·M·PRI)。N 是采样点数，M 是 chirp 数，S 是调频斜率，PRI 是同一发射通道的重复间隔。超出无模糊速度范围会折返。</p>
+  <h3>04　二维恒虚警检测与峰值筛选</h3>
+  <p>CA 使用训练环均值。GOCA 与 SOCA 按距离轴将环左右等分，中间列上半归左、下半归右。分别取较大、较小均值。OS 按功率升序，取指定百分比对应的排名并向上取整。后三种手动设置系数。</p>
   <p>用方形训练窗减去中心保护窗，求其余单元的平均线性功率。乘系数 α 得到门限，保留越过门限的八邻域局部极大值。边缘没有完整窗口就跳过。信噪比按峰值与周围训练格平均功率的比值估算。</p>
-  <p>单通道按指数噪声功率计算系数，四通道按独立等噪声通道平均后的 F 分布计算。加窗、杂波和通道相关性会改变实际虚警率。Pfa 是单元级标称值。</p>
+  <p>CA 单通道按指数噪声功率计算系数，四通道按独立等噪声通道平均后的 F 分布计算。加窗、杂波和通道相关性会改变实际虚警率。Pfa 是单元级标称值。</p>
   <h3>05　从相位差到方向</h3>
   <p>假设每个峰由前半空间的一个远场散射点主导。两组水平、垂直相位差分别做圆周平均，除以 π 得到方向余弦。乘以斜距得到 X、Z，再取正向 Y。相同距离与速度的重叠目标可能无法分离。</p>
+  <p>点云下的 Bartlett 图固定所选点的俯仰角，逐角补偿阵列相位并求和，画出相对功率。小阵列的主瓣较宽，扫描步长与角分辨率是两个不同的量。</p>
   <p>本页只保留信噪比至少 8 dB、通道幅度比不超过 4、平行基线间相位差的一致性误差不超过 45° 且方向物理可行的点。这些筛选条件仍不能保证估计正确。</p>
   ${layoutInfo}
   <h3>继续阅读</h3>
   <a href="https://www.ti.com/lit/wp/spyy005a/spyy005a.pdf" target="_blank" rel="noopener">TI · 毫米波雷达基础 ↗</a>　<a href="https://www.mathworks.com/help/phased/ref/phased.cfardetector2d-system-object.html" target="_blank" rel="noopener">MathWorks · 二维 CFAR ↗</a>`);
 function showImport(initial,edit=false){
   const config=edit?s.cfg:defaultConfig;
-  popup('导入一帧复数 ADC 数据',`
+  popup('智能导入 · 一帧复数 ADC 数据',`
     <form>
-     <label id="drop"><input type="file" id="pick" accept=".csv,.txt,.tsv,.bin,.raw,.adc,.dat"><strong id="filename"></strong>
-      <small>CSV / TXT / TSV / BIN / ADC / RAW / DAT · ≤ 32 MB</small></label>
+     <label id="drop"><input type="file" id="pick" accept=".csv,.txt,.tsv,.bin,.raw,.adc,.dat,.pcd,.json,.cfg"><strong id="filename"></strong>
+      <small>I/Q、BIN、XYZ 点云或配置 · 自动匹配工具</small></label>
      <div class="line"><button type="button" id="csv" class="link">四通道示例 CSV ↓</button><button type="button" id="bin" class="link">四通道示例 BIN ↓</button></div>
+     <div id="inspection" role="status" hidden><b></b><span></span><button class="outline" type="button" id="transfer" hidden></button></div>
+     <div id="frameFields">
      <div class="fields">${fieldNames.map(([k,label])=>'<label>'+label+'<input type="number" name="'+k+'" step="any" required value="'+config[k]+'"></label>').join('')}</div>
      <label id="binRx" class="line" hidden>交错 int16 文件的接收通道<select id="nb"><option value="1">1 RX</option><option value="4">4 RX</option></select></label>
      <small id="budget"></small>
@@ -314,37 +385,70 @@ function showImport(initial,edit=false){
       <p>二进制仅支持单帧无头、小端有符号 16 位，排列为 chirp → 采样点 → 接收通道 → I,Q。厂商打包数据或 LVDS 多路交织数据需先解包。仅从字节数无法判断通道顺序。</p>${layoutInfo}
      </details>
      <div id="confirm" hidden><label class="toggle"><input id="verified" type="checkbox">我已核对 2 × 2 阵列、通道顺序与幅相校准</label></div>
-     <p id="warning" role="alert"></p>
+     </div><p id="warning" role="alert"></p>
      <button class="main" type="submit">处理这一帧</button>
     </form>
-    <small>仅在本机解析。XYZ 文件请打开 <a href="../#bench/cloud">三维点云</a>。</small>`);
+    <small>仅在本机解析。I/Q 单帧上限 32 MB，点云上限 8 MB。</small>`);
   const form=content.querySelector('form'),warn=$('warning'),nb=$('nb');
-  let file=initial,rev=0;
+  let file=initial,rev=0,ident,checking=false;
+  const btn=form.querySelector('[type=submit]'),box=$('inspection'),transfer=$('transfer');
   const isBin=()=>/\.(bin|raw|adc|dat)$/i.test(file?.name);
   const configFromForm=()=>Object.fromEntries(fieldNames.map(([k])=>[k,form.elements[k].valueAsNumber]));
-  async function update(reset=false){
-    const token=++rev;warn.textContent='';
-    if(reset)$('verified').checked=false;
-    $('filename').textContent=file?.name||'选择或拖入一帧数据';
-    $('binRx').hidden=!isBin();
+  function update(){
+    warn.textContent='';
+    if(checking||!form.isConnected)return;
+    rev++;
+    const bin=isBin(),rx=bin?+nb.value:ident?.rx;
+    $('binRx').hidden=!bin;$('confirm').hidden=rx!==4;
+    let problem='';
     try{
       const c=configFromForm();validateConfig(c);
-      if(reset&&isBin())nb.value=file.size===16*c.n*c.m?'4':'1';
-      $('budget').textContent=isBin()?'应有 '+(c.n*c.m*4*(+nb.value))+' 字节，实际 '+file.size+' 字节。':'需要 '+(c.n*c.m)+' 行样本，不含表头。';
-    }catch(e){$('budget').textContent=e.message}
-    let four=isBin()&&nb.value==='4';
-    if(file&&!isBin()){
-      try{four=/i0\s*,\s*q0/i.test(await file.slice(0,256).text())}catch{}
-    }
-    if(token===rev)$('confirm').hidden=!four;
+      const count=c.n*c.m;
+      $('budget').textContent=bin?'应有 '+count*4*rx+' 字节，实际 '+file.size+' 字节。':
+        '需要 '+count+' 行样本，不含表头。';
+      if(bin&&file.size!==count*4*rx)problem='文件大小不符，请核对每条点数、chirp 数、通道及是否含文件头。';
+      else if(ident?.n&&(ident.n!==c.n||ident.m!==c.m))problem='与文件索引不符，应为 '+ident.m+' 条 chirp × '+ident.n+' 点。';
+      else if(ident?.rows&&count!==ident.rows)problem='样本行数不符，文件含 '+ident.rows+' 行。请核对采集设置。';
+    }catch(e){$('budget').textContent='';problem=e.message}
+    warn.textContent=problem;btn.disabled=!!problem||!file||!ident;
   }
-  $('pick').onchange=e=>{if(e.target.files[0]){file=e.target.files[0];update(true)}};
+  async function inspect(){
+    const token=++rev;
+    ident=null;checking=true;btn.disabled=true;warn.textContent='';
+    $('verified').checked=false;transfer.hidden=true;
+    $('filename').textContent=file?.name||'选择或拖入雷达数据';
+    box.hidden=!file;box.querySelector('b').textContent='正在识别…';box.querySelector('span').textContent='';
+    $('frameFields').hidden=btn.hidden=!!file;
+    if(file){
+      const result=await identifyRadar(file);
+      if(token!==rev||!form.isConnected||!dialog.open)return;
+      ident=result;
+      const {kind,title,detail}=ident;
+      box.querySelector('b').textContent=title;
+      box.querySelector('span').textContent=detail;
+      if(kind==='unknown'){checking=false;return}
+      const other={cloud:'在三维点云中打开 ↗',signal:'在距离谱中打开 ↗',config:'在参数对比中打开 ↗'};
+      if(other[kind]||kind==='frame'&&ident.rx===1||kind==='binary'){
+        transfer.textContent=other[kind]||'只分析一段距离谱 ↗';
+        transfer.hidden=false;
+        const via=other[kind]?'bench':'spectrum';
+        transfer.onclick=()=>sendRadarFile('../',file,via,msg=>{warn.textContent=msg});
+      }
+      if(other[kind]){checking=false;return}
+      $('frameFields').hidden=btn.hidden=false;
+      for(const k of ['n','m'])form.elements[k].value=ident[k]??config[k];
+      if(isBin())nb.value=edit&&file===initial?String(s.channels.length):file.size===16*config.n*config.m?'4':'1';
+    }
+    checking=false;update();
+  }
+  $('pick').onchange=e=>{if(e.target.files[0]){file=e.target.files[0];inspect()}};
   $('csv').onclick=()=>download(frameCSV(demoFrame(),defaultConfig),'array-64x128.csv');
   $('bin').onclick=()=>download(demoBin(),'array-64x128.bin','application/octet-stream');
-  form.oninput=e=>{if(e.target.id!=='pick'){if(e.target.id==='nb')$('verified').checked=false;update()}};
+  form.oninput=e=>{if(!['pick','verified'].includes(e.target.id)){if(e.target.id==='nb')$('verified').checked=false;update()}};
   form.onsubmit=async e=>{
     e.preventDefault();warn.textContent='';
-    const btn=form.querySelector('[type=submit]'),token=rev;
+    const token=rev;
+    if(checking||btn.disabled||btn.hidden)return;
     try{
       if(!file)throw Error('请先选择一个文件。');
       if(file.size>32*1024*1024)throw Error('文件超过 32 MB，请先截取单帧。');
@@ -357,15 +461,18 @@ function showImport(initial,edit=false){
       }
       openFrame(channels,cfg,'input',file.name);s.inputFile=file;
       dialog.close();window.scrollTo(0,0);
-    }catch(error){warn.textContent=error.message}finally{btn.disabled=false}
+    }catch(error){if(token===rev)warn.textContent=error.message}finally{if(token===rev)btn.disabled=false}
   };
-  update(true);
+  inspect();
 }
 $('load').onclick=()=>showImport();
 for(const key of ['dragover','drop'])window.addEventListener(key,e=>{
   if(!e.dataTransfer?.types.includes('Files'))return;
   e.preventDefault();
-  if(key==='drop'&&e.dataTransfer.files.length)showImport(e.dataTransfer.files[0]);
+  if(key==='drop'&&e.dataTransfer.files.length){
+    if(e.dataTransfer.files.length===1)showImport(e.dataTransfer.files[0]);
+    else{showImport();$('warning').textContent='请一次导入一份数据。'}
+  }
 });
 
 // One-time same-origin handoff. No samples, filenames or analysis results go into URLs or storage.
@@ -390,5 +497,6 @@ if(waiting){
   }else waiting=false;
 }
 demo('cross');
+acceptRadarFile('frame',file=>showImport(file),tell);
 if(waiting)tell('正在接收双车距速实验的回波…');
 
