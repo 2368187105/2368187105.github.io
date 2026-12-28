@@ -1,9 +1,51 @@
 {
   "source": "arXiv API",
-  "updated_at": "2026-12-24T03:57:00+00:00",
-  "fetch_status": "stale_fallback",
+  "updated_at": "2026-12-28T02:28:05+00:00",
+  "fetch_status": "success",
   "note": "自动检索结果为预印本线索；请打开原文核对相关性、版本与同行评审状态。",
   "papers": [
+    {
+      "id": "2612.39250",
+      "title": "ReDO: Radar Ego-Velocity Estimation by Learning and Refining Doppler Evidence",
+      "authors": [
+        "Tingwei Chen",
+        "Yingqi Wang",
+        "Min Xu"
+      ],
+      "published": "2026-12-23T14:52:04Z",
+      "updated": "2026-12-23T14:52:04Z",
+      "category": "cs.RO",
+      "research_category": "里程计与自身运动",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Ego-velocity is a key input to the odometry of hand-held devices, robots and micro-mobility vehicles. Single-chip mmWave radar measures it from the Doppler of the static world, which forms a cosine ridge in the Doppler-azimuth spectrum. End-to-end networks have to learn this geometry from data, generalize poorly to other radar configurations and degrade under Doppler aliasing, and least-squares methods assign each cell a direction that the narrow array of a single-chip radar cannot resolve. We present ReDO, which keeps the geometry exact and learns only which cells to trust. A parameter-free ridge voting layer turns a learned per-cell evidence map into a posterior over the full velocity grid, aliasing included, and is trained with frame-level labels. One refinement step back-projects this posterior onto the spectrum to separate the heading, encoded at the zero-Doppler crossings, from vel",
+      "url": "https://arxiv.org/abs/2612.39250",
+      "source": "arXiv"
+    },
+    {
+      "id": "2612.39231",
+      "title": "MARO: Bounding Heading Drift in Single-Chip Radar Odometry with Indoor Walls",
+      "authors": [
+        "Tingwei Chen",
+        "Yunxiao Shi",
+        "Pengshuo Li",
+        "Yingqi Wang",
+        "Min Xu"
+      ],
+      "published": "2026-12-23T14:47:19Z",
+      "updated": "2026-12-23T14:47:19Z",
+      "category": "cs.RO",
+      "research_category": "Radar-IMU 融合",
+      "priority": "P0",
+      "categories": [
+        "cs.RO"
+      ],
+      "summary": "Single-chip millimeter-wave radars keep working in smoke, dust and darkness, but their odometry drifts, mostly in heading. Doppler measures translation but not rotation, so heading is integrated from frame-to-frame rotations and its error grows without bound. Existing systems add an inertial measurement unit (IMU) or remove the accumulated error afterwards through loop closure. We observe that indoor walls provide a heading reference that does not drift. Most indoor buildings are laid out along two orthogonal wall directions, so a scan that sees such walls measures the heading up to a $90^\\circ$ ambiguity. In three test buildings of the IQ1M dataset, 91% of the lidar frames show such walls. We present MARO (Manhattan-Anchored Radar-only Odometry). MARO estimates the wall direction from a learned bird's-eye-view occupancy scan, selects one of the four candidate headings with yaw-only regi",
+      "url": "https://arxiv.org/abs/2612.39231",
+      "source": "arXiv"
+    },
     {
       "id": "2612.05393",
       "title": "UC-SLAM: A Multimodal SLAM Framework Integrating 4-D Millimeter-Wave Radar and LiDAR for Adverse Weather and Complex Road Conditions",
@@ -1596,6 +1638,5 @@
       "source": "arXiv"
     }
   ],
-  "last_attempt_at": "2026-12-28T02:08:57+00:00",
-  "error": "HTTP Error 429: Too Many Requests"
+  "last_attempt_at": "2026-12-28T02:28:05+00:00"
 }
