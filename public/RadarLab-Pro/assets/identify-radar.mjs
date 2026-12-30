@@ -116,10 +116,23 @@ export async function identifyRadar(file){
     if(iq==='i,q'||iq===four){
       if(first.includes('"')||iq===four&&sep!==',')
         return unknown('请移除 I/Q 列名的引号，四通道数据需要逗号分隔。');
-      return inspectIQ(partial?await file.text():prefix,iq===four?4:1,indexed,sep);
+      return inspectIQ(partial?decodeText(await file.arrayBuffer()):prefix,iq===four?4:1,indexed,sep);
     }
     if(indexed||fields.some(k=>/^[iq]\d+$/.test(k)))
       return unknown('请按 I,Q 或 I0,Q0,I1,Q1,I2,Q2,I3,Q3 排列采样列，可在开头加 chirp,sample。');
+    // A pair of unlabelled columns can also be time and amplitude. Keep
+    // the spectrum route, and let the user explicitly opt into I/Q.
+    if(fields.length===2&&fields.every(numeric)){
+      const body=partial?decodeText(await file.arrayBuffer()).trim():prefix;
+      const lines=body.split(lineBreak,262145);
+      if(lines.length>=256&&lines.length<=262144&&lines.every(line=>{
+        const pair=line.trim().split(sep);
+        return pair.length===2&&pair.every(numeric);
+      })){
+        return {kind:'signal',title:'两列无表头数据',rows:lines.length,rx:1,iqCandidate:true,
+          detail:'共 '+lines.length+' 行。若为时间与幅度，请在距离谱中选择信号列。若为 I、Q 两路，请核对列顺序和采集参数。'};
+      }
+    }
     return inspectSignal(prefix,file.name);
   }catch(e){
     return unknown(e instanceof Error?e.message:'读取失败，请检查文件格式。');

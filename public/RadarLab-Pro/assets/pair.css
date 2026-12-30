@@ -1,0 +1,131 @@
+/* Linked home entry and comparison workspace */
+.pro-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#deskHome .pro-actions a{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;min-width:0;line-height:1.45}
+.pro-actions svg{grid-row:1/3}
+.pro-actions span{display:block;grid-row:2;grid-column:2/-1}
+.pro-actions strong{grid-column:3;grid-row:1}
+#deskHome .pair-launch{background:linear-gradient(108deg,#e9f2ff,#f7fbff);border-color:#c6d9ed}
+#deskHome .pair-launch:hover{border-color:#80a8d8}
+.pair-launch strong,.pair-launch svg{color:#245897;stroke:currentColor}
+.pair-launch strong{stroke:none}
+.pair-launch svg circle{stroke:none;fill:#167ac5}
+.pair-launch svg circle:nth-of-type(n+4){fill:#e78930}
+@media(max-width:1150px){
+ #deskHome .pro-actions a{padding:12px;gap:4px 8px}
+ .pro-actions svg{width:32px}
+ .pro-actions span{grid-column:1/-1}
+ .pro-actions svg{grid-row:1}
+ .pro-actions strong{font-size:12px}
+}
+@media(max-width:690px){
+ .pro-actions{gap:8px}
+ #deskHome .pro-actions a{grid-template-columns:1fr;justify-items:start;padding:11px}
+ .pro-actions svg,.pro-actions span{display:none}
+ .pro-actions strong{grid-row:2;grid-column:1;margin-left:0}
+ .pro-actions b{font-size:14px}
+}
+#smartDialog footer{justify-content:flex-start;gap:7px;margin-top:10px}
+#smartDialog footer:empty{display:none}
+#bench #compareCurrent{width:100%;background:#eaf5ff;color:#1e558a;border-color:#c2d9ee}
+#bx-compare{display:grid;gap:13px}
+#bx-compare .bx-card{padding:clamp(14px,1.4vw,20px)}
+#bx-compare .pc-files{padding-block:14px}
+#bx-compare .pc-note,#bx-compare #pcTip{margin:9px 0 0;color:#526b80;font-size:12px}
+#pcType{color:#086c64;font:600 12px/1.6 system-ui;background:#e6f6f2;border-radius:5px;padding:4px 7px;vertical-align:2px}
+.pc-buttons,.pc-inputs,.pc-legend,#pcMode,#pcKey,#pcRate{display:flex;align-items:center;gap:7px}
+#bx-compare .pc-buttons button,#bx-compare #pcFocus{padding:5px 10px;min-height:32px}
+#bx-compare .pc-both{background:#00766c;color:white;font-weight:600;position:relative;border-radius:8px;padding:7px 12px;cursor:pointer}
+.pc-inputs{gap:12px;margin-top:11px}
+.pc-slot{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #c9dde5;background:#f6fafc;border-radius:10px}
+#bx-compare .pc-slot label{position:relative;flex:1;display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+#bx-compare .pc-slot:focus-within,#bx-compare .pc-both:focus-within{outline:2px solid #00796c;outline-offset:2px}
+#bx-compare .pc-slot:hover,#bx-compare .pc-slot.drag{border-color:#00796c;background:#f1faf9}
+.pc-slot.empty{border-style:dashed}
+#bx-compare .pc-slot b{background:#dcf4ef;color:#046c62;font:bold 17px/34px system-ui;width:34px;text-align:center;flex:none;border-radius:9px}
+#bx-compare #pcSlotB b{background:#e2ecff;color:#335ea1}
+.pc-slot span{min-width:0}
+#bx-compare .pc-slot strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#153650;font-size:14px}
+.pc-slot small{display:block;color:#48657b;font:12px/1.6 system-ui}
+.pc-slot input,.pc-both input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+#bx-compare .pc-slot button{white-space:nowrap;font-size:12px;min-height:30px;padding:3px 9px;margin-right:10px}
+#bx-compare #pcSwap{font-size:20px;padding:0;width:36px;border-radius:50%}
+#bench:has(#bx-compare:not([hidden])) .bx-head{padding:12px 19px;margin-bottom:10px}
+#bench:has(#bx-compare:not([hidden])) .bx-head small{display:none}
+#bench:has(#bx-compare:not([hidden])) .bx-head h2{font-size:21px}
+#bench:has(#bx-compare:not([hidden])) .bx-tabs{margin-bottom:10px}
+#bench #fftPairClouds{width:100%;margin-top:9px;color:#135879;background:#edf7ff}
+@media(max-width:460px){
+ #bx-compare .pc-slot label{flex-wrap:wrap}
+ #bx-compare .pc-slot span{flex:1}
+ #bx-compare .pc-slot strong{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+ #bx-compare .pc-slot button{padding:3px 5px;margin-right:6px}
+ #bx-compare .pc-slot small{font-size:11px}
+ #bx-compare .pc-slot label{gap:5px;padding:7px}
+}
+.pc-result{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,24vw,320px);gap:13px;align-items:start}
+#pcMode{background:#eef4f7;border-radius:9px;padding:3px;gap:0}
+#pcMode button{padding:5px 12px;min-height:32px;background:transparent;border:none;color:#436079}
+#pcMode button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #14355321;color:#006e64}
+.pc-legend{margin:10px 0;justify-content:space-between;font-size:12px;color:#456278;flex-wrap:wrap}
+.pc-legend i{width:9px;height:9px;background:#0abfaa;border-radius:2px}
+.pc-legend i+i{background:#f3953d;margin-left:5px}
+.pc-legend i:last-child{background:#516d85}
+.pc-legend em{width:50px;height:9px;border-radius:2px;background:linear-gradient(to right,#10485f,#52ffe4)}
+#bx-compare #pcFocus[aria-pressed=true]{background:#ebf9f6;border-color:#36887e}
+#bench #pcMap{height:clamp(300px,41vh,450px);touch-action:pan-y;outline-offset:3px}
+#pcRead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:13px;color:#2a5269;gap:2px 10px;margin:9px 0;overflow-wrap:anywhere}
+#pcRead strong{color:#15364b}
+#bench #pcSummary{margin:8px 0;background:#edf8f6;border-radius:8px;padding:9px 12px;color:#0a615a}
+#bx-compare .pc-fields{display:grid;grid-template-columns:1.1fr 1fr;gap:10px;margin-top:12px}
+#bx-compare .pc-threshold{margin:16px 0 12px}
+#pcMin{float:right;color:#006a61;font-weight:700}
+#pcThreshold{display:block;width:100%;margin:6px 0;height:21px;accent-color:#00786e;padding:0}
+.pc-stats{display:grid;grid-template-columns:1fr 1fr 1.1fr;text-align:center;gap:6px;color:#415f74;font-size:12px;margin-bottom:18px}
+.pc-stats div{border-radius:8px;background:#edf3f7;padding:7px 2px;overflow-wrap:anywhere}
+.pc-stats b{display:block;font-size:clamp(15px,1.3vw,20px);font-variant-numeric:tabular-nums}
+.pc-stats div:first-child{background:#e4f6f2}
+.pc-stats div:nth-child(2){background:#fff2e5}
+#pcRank .increased,.pc-stats div:first-child b{color:#007064}
+#pcRank .decreased,.pc-stats div:nth-child(2) b{color:#aa4b00}
+#bx-compare h4{margin:0;font-size:14px}
+.pc-panel small{font-size:12px;color:#516e82}
+#pcRank{margin-top:6px;font-size:13px;color:#577187}
+#bench #pcRank button{display:flex;justify-content:space-between;text-align:left;width:100%;gap:9px;padding:8px;font-size:13px;border:1px solid transparent;color:#314e62;font-weight:500}
+#bench #pcRank button:hover,#bench #pcRank button[aria-pressed=true]{border-color:#a8cfcf;background:#f1f8f9}
+#pcChecks{grid-column:1/-1;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+#pcChecks h3{grid-column:1/-1}
+#bench #pcChecks details{margin:0}
+@media(max-width:1100px){
+ #bx-compare .pc-result{grid-template-columns:minmax(0,1fr) 255px}
+ #bx-compare #pcRank button{font-size:12px;padding:7px 3px}
+ #pcMode button{padding:5px 9px}
+}
+@media(max-width:960px){
+ #bx-compare .pc-result{grid-template-columns:minmax(0,1fr)}
+ .pc-inputs{gap:6px}
+ #bx-compare .pc-slot label{padding:9px;gap:7px}
+}
+@media(max-width:620px){
+ #bx-compare .pc-inputs{display:grid;grid-template-columns:1fr auto}
+ .pc-slot{grid-column:1;min-width:0}
+ #pcSwap{grid-column:2;grid-row:1/3;transform:rotate(90deg)}
+ #pcChecks{grid-template-columns:minmax(0,1fr)}
+ .pc-buttons{flex-wrap:wrap}
+ #bench #pcMap{height:280px}
+ #pcMode{width:100%}
+ #pcMode button{flex:1 0 auto}
+ #bench #bx-compare .bx-actions button,#bench #bx-compare .pc-buttons button,#bench #bx-compare .pc-both{font-size:12px;padding:6px 8px}
+ #bench #bx-compare .pc-both{padding:8px}
+ #bench #bx-compare .pc-note{line-height:1.55}
+ #bench #pcTitle{font-size:16px}
+ #bx-compare .pc-legend{gap:3px}
+ #bx-compare #pcFocus{font-size:12px;padding-inline:6px}
+ #pcKey{gap:4px}
+ #bx-compare .pc-slot strong{font-size:13px}
+ #bx-compare .pc-slot b{width:28px;line-height:28px}
+ #pcRead{font-size:12px}
+}
+@media(max-width:410px){.bx-tabs a{font-size:12px;white-space:nowrap;padding:8px 0}.bx-tabs{gap:0}
+ #bench #bx-compare .bx-card{padding:12px}
+ #pcKey i+i{margin-left:1px}
+}

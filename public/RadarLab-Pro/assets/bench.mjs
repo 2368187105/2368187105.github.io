@@ -1,11 +1,11 @@
-import {setupImport} from './smart-data.mjs';
+import {setupImport} from './smart-data.mjs?v=2';
 import {report,sendRadarFile} from './import-bridge.mjs';
 import {cloudHealth} from './cloud-health.mjs';
 import {trackPanel,setupTracking} from './track-panel.mjs?v=2';
 import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData} from './bench-data.mjs?v=6';
 import {drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=5';
 import {walkDemo,walkCsv} from './walk-demo.mjs?v=1';
-import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=6';
+import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=7';
 import {recordPanel,setupRecords} from './record-view.mjs?v=6';
 import {decodeText} from './signal-import.mjs?v=4';
 import {setupProgress} from './bench-progress.mjs?v=4';
@@ -28,13 +28,14 @@ const metrics=[
   ['window','采样窗口','μs',2],['effective','有效带宽','GHz',3],['slope','扫频斜率','MHz/μs',3],['channels','通道组合','组',0]
 ];
 const tools={config:'参数对比',fft:'距离谱分析',cloud:'三维点云'};
+const pages={...tools,compare:'点云对比'};
 function field(id,title,unit,value){
   return `<label>${title}<span class="bx-field"><input id="${id}" type="number" value="${value}" min="0" step="any" required><small>${unit}</small></span></label>`;
 }
 function inputBlock(key,formats){
   return `<div class="bx-card bx-controls">
     <h3>数据来源</h3>
-    <label class="bx-drop"><input type="file" id="${key}File" accept="${formats}">
+    <label class="bx-drop"><input type="file" multiple id="${key}File" accept="${formats}">
     <strong>选择或拖入文件</strong><small>${formats.replaceAll(',',' · ')}　≤ 8 MB</small></label>
     <div class="bx-actions"><button id="cloudWalk">人体行走仿真</button><button id="cloudWalkCsv">下载行走 CSV</button></div>
     <div class="bx-actions"><button id="${key}Demo">走廊示例</button><button id="${key}Sample">下载走廊 CSV</button></div>
@@ -46,7 +47,8 @@ root.innerHTML=`
 <div class="bx-head"><div><small>RADARLAB PRO</small><h2>雷达分析</h2></div>
   <div class="bx-session"><span>仅在本机解析</span><button type="button" id="bxImport">智能导入</button><button type="button" id="bxSave">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>保存进度</button></div></div>
-<nav class="bx-tabs" aria-label="分析工具">${Object.entries(tools).map(([k,v])=>`<a href="#bench/${k}" data-visit="${v}">${v}</a>`).join('')}</nav>
+<nav class="bx-tabs" aria-label="分析工具">${Object.entries(pages).map(([k,v])=>`<a href="#bench/${k}" data-visit="${v}">${v}</a>`).join('')}</nav>
+<div id="bx-compare" hidden></div>
 <div id="bxResume" hidden></div><p id="bxNotice" role="status"></p>
 <div hidden class="bx-page" id="bx-config">
   <div class="bx-card">
@@ -93,7 +95,8 @@ root.innerHTML=`
 <div hidden class="bx-page" id="bx-cloud">
   <div class="bx-side">
     ${inputBlock('cloud','.csv,.json,.pcd')}
-    <p>每点包含 x、y、z（米），可选非负整数 frame。CSV、JSON 或 ASCII PCD 最多 10 万点，字段均为标量。</p>
+    <button id="compareCurrent" hidden>用这份点云做对比 →</button>
+    <p>每点包含 x、y、z（米），可选非负整数 frame。CSV、JSON 或 ASCII PCD 最多 10 万点。选两份文件可直接对比。</p>
     </div>
     <div class="bx-card bx-controls">
       <div class="bx-heading"><h3>距离筛选</h3><output id="cloudRadius"></output></div>
@@ -152,10 +155,15 @@ function loadCloudFile(accept){
       if(seq===sequence)err.textContent='未替换当前数据。'+e.message;
     }finally{if(seq===sequence)cloudReading=false}
   }
-  input.onchange=()=>{read(input.files[0]);input.value=''};
+  function choose(files){
+    if(files.length>2){err.textContent='单份点云用于回放，选择两份可对比。请最多选择两份。';return}
+    if(files.length===2){sequence++;cloudReading=false;openCompare({files:Array.from(files)});return}
+    read(files[0]);
+  }
+  input.onchange=()=>{choose(input.files);input.value=''};
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
   drop.ondragleave=()=>drop.classList.remove('drag');
-  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');read(e.dataTransfer.files[0])};
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');choose(e.dataTransfer.files)};
   $(key+'Demo').onclick=demo;
   $(key+'Sample').onclick=()=>download('cloud-sample.csv',demoCloud());
   demo();
@@ -255,7 +263,7 @@ function analyze(){
 }
 const records=setupRecords($,{stats,download,openCloud:(data,name,file)=>{cancelCloudRead();setCloud(data,name,file)}});
 const reader=setupSignalReader($,{
-  records,setScenario:spectra.setScenario,
+  records,setScenario:spectra.setScenario,compare:files=>openCompare({files}),
   download,error:emptySpectrum,
   clear(){spectra.reset();signal=null;$('fftIssue').textContent='';emptySpectrum('正在读取采样数据…')},
   show(samples){signal=samples;analyze()}
@@ -318,6 +326,7 @@ function setCloud(next,name,file=null){
   clustering.restore(next.pair?{enabled:true}:null,!!next.pair);
   tracking.reset(next);
   $('scanFrames').hidden=!file||next.frames.length<2;
+  $('compareCurrent').hidden=!file;
   $('bx-cloud').classList.toggle('show-first',!!file||walking);
   report($('cloudCheck'),file?cloudHealth(next):null,'点云诊断');
   if(next.pair)view={az:0,el:Math.PI/2,zoom:1};
@@ -422,13 +431,32 @@ const progress=setupProgress(tools,{
     }
   }
 });
+let pairTool;
+async function openCompare(payload){
+  const host=$('bx-compare');
+  if(payload&&location.hash!=='#bench/compare')location.hash='bench/compare';
+  try{
+    if(!pairTool){
+      host.textContent='正在打开点云对比…';
+      const {mountPair}=await import('./pair-ui.mjs');
+      pairTool??=mountPair(host,{download,openNotebook,viewCloud(entry){
+        cancelCloudRead();setCloud(entry.data,entry.name,entry.file);
+        location.hash='bench/cloud';
+      }});
+    }
+    if(payload)pairTool.load(payload);
+  }catch(e){host.textContent='无法打开点云对比，请刷新页面重试。'+e.message}
+}
+$('compareCurrent').onclick=()=>{if(cloudFile)openCompare({base:{file:cloudFile,name:cloudFile.name,data:cloud}})};
 function route(){
   const [path,query]=location.hash.slice(1).split('?');
   const [section,key]=path.split('/');
   stop();
   if(section!=='bench')return;
-  const chosen=Object.hasOwn(tools,key)?key:'config';
+  const chosen=Object.hasOwn(pages,key)?key:'config';
+  $('bxSave').hidden=chosen==='compare';
   progress.activate(chosen);
+  if(chosen==='compare')openCompare();
   if(chosen==='fft'&&query){
     const preset=parseFmcwScenario(query);
     if(!preset)$('bxNotice').textContent='实验链接中的参数无效，已保留当前数据。';
@@ -440,7 +468,7 @@ function route(){
     if(!reduceMotion.matches)startPlayback();
   }
   if(chosen==='cloud'&&(query==='lab=pair'||query==='lab=walk'))loadExample(query==='lab=walk');
-  for(const k of Object.keys(tools)){
+  for(const k of Object.keys(pages)){
     $('bx-'+k).hidden=k!==chosen;
     const a=root.querySelector('a[href="#bench/'+k+'"]');
     if(k===chosen)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
@@ -453,6 +481,7 @@ window.addEventListener('pagehide',stop);
 const observer=new ResizeObserver(resize);observer.observe(plot);observer.observe($('fftPlot'));
 route();
 setupImport({
+  compare(files,side){openCompare({files,side})},
   cloud(file,data){cancelCloudRead();setCloud(data,file.name,file)},
   signal(file){reader.restore(null,file)},
   config:readConfig

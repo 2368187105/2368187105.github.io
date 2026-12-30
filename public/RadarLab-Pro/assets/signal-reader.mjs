@@ -1,18 +1,19 @@
 import {parseSignalText,decodeText,readColumns,binaryLayout,unpack,maxSamples} from './signal-import.mjs?v=4';
 import {uartProfile,packetStart,profileCSV} from './range-record.mjs';
-import {cloudData} from './bench-data.mjs?v=5';
+import {cloudData} from './bench-data.mjs?v=6';
 import {demoSignal} from './bench-plots.mjs?v=3';
 import {fmcwScenario} from './fmcw-scenario.mjs?v=1';
 
 const extensions='.csv,.txt,.tsv,.json,.bin,.adc,.raw,.dat';
 export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
   <h3>数据来源</h3>
-  <p>自动识别时域信号、XYZ 点云 CSV 和 TI SDK 3.6 OOB 距离谱。点云显示检测点的距离分布。</p>
+  <p>自动识别时域信号、XYZ 点云 CSV / JSON 和 TI SDK 3.6 OOB 距离谱。点云显示检测点的距离分布，限 8 MB、10 万行。</p>
   <label class="bx-drop"><input type="file" multiple id="fftFile" accept="${extensions}">
     <strong>选择或拖入文件</strong><small>CSV · TXT · TSV · JSON<br>BIN · ADC · RAW · DAT</small></label>
   <div class="bx-actions"><button id="fftDemo">载入示例</button><button id="fftSample">下载示例 CSV</button></div>
   <a class="bx-case-link" href="./lessons/fmcw.html#lab">双目标实验 · 相隔 6 cm 怎么分开？ ↗</a>
   <label hidden id="fftBatch">切换文件<select id="fftFiles"></select></label>
+  <button id="fftPairClouds" hidden>对比这两份点云 →</button>
   <p id="fftInfo" class="bx-info" role="status"></p>
   <p id="fftError" role="alert"></p>
   <div id="fftColumns" hidden>
@@ -40,7 +41,7 @@ export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
   <details><summary>文件格式说明</summary><p>文本最多 16 MB、25 万行，可用逗号、分号、空格或制表符分隔。每行一个采样时刻，首行可带列名。JSON 支持数值数组或逐行对象。二进制按区间读取。每次取单通道、单个 chirp，8 至 65,536 点。直接拖入多个文件可逐个切换。</p></details>
 </div>`;
 
-export function setupSignalReader($,{clear,show,error,download,records,setScenario}){
+export function setupSignalReader($,{clear,show,error,download,records,setScenario,compare}){
   let files=[],version=0,request=0,source=null;
   const input=$('fftFile'),list=$('fftFiles'),drop=input.parentElement;
   const info=$('fftInfo'),issue=$('fftError'),start=$('fftStart'),count=$('fftCount');
@@ -93,6 +94,7 @@ export function setupSignalReader($,{clear,show,error,download,records,setScenar
   }
   async function open(file,demo=false,saved=null){
     const seq=++version;
+    $('fftPairClouds').hidden=true;
     ++request;source=null;records.reset();clear();resetSlice();
     setScenario(null);
     $('fftNfft').value='auto';$('fftMean').value='on';
@@ -123,7 +125,13 @@ export function setupSignalReader($,{clear,show,error,download,records,setScenar
         try{table=parseSignalText(text,file.name)}
         catch(e){
           if(e.code!=='XYZ'||!/\.(csv|json)$/i.test(file.name))throw e;
-          records.show({name:file.name,file,cloud:cloudData(text,file.name)},saved);return;
+          if(file.size>8388608)throw Error('点云文件超过 8 MB，请按帧拆分。');
+          records.show({name:file.name,file,cloud:cloudData(text,file.name,100000)},saved);
+          if(compare&&files.length===2&&files.includes(file)&&files.every(f=>/\.(csv|json|pcd)$/i.test(f.name))){
+            $('fftPairClouds').hidden=false;
+            $('fftPairClouds').onclick=()=>compare(files.slice());
+          }
+          return;
         }
         choices(iCol,table.headers,'请选择',table.i);
         choices(qCol,table.headers,'无（实数）',table.q);

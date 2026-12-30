@@ -92,6 +92,8 @@ function beginnerGuide(subject, aliases, intent) {
       return {topic:'测角',links:['./lab/#angle','#teaching/aoa','./lessons/aoa.html']};
   }
   const pair = q.replace(/(?:为什么|怎么|怎样)(?:总是|才能|能)?/,'');
+  if(/^(实验对比|对比实验|场景差分|双文件对比)$/.test(pair)||/点云/.test(pair)&&/(对比|比较|变化|差异|差分)/.test(pair)&&!/(算法|配准|滤波|聚类|表示)/.test(pair))
+    return {topic:'点云对比',links:['#bench/compare','#bench/cloud']};
   if (/^(?:dbscan|点云(?:聚类)?)?(?:两个目标|2个目标|双目标)只剩(?:下)?一簇$/.test(pair))
     return {topic:'DBSCAN', links:['#bench/cloud?lab=pair','#bench/cloud']};
   if (/^(?:fmcw|距离fft|rangefft)?(?:相隔6cm的?|两个目标|2个目标|双目标)(?:分不开|区分不开|分不清|分开|区分|只看到一个峰)$/.test(pair))
@@ -268,6 +270,7 @@ export function setupDeskSearch() {
         {kind:'tool',source:'算法实验',href:'./algorithms/#vital',title:'生命体征 · 呼吸与心率候选',tags:'微动 相位解缠 胸腔 位移 FFT 心跳',body:'从固定距离格的慢时间相位找节律，识别运动干扰。'},
         {kind:'tool',source:'雷达分析',href:'./pipeline/',title:'信号处理 · 从 ADC 到点云',tags:'处理流水线 处理流程 原始回波 四通道 2D CFAR 目标检测 CA-CFAR GOCA SOCA OS-CFAR MTI 杂波 去直流 Hann Hamming Blackman Bartlett 波束形成 距离速度 角度估计 三维坐标 2x2 阵列 BIN I/Q',body:'同一帧数据逐步查看距离谱、多普勒、检测门限与测角点云。支持导入复数采样。'},
         {kind:'tool',source:'三维点云',href:'#bench/cloud?lab=walk',title:'人体行走点云 · 教学仿真',tags:'步态 人体点云 运动轨迹 回放 动态点云 行人',body:'旋转视角，逐帧看 3 秒的步态变化，下载示例 CSV。'},
+        {kind:'tool',source:'雷达分析',href:'#bench/compare',title:'点云对比 · 两组实验的空间差异',tags:'点云对比 对比点云 双文件 前后变化 A/B 实验对比 两份 CSV 场景差分 差异图 热力图 实测对照',body:'比较两次采集时每个网格有点的帧占比，定位变化，导出差异数据与报告。'},
         ...data.filter(validTarget),
         {kind:'basic',source:'交互入门',href:'./fmcw/',title:'雷达怎么测距？跟着回波学 FMCW',tags:'零基础 入门 动画 测距原理 信号发射 回波延迟 混频 拍频 距离 FFT 带宽 距离分辨率',body:'拖动金属罐，从电波往返到距离谱，动手分开相隔 6 厘米的两个目标。'},
         {kind:'basic',source:'入门',href:'#roadmap',title:'新手学习路线 · 没有雷达开发板也能学',tags:'零基础 硬件',body:'先用浏览器里的单目标实验试着测距离，再按路线学习测速、测角和检测。'},

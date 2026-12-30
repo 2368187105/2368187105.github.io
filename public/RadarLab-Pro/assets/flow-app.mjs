@@ -2,8 +2,9 @@ import {defaultConfig,validateConfig} from './rd-core.mjs?v=2';
 import {fmt} from './rd-plot.mjs';
 import {transform,detect} from './flow-core.mjs?v=2';
 import {iqHealth} from './iq-health.mjs';
-import {identifyRadar} from './identify-radar.mjs';
-import {report,sendRadarFile,acceptRadarFile} from './import-bridge.mjs';
+import {identifyRadar} from './identify-radar.mjs?v=2';
+import {decodeText} from './signal-import.mjs?v=4';
+import {report,sendRadarFile,acceptRadarFile} from './import-bridge.mjs?v=2';
 import {drawBeam} from './beam-scan.mjs';
 import {parseText,parseBin,frameCSV,hitsCSV,cloudCSV} from './flow-io.mjs';
 import {demoFrame,demoBin} from './flow-demo.mjs?v=2';
@@ -399,11 +400,12 @@ function showImport(initial,edit=false){
   const config=edit?s.cfg:defaultConfig;
   popup('智能导入 · 一帧复数 ADC 数据',`
     <form>
-     <label id="drop"><input type="file" id="pick" accept=".csv,.txt,.tsv,.bin,.raw,.adc,.dat,.pcd,.json,.cfg"><strong id="filename"></strong>
-      <small>I/Q、BIN、XYZ 点云或配置 · 自动匹配工具</small></label>
+     <label id="drop"><input type="file" id="pick" multiple accept=".csv,.txt,.tsv,.bin,.raw,.adc,.dat,.pcd,.json,.cfg"><strong id="filename"></strong>
+      <small>选择一份回波或配置，也可同时选择两份点云进行对比</small></label>
      <div class="line"><button type="button" id="csv" class="link">四通道示例 CSV ↓</button><button type="button" id="bin" class="link">四通道示例 BIN ↓</button></div>
      <div id="inspection" role="status" hidden><b></b><span></span><button class="outline" type="button" id="transfer" hidden></button></div>
      <div id="frameFields">
+     <label class="toggle" id="iqChoice" hidden><input id="confirmIQ" type="checkbox">我确认第一列是 I，第二列是 Q</label>
      <div class="fields">${fieldNames.map(([k,label])=>'<label>'+label+'<input type="number" name="'+k+'" step="any" required value="'+config[k]+'"></label>').join('')}</div>
      <label id="binRx" class="line" hidden>交错 int16 文件的接收通道<select id="nb"><option value="1">1 RX</option><option value="4">4 RX</option></select></label>
      <small id="budget"></small>
@@ -438,15 +440,32 @@ function showImport(initial,edit=false){
       else if(ident?.n&&(ident.n!==c.n||ident.m!==c.m))problem='与文件索引不符，应为 '+ident.m+' 条 chirp × '+ident.n+' 点。';
       else if(ident?.rows&&count!==ident.rows)problem='样本行数不符，文件含 '+ident.rows+' 行。请核对采集设置。';
     }catch(e){$('budget').textContent='';problem=e.message}
-    warn.textContent=problem;btn.disabled=!!problem||!file||!ident;
+    const needsIQ=ident?.iqCandidate&&!$('confirmIQ').checked;
+    warn.textContent=problem;btn.disabled=!!problem||!file||!ident||!!needsIQ;
   }
   async function inspect(){
     const token=++rev;
     ident=null;checking=true;btn.disabled=true;warn.textContent='';
     $('verified').checked=false;transfer.hidden=true;
-    $('filename').textContent=file?.name||'选择或拖入雷达数据';
+    $('confirmIQ').checked=false;$('iqChoice').hidden=true;
+    $('filename').textContent=Array.isArray(file)?file.map(f=>f.name).join(' · '):file?.name||'选择或拖入雷达数据';
     box.hidden=!file;box.querySelector('b').textContent='正在识别…';box.querySelector('span').textContent='';
     $('frameFields').hidden=btn.hidden=!!file;
+    if(Array.isArray(file)){
+      const pair=file;
+      const both=pair.length===2&&pair.every(f=>f.size<=8388608&&/\.(csv|json|pcd)$/i.test(f.name))
+        &&(await Promise.all(pair.map(identifyRadar))).every(r=>r.kind==='cloud');
+      if(token!==rev||!form.isConnected||!dialog.open)return;
+      checking=false;
+      box.querySelector('b').textContent=both?'识别到两份 XYZ 点云':'请核对所选文件';
+      box.querySelector('span').textContent=both?'在同一坐标系对比两次采集，查看点云出现位置的变化。':'处理采样时一次选一份。对比需选两份 XYZ 点云，每份不超过 8 MB。';
+      transfer.hidden=!both;
+      if(both){
+        transfer.textContent='打开点云对比 ↗';
+        transfer.onclick=()=>sendRadarFile('../',pair,'compare',msg=>{warn.textContent=msg});
+      }
+      return;
+    }
     if(file){
       const result=await identifyRadar(file);
       if(token!==rev||!form.isConnected||!dialog.open)return;
@@ -459,17 +478,21 @@ function showImport(initial,edit=false){
       if(other[kind]||kind==='frame'&&ident.rx===1||kind==='binary'){
         transfer.textContent=other[kind]||'只分析一段距离谱 ↗';
         transfer.hidden=false;
-        const via=other[kind]?'bench':'spectrum';
+        const via=other[kind]&&!ident.iqCandidate?'bench':'spectrum';
         transfer.onclick=()=>sendRadarFile('../',file,via,msg=>{warn.textContent=msg});
       }
-      if(other[kind]){checking=false;return}
+      if(other[kind]&&!ident.iqCandidate){checking=false;return}
+      $('iqChoice').hidden=!ident.iqCandidate;
       $('frameFields').hidden=btn.hidden=false;
       for(const k of ['n','m'])form.elements[k].value=ident[k]??config[k];
       if(isBin())nb.value=edit&&file===initial?String(s.channels.length):file.size===16*config.n*config.m?'4':'1';
     }
     checking=false;update();
   }
-  $('pick').onchange=e=>{if(e.target.files[0]){file=e.target.files[0];inspect()}};
+  $('pick').onchange=e=>{
+    const chosen=Array.from(e.target.files);e.target.value='';
+    if(chosen.length){file=chosen.length===1?chosen[0]:chosen;inspect()}
+  };
   $('csv').onclick=()=>download(frameCSV(demoFrame(),defaultConfig),'array-64x128.csv');
   $('bin').onclick=()=>download(demoBin(),'array-64x128.bin','application/octet-stream');
   form.oninput=e=>{if(!['pick','verified'].includes(e.target.id)){if(e.target.id==='nb')$('verified').checked=false;update()}};
@@ -482,7 +505,7 @@ function showImport(initial,edit=false){
       if(file.size>32*1024*1024)throw Error('文件超过 32 MB，请先截取单帧。');
       if(!isBin()&&!/\.(csv|txt|tsv)$/i.test(file.name))throw Error('请选择 I/Q 文本或无头交错 int16 文件。');
       const cfg=configFromForm();validateConfig(cfg);btn.disabled=true;
-      const channels=isBin()?parseBin(await file.arrayBuffer(),cfg,+nb.value):parseText(await file.text(),cfg);
+      const channels=isBin()?parseBin(await file.arrayBuffer(),cfg,+nb.value):parseText(decodeText(await file.arrayBuffer()),cfg);
       if(!dialog.open||!form.isConnected||token!==rev)return;
       if(channels.length===4&&!$('verified').checked){
         $('confirm').hidden=false;throw Error('请先确认接收阵列布局。若使用本站四通道示例，布局已匹配。');
@@ -498,8 +521,8 @@ for(const key of ['dragover','drop'])window.addEventListener(key,e=>{
   if(!e.dataTransfer?.types.includes('Files'))return;
   e.preventDefault();
   if(key==='drop'&&e.dataTransfer.files.length){
-    if(e.dataTransfer.files.length===1)showImport(e.dataTransfer.files[0]);
-    else{showImport();$('warning').textContent='请一次导入一份数据。'}
+    const chosen=Array.from(e.dataTransfer.files);
+    showImport(chosen.length===1?chosen[0]:chosen);
   }
 });
 

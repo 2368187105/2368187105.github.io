@@ -1,4 +1,4 @@
-// Transfer one local File to one newly opened, same-origin Pro tool, in memory only.
+// Transfer a local File (or a comparison pair) once, in memory, to a same-origin tool.
 export function sendRadarFile(url,file,target,notify){
   const child=window.open(url+'#take-'+target,'_blank');
   if(!child){notify('新窗口未打开，请允许本站弹出窗口，或在对应工具中导入。');return false}
@@ -21,7 +21,13 @@ export function acceptRadarFile(target,receive,notify){
   function onFile(event){
     if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='radar-local-'+target)return;
     clear();
-    if(event.data.file instanceof File)receive(event.data.file);
+    const files=event.data.file;
+    if(target==='compare'){
+      if(Array.isArray(files)&&files.length===2&&files.every(f=>f instanceof File))receive(files);
+      else fail();
+      return;
+    }
+    if(files instanceof File)receive(files);
     else fail();
   }
   const timer=setTimeout(()=>{clear();fail()},18000);
