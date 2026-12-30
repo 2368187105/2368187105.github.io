@@ -21,7 +21,7 @@ export const trackPanel=`<div class="bx-card bx-controls" id="tracking">
 </div>`;
 export function setupTracking($,clustering,refresh,download){
   const gate=$('trackGate'),on=$('trackOn'),save=$('saveTracks'),tip=$('trackTip'),note=$('trackReport');
-  let enabled=false,cache=null,last='',issue='',multi=false;
+  let enabled=false,cache=null,last='',issue='',multi=false,cachedData=null;
   const filter=$('trackFilter'),match=$('trackMatch');
   // Run a separate two-frame example without changing the user's capture.
   const smallCloud=xs=>xs.flatMap(x=>[-.01,0,.01].map(dx=>({x:x+dx,y:2,z:0})));
@@ -49,7 +49,7 @@ export function setupTracking($,clustering,refresh,download){
       next?'沿用 DBSCAN 半径与最少点数。T 编号用于关联簇，不代表人数或身份。':'从多帧点云中连接移动的簇。开启时同步使用 DBSCAN。';
   }
   function reset(data,state=null){
-    last='';cache=null;issue='';
+    last='';cache=null;issue='';cachedData=null;
     multi=data.frames.length>1; on.disabled=!multi;
     filter.value=Object.hasOwn(filters,state?.filter)?state.filter:'ab';
     match.value=state?.association==='hungarian'?'hungarian':'nearest';
@@ -79,9 +79,15 @@ export function setupTracking($,clustering,refresh,download){
     const global=match.value==='hungarian';
     $('trackHow').textContent=({ab:'预测向前走一步，再把位置和速度按固定比例拉向新观测。',kf:'预测越不确定，卡尔曼滤波越倾向相信新测到的簇中心。',ekf:'把簇中心换算为距离和方向，比较预测与观测，再用差值修正轨迹。'})[filter.value];
     $('matchHow').textContent=global?'多个簇竞争同一个编号时，先尽量配齐，再比较总距离。':'距离最近的一对先配上，之后不再重新分配。';
-    if(key!==last){
+    if(key!==last||cachedData!==data){
+      cachedData=data;
       last=key;issue='';cache=null;
-      try{cache=buildTracks(data,{eps:radius/100,minPts:min,gate:+gate.value/100,limit,filter:filter.value,association:match.value})}
+      try{
+        cache=buildTracks(data,{eps:radius/100,minPts:min,gate:+gate.value/100,limit,filter:filter.value,association:match.value});
+        const linked=new Set();
+        for(const items of cache.frames.values())for(const track of items)if(track.path.length>1)linked.add(track.id);
+        cache.linked=linked.size;
+      }
       catch(e){issue=e.message}
     }
     save.disabled=!cache?.count;
@@ -89,7 +95,7 @@ export function setupTracking($,clustering,refresh,download){
     const empty=min===1?'未形成轨迹。请放宽距离筛选，确认多帧中有可见点。':
       '未形成轨迹。若目标每帧只有一个检测点，可把 DBSCAN 最少点数调到 1，注意噪声误连。';
     note.textContent=issue||(!cache.count?empty:
-      (global?'匈牙利':'最近邻')+' + '+filters[filter.value]+'　·　当前 '+tracks.length+' 条轨迹　·　全段累计 '+cache.count+' 个编号');
+      (global?'匈牙利':'最近邻')+' + '+filters[filter.value]+'　·　当前 '+tracks.length+' 条轨迹　·　全段累计 '+cache.count+' 个编号，其中 '+cache.linked+' 个连续出现至少两帧');
     return tracks;
   }
   return {compute,reset,settings};

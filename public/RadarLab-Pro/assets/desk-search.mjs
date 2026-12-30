@@ -276,7 +276,8 @@ export function setupDeskSearch() {
         {kind:'basic',source:'入门',href:'#roadmap',title:'新手学习路线 · 没有雷达开发板也能学',tags:'零基础 硬件',body:'先用浏览器里的单目标实验试着测距离，再按路线学习测速、测角和检测。'},
         {kind:'tool',source:'雷达分析',href:'#bench/config',title:'FMCW 参数对比',tags:'配置 帧率 采样窗口',body:'比较两套雷达配置的测距、测速和数据量。'},
         {kind:'tool',source:'雷达分析',href:'#bench/fft',title:'距离谱分析 · Range FFT',tags:'ADC BIN I/Q 距离 FFT 补零 NFFT 窗函数 去均值 复现包',body:'导入单通道单 chirp，查看峰值、距离谱和拍频。'},
-        {kind:'tool',source:'雷达分析',href:'#bench/cloud',title:'三维点云查看器',tags:'PCD CSV JSON 3D point cloud XY聚类 目标跟踪 DBSCAN 最近邻 α-β 轨迹 质量诊断 智能导入',body:'检查跳号与异常记录，用 DBSCAN 聚类并逐帧跟踪。'},
+        {kind:'tool',source:'三维点云',href:'#bench/cloud?lab=measure',title:'两点测距 · 3 米示例',tags:'点选测量 点云测距 两点距离 坐标 差值 高差 XYZ',body:'点选两个回波查看直线距离、水平距离与高差。'},
+        {kind:'tool',source:'雷达分析',href:'#bench/cloud',title:'三维点云查看器',tags:'PCD CSV JSON 去噪 去孤立点 距离筛选 体素滤波 体素精简 下采样 voxel 3D point cloud XY聚类 目标跟踪 DBSCAN 最近邻 α-β 轨迹 质量诊断 智能导入',body:'逐帧查看、筛选和测距，用 DBSCAN 聚类与跟踪，导出整段点云。'},
         {kind:'tool',source:'实验排查',href:'#bench/cloud?lab=pair',title:'DBSCAN · 两个目标为什么只剩一簇？',tags:'点云聚类 半径 DBSCAN 噪声',body:'在同一帧切换邻域半径，对比聚类结果。'},
         {kind:'tool',source:'实验排查',href:'./lessons/fmcw.html#lab',title:'相隔 6 cm 的两个目标，怎样才能分开？',tags:'距离谱 弱目标 补零 矩形窗 Hann 旁瓣',body:'从课堂双目标实验进入距离谱工具，叠加两条曲线。'}
       ]);

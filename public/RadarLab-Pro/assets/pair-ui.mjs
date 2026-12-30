@@ -1,6 +1,7 @@
 import {compareClouds, demoPair, pairCSV} from './pair-core.mjs';
 import {drawPair} from './pair-plot.mjs';
-import {cloudData} from './bench-data.mjs?v=6';
+import {cloudData} from './bench-data.mjs?v=7';
+import {populated,processCloud,ruleText,isFiltered} from './cloud-tools.mjs';
 import {decodeText} from './signal-import.mjs?v=4';
 import {cloudHealth} from './cloud-health.mjs';
 import {report} from './import-bridge.mjs';
@@ -21,6 +22,7 @@ const layout=`
     <div class="pc-buttons"><button id="pcDemo">教学示例</button><button id="pcClear">清空</button>
     <label class="pc-both">选择两份点云<input type="file" multiple accept="${fileTypes}" aria-label="选择两份点云"></label></div>
   </div>
+  <div id="pcFilter" hidden><span></span><button type="button" id="pcOriginal">改用两组原始点云</button></div>
   <div class="pc-inputs">${slot('A')}<button id="pcSwap" aria-label="交换 A、B 两组" title="交换 A、B 两组">⇄</button>${slot('B')}</div>
   <p class="pc-note">点击或拖入 CSV、JSON、ASCII PCD · 每份 ≤ 8 MB、10 万点。请用同一坐标系和米制单位，雷达移动过请先做 <a href="./algorithms/#icp">点云配准 ↗</a>。</p>
   <p id="pcError" role="alert"></p><p id="pcLoading" role="status"></p>
@@ -80,14 +82,29 @@ export function mountPair(host,{download,openNotebook,viewCloud}){
   host.innerHTML=layout;
   const $=id=>host.querySelector('#pc'+id);
   const slots=[$('SlotA'),$('SlotB')],canvas=$('Map'),modes=[...$('Mode').children];
-  let groups=[null,null],isDemo=false,serial=0,mode='delta',focus=false;
+  let rule=null,originals=[null,null],groups=[null,null],isDemo=false,serial=0,mode='delta',focus=false;
   let result,rank,selected,locate,task;
   function fail(message){$('Error').textContent=message}
   function reset(){
     mode='delta';focus=false;
     $('Plane').value='xy';$('Step').selectedIndex=1;$('Threshold').value=15;
   }
-  function set(next,demo=false){
+  function set(inputs,demo=false,request=null){
+    // Apply the same physical cut-off (not the same slider fraction) to
+    // both original inputs. Swap and replacement never re-filter a result.
+    const active=request&&isFiltered(request)?request:null;
+    let next;
+    try{
+      next=inputs.map((g,i)=>{
+        if(!g||!active)return g;
+        const clean=processCloud(g.data,active);
+        if(!clean.count)throw Error((i?'B':'A')+' 组筛选后没有点，请放宽条件或改用原始点云。');
+        return {...g,data:populated(clean)};
+      });
+    }catch(e){fail(e.message);return}
+    rule=active;originals=inputs;
+    $('Filter').hidden=!rule;
+    $('Filter').querySelector('span').textContent=rule?'两组统一筛选 · '+ruleText(rule)+'。仅计筛选后仍有点的帧。':'';
     serial++;groups=next;isDemo=demo;fail('');$('Loading').textContent='';
     const ready=groups.every(Boolean);
     $('Type').textContent=demo?'教学示例':ready?'本机数据':'等待导入';
@@ -114,10 +131,10 @@ export function mountPair(host,{download,openNotebook,viewCloud}){
   function showDemo(){
     reset();set(demoPair().map((data,i)=>({data,name:i?'移动后 · 反射体偏右':'移动前 · 反射体偏左'})),true);
   }
-  async function load({base,files,side}){
+  async function load({base,files,side,rule:incoming}){
     if(base){
-      const other=groups[1]?.file===base.file?groups[0]:groups[1];
-      set([base,!isDemo&&other?.file!==base.file?other:null]);return;
+      const other=originals[1]?.file===base.file?originals[0]:originals[1];
+      set([base,!isDemo&&other?.file!==base.file?other:null],false,incoming);return;
     }
     if(!files?.length)return;
     const token=++serial;
@@ -129,10 +146,10 @@ export function mountPair(host,{download,openNotebook,viewCloud}){
       }));
       if(token!==serial)return;
       if(parsed.length===2){set(parsed);return}
-      const next=isDemo?[null,null]:groups.slice();
+      const next=isDemo?[null,null]:originals.slice();
       const index=side?Number(side==='B'):next.indexOf(null);
       if(index===-1)throw Error('已有两份数据，请点选 A 或 B 组单独替换。');
-      next[index]=parsed[0];set(next);
+      next[index]=parsed[0];set(next,false,rule);
     }catch(e){if(token===serial)fail('导入未完成，当前数据已保留。'+e.message)}
     finally{if(token===serial)$('Loading').textContent=''}
   }
@@ -192,10 +209,11 @@ export function mountPair(host,{download,openNotebook,viewCloud}){
   }
   $('Demo').onclick=showDemo;
   $('Clear').onclick=()=>{reset();set([null,null])};
-  $('Swap').onclick=()=>set(groups.slice().reverse(),isDemo);
+  $('Original').onclick=()=>set(originals);
+  $('Swap').onclick=()=>set(originals.slice().reverse(),isDemo,rule);
   slots.forEach((slot,i)=>{
     const side=i?'B':'A';
-    slot.querySelector('button').onclick=()=>viewCloud(groups[i]);
+    slot.querySelector('button').onclick=()=>viewCloud({...originals[i],rule:rule||undefined});
     const input=slot.querySelector('input');
     input.onchange=()=>{load({files:[...input.files],side});input.value=''};
     slot.ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();slot.classList.add('drag')}};
@@ -223,14 +241,14 @@ export function mountPair(host,{download,openNotebook,viewCloud}){
   $('Book').onclick=()=>{
     const {plane,step,minDelta,statsA,statsB,increased,decreased,stable}=result;
     openNotebook({title:'点云对比 · '+names[plane]+(isDemo?' · 教学示例':''),
-      parameters:{plane,grid_m:step,threshold_pp:Math.round(minDelta*100),source:isDemo?'demo':'local',statsA,statsB,increased,decreased,stable},
+      parameters:{filter:rule,plane,grid_m:step,threshold_pp:Math.round(minDelta*100),source:isDemo?'demo':'local',statsA,statsB,increased,decreased,stable},
       summary:$('Summary').textContent+' 增加 '+increased+' 格，减少 '+decreased+' 格。所选网格 '+$('Read').innerText});
   };
   $('Report').onclick=()=>{
     const previous=mode,zoom=focus;
     try{
       mode='delta';focus=false;paint();
-      saveReport({groups,isDemo,result,rank,png:canvas.toDataURL('image/png'),summary:$('Summary').textContent});
+      saveReport({groups,isDemo,rule,result,rank,png:canvas.toDataURL('image/png'),summary:$('Summary').textContent});
     }catch{fail('报告导出失败。请重新打开对比页再试，或导出网格 CSV。')}
     finally{mode=previous;focus=zoom;paint()}
   };
@@ -241,7 +259,7 @@ export function mountPair(host,{download,openNotebook,viewCloud}){
 
 // Local, self-contained, printable document. Escape user-provided filenames by
 // inserting text nodes only. Never include samples or executable page scripts.
-function saveReport({groups,isDemo,result:r,rank,png,summary}){
+function saveReport({groups,isDemo,rule,result:r,rank,png,summary}){
   const page=document.implementation.createHTMLDocument('点云对比报告 · RadarLab Pro');
   const put=(root,tag,txt)=>{
     const el=page.createElement(tag);el.textContent=txt;root.append(el);return el;
@@ -259,6 +277,7 @@ function saveReport({groups,isDemo,result:r,rank,png,summary}){
   put(header,'span',new Date().toLocaleString('zh-CN'));
   put(body,'h1','点云对比报告'+(isDemo?' · 教学示例':''));
   groups.forEach(({name,data},i)=>put(body,'p',(i?'B':'A')+' 组 · '+name+'　'+data.frames.length+' 帧 / '+data.count+' 点 / 跳过 '+data.skipped+' 条'));
+  if(rule)put(body,'p','两组统一筛选 · '+ruleText(rule)+'。仅计筛选后仍有点的帧。');
   put(body,'p',names[r.plane]+' · 网格 '+r.step+' m · 阈值 '+Math.round(100*r.minDelta)+' 个百分点 · 变化方向 B − A');
   put(body,'strong',summary+' 增加 '+r.increased+' 格，减少 '+r.decreased+' 格，未达阈值 '+r.stable+' 格。');
   const image=put(body,'img','');image.alt='空间差异图';image.src=png;

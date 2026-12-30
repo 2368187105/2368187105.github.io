@@ -1,14 +1,17 @@
 import {setupImport} from './smart-data.mjs?v=3';
 import {report,sendRadarFile} from './import-bridge.mjs?v=3';
 import {cloudHealth} from './cloud-health.mjs';
-import {trackPanel,setupTracking} from './track-panel.mjs?v=3';
+import {trackPanel,setupTracking} from './track-panel.mjs?v=4';
 import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData,visibleCloudCSV} from './bench-data.mjs?v=7';
-import {drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=5';
+import {drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=6';
 import {walkDemo,walkCsv} from './walk-demo.mjs?v=1';
 import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=8';
 import {recordPanel,setupRecords} from './record-view.mjs?v=6';
 import {decodeText} from './signal-import.mjs?v=4';
-import {setupProgress} from './bench-progress.mjs?v=5';
+import {setupProgress} from './bench-progress.mjs?v=6';
+import {cleanPanel,pickPanel,setupCloudTools} from './cloud-panel.mjs';
+import {mapFile,rawRule,isFiltered,rulerScene,distanceLabel} from './cloud-tools.mjs';
+import {fullCloudCSV} from './cloud-clean.mjs';
 
 import {parseFmcwScenario} from './fmcw-scenario.mjs?v=1';
 import {openNotebook} from './bench-notes.mjs?v=1';
@@ -102,9 +105,8 @@ root.innerHTML=`
     <p>每点包含 x、y、z（米），可选非负整数 frame。CSV、JSON 或 ASCII PCD 最多 10 万点。选两份文件可直接对比。</p>
     </div>
     <div class="bx-card bx-controls">
-      <div class="bx-heading"><h3>距离筛选</h3><output id="cloudRadius"></output></div>
-      <input aria-label="按距原点的最大距离筛选" id="cloudLimit" type="range" min="0" max="1000" value="1000">
-      <label>网格间距<select id="cloudGrid">
+      ${cleanPanel}
+      <label>显示网格间距<select id="cloudGrid">
         <option value="0.1" selected>0.1 m（10 厘米）</option>
         <option value="0.2">0.2 m（20 厘米）</option>
         <option value="0.5">0.5 m（50 厘米）</option>
@@ -117,15 +119,18 @@ root.innerHTML=`
     ${trackPanel}
   </div>
   <div class="bx-card bx-view">
-    <div class="bx-heading"><h3 id="cloudTitle">点云视图</h3><div class="rx-btns"><button id="cloudNote">记到工作簿</button><button id="cloudExport">导出当前帧 CSV</button></div></div>
+    <div class="bx-heading"><h3 id="cloudTitle">点云视图</h3><div class="rx-btns"><button id="cloudNote">记到工作簿</button><button id="cloudExport">导出当前帧 CSV</button><button id="saveAllPoints" class="bx-main">导出整段点云</button></div></div>
     <div class="bx-stats" id="cloudStats"></div>
+    <div id="cleanBadge" hidden></div>
+    <div id="sparseWarning" hidden><span role="status" id="sparseReason"></span><button id="keepSparse" type="button">保留孤立点</button></div>
     <div id="cloudCheck" class="health" hidden></div>
     <p class="bx-info" hidden id="trackReport"></p>
     <p class="bx-info" hidden id="clReport"></p>
     <canvas id="cloudPlot" tabindex="0" aria-label="点云视图，方向键旋转，加减号缩放"></canvas>
+    ${pickPanel}
     <div class="bx-play"><button id="cloudPlay">播放</button><input type="range" id="cloudFrame" aria-label="切换帧" min="0" max="0" value="0"><output id="cloudPosition"></output></div>
     <div class="bx-actions"><button id="trackQuick">显示轨迹</button><button id="cloudReset">重置视角</button><button id="cloudTop">俯视</button><button id="cloudFront">正视</button><button id="cloudMinus" aria-label="缩小">−</button><button id="cloudPlus" aria-label="放大">＋</button></div>
-    <p><span id="cloudPlayback"></span>拖动旋转，滚轮缩放。切到俯视可对照水平距离。白点为坐标原点，关闭聚类时按点到原点的距离着色。</p>
+    <p><span id="cloudPlayback"></span>点选时暂停播放。键盘 [ 和 ] 切换点，回车选下一点，Esc 清除。拖动旋转，滚轮缩放。切到俯视可对照水平距离。白点为坐标原点，关闭聚类时按点到原点的距离着色。</p>
   </div>
 </div>`;
 
@@ -314,7 +319,7 @@ const plot=$('cloudPlot'),slider=$('cloudFrame'),play=$('cloudPlay');
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const narrowCloud=matchMedia('(max-width:960px)');
 function positionCloud(){
-  plot.closest('.bx-view').style.order=cloud.demo==='walk'&&narrowCloud.matches?'-1':'';
+  plot.closest('.bx-view').style.order=['walk','measure'].includes(cloud.demo)&&narrowCloud.matches?'-1':'';
 }
 narrowCloud.addEventListener('change',positionCloud);
 reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches)stop()});
@@ -322,25 +327,32 @@ let clusters=null;
 const clustering=clusterPanelUI($,()=>{stop();updateCloud()});
 const tracking=setupTracking($,clustering,()=>{stop();updateCloud()},download);
 let trails=null;
-function render(){if(cloud)drawCloud(plot,cloud,frame,limit,view,Number($('cloudGrid').value),clusters,trails)}
+const pointTools=setupCloudTools($,{stop,redraw:render,refresh:updateCloud});
+function render(){
+  if(!cloud)return;
+  // Keep the original axes fixed while discarding individual returns.
+  const shown={...pointTools.data,radius:cloud.radius};
+  pointTools.register(drawCloud(plot,shown,frame,limit,view,Number($('cloudGrid').value),clusters,trails,pointTools.marks));
+}
 $('cloudGrid').onchange=render;
 function stop(){clearInterval(timer);timer=null;play.textContent='播放'}
 function updateCloud(){
   frame=cloud.frames[+slider.value];
-  limit=cloud.radius*(+$('cloudLimit').value/1000);
+  limit=pointTools.rule.range??cloud.radius;
   const points=cloud.map.get(frame);
-  visible=points.filter(p=>p.range<=limit);
-  $('cloudRadius').textContent='≤ '+rounded(limit,2)+' m';
+  visible=pointTools.show(frame);
   $('cloudPosition').textContent=(+slider.value+1)+' / '+cloud.frames.length;
   clusters=clustering.compute(visible);
-  trails=tracking.compute(cloud,frame,limit);
+  trails=tracking.compute(pointTools.data,frame,limit);
   $('cloudExport').disabled=!visible.length;
   $('cloudExport').textContent=clusters?'导出聚类 CSV':'导出当前帧 CSV';
   stats('cloudStats',[['当前帧号',frame,''],['可见点数',visible.length,'/ '+points.length],['最远可见点',visible.length?rounded(visible.reduce((m,p)=>Math.max(m,p.range),0),2):'—','m']]);
   render();
 }
-function setCloud(next,name,file=null){
-  if(cloud&&/^#bench\/cloud\?lab=(walk|pair|track)$/.test(location.hash)&&location.hash!=='#bench/cloud?lab='+next.demo&&
+function setCloud(next,name,file=null,rule=rawRule()){
+  if(!file&&!next.demo)next={...next,simulated:true};
+  pointTools.reset(next,rule);
+  if(cloud&&/^#bench\/cloud\?lab=(walk|pair|track|measure)$/.test(location.hash)&&location.hash!=='#bench/cloud?lab='+next.demo&&
      !(next.demo==='walk'&&location.hash==='#bench/cloud?lab=track')){
     history.replaceState(history.state,'','#bench/cloud');
   }
@@ -348,12 +360,12 @@ function setCloud(next,name,file=null){
   stop();cloud=next;cloudFile=file;view=defaultView(cloud);
   const walking=cloud.demo==='walk';
   positionCloud();
-  $('cloudTitle').textContent=walking?cloud.label:'点云视图';
-  plot.setAttribute('aria-label',$('cloudTitle').textContent+'，方向键旋转，加减号缩放');
+  $('cloudTitle').textContent=cloud.label||'点云视图';
+  plot.setAttribute('aria-label',$('cloudTitle').textContent+'，方向键旋转，加减号缩放，左右方括号换点，回车选点，Esc 清除');
   $('cloudWalk').textContent=walking?'重播行走仿真':'人体行走仿真';
   $('cloudPlayback').textContent=walking
     ?'按每秒 '+cloud.fps+' 帧回放。点位由人体关节模型生成，仅用于演示步态。'
-    :'按帧号排序，以每秒 6 帧预览。';
+    :cloud.frames.length===1?'当前为单帧。':'按帧号排序，以每秒 6 帧预览。';
   clustering.restore(next.pair?{enabled:true}:null,!!next.pair);
   tracking.reset(next);
   $('scanFrames').hidden=!file||next.frames.length<2;
@@ -362,12 +374,23 @@ function setCloud(next,name,file=null){
   report($('cloudCheck'),file?cloudHealth(next):null,'点云诊断');
   if(next.pair)view={az:0,el:Math.PI/2,zoom:1};
   slider.max=cloud.frames.length-1;slider.value=0;slider.disabled=play.disabled=cloud.frames.length<2;
-  $('cloudLimit').value=1000;
   $('cloudInfo').textContent=`${name} · ${cloud.frames.length} 帧 · ${cloud.count} 个有效点`;
-  $('cloudSummary').textContent=file?'检查结果见「点云诊断」。':'当前为教学示例。';
+  $('cloudSummary').textContent=next.demo==='measure'?'中心点的 X 相差 2.4 米，Y 相差 1.8 米。试试去除 2 个孤立点。':file?'检查结果见「点云诊断」。':'当前为教学示例。';
   updateCloud();
 }
-$('scanFrames').onclick=()=>{if(cloudFile)sendRadarFile('./algorithms/',cloudFile,'map',message=>$('cloudError').textContent=message)};
+$('scanFrames').onclick=()=>{
+  if(!cloudFile)return;
+  stop();
+  const message=msg=>$('cleanError').textContent=msg;
+  message('');
+  try{sendRadarFile('./algorithms/',mapFile(pointTools.data),'map',message)}
+  catch(e){message(e.message)}
+};
+$('saveAllPoints').onclick=()=>{
+  stop();
+  if(!pointTools.data.count)return;
+  download((cloudFile?'cloud':'sim-cloud')+(isFiltered(pointTools.rule)?'-filtered':'')+'-all.csv',fullCloudCSV(pointTools.data));
+};
 $('trackQuick').onclick=()=>$('trackOn').click();
 const cancelCloudRead=loadCloudFile((text,name,file)=>setCloud(cloudData(text,name,100000),name,file));
 function startPlayback(){
@@ -377,7 +400,6 @@ function startPlayback(){
 }
 play.onclick=()=>timer?stop():startPlayback();
 slider.oninput=()=>{stop();updateCloud()};
-$('cloudLimit').oninput=updateCloud;
 function pairCloud(){
   return {...cloudData(clusterDemo(),'pair.csv'),demo:'pair',pair:true,label:'双目标仿真'};
 }
@@ -401,17 +423,19 @@ $('cloudWalkCsv').onclick=()=>download('walk-simulation-16fps.csv',walkCsv());
 $('cloudExport').onclick=()=>{
   stop();
   const walk=cloud.demo==='walk';
-  const csv=visibleCloudCSV(visible,frame,clusters,walk);
+  const csv=visibleCloudCSV(visible,frame,clusters,walk||!!cloud.demo||!!cloud.simulated);
   download((walk?'walk-simulation-':'cloud-')+frame+'.csv',csv);
 };
 $('cloudNote').onclick=()=>{
   if(cloudReading)return;
   stop();
   const parameters={frame,origin:cloudFile?'file':cloud.demo||'demo',view:{...view},gridM:+$('cloudGrid').value,maxRangeM:limit,count:visible.length};
+  Object.assign(parameters,pointTools.note());
+  if(!cloudFile)parameters.simulated=true;
   if(cloud.demo==='walk')Object.assign(parameters,{simulated:true,fps:cloud.fps});
   if(clusters)parameters.dbscanXY={epsilonM:clustering.snapshot().radius/100,minPoints:clustering.snapshot().min,groups:clusters.groups,noise:clusters.noise};
   openNotebook({title:(cloud.demo==='walk'?cloud.label:clusters?'点云聚类':'三维点云')+' · 第 '+frame+' 帧',parameters,
-    summary:'可见 '+visible.length+' / '+cloud.map.get(frame).length+' 个点。'+(clusters?'XY 聚类得到 '+clusters.groups+' 个簇，'+clusters.noise+' 个噪声点。':'')});
+    summary:(parameters.measure?distanceLabel(parameters.measure)+'。':'')+'可见 '+visible.length+' / '+cloud.map.get(frame).length+' 个点。'+(clusters?'XY 聚类得到 '+clusters.groups+' 个簇，'+clusters.noise+' 个噪声点。':'')});
 };
 $('cloudReset').onclick=()=>{view=defaultView(cloud);render()};
 $('cloudTop').onclick=()=>{view={...view,az:0,el:Math.PI/2};render()};
@@ -421,10 +445,30 @@ function rotate(dx,dy){view.az+=dx;view.el=Math.max(-Math.PI/2,Math.min(Math.PI/
 $('cloudPlus').onclick=()=>zoom(1.25);
 $('cloudMinus').onclick=()=>zoom(.8);
 plot.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?.9:1/.9)};
-plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);drag=e};
-plot.onlostpointercapture=()=>drag=null;
-plot.onpointermove=e=>{if(drag&&e.pointerId===drag.pointerId){rotate((e.clientX-drag.clientX)*.009,(e.clientY-drag.clientY)*.009);drag=e}};
+plot.onpointerdown=e=>{
+  if(e.button!==0||drag)return;
+  stop();plot.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+};
+plot.onlostpointercapture=plot.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null};
+plot.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+  drag.moved=true;drag.x=e.clientX;drag.y=e.clientY;
+  rotate(dx*.009,dy*.009);
+};
+plot.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const tap=!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6;
+  drag=null;
+  if(tap){
+    const rect=plot.getBoundingClientRect();
+    pointTools.hit((e.clientX-rect.left)*plot.clientWidth/rect.width,(e.clientY-rect.top)*plot.clientHeight/rect.height,e.pointerType==='touch');
+  }
+};
 plot.onkeydown=e=>{
+  if(pointTools.key(e.key)){e.preventDefault();return}
   const action={ArrowLeft:()=>rotate(-.1,0),ArrowRight:()=>rotate(.1,0),ArrowUp:()=>rotate(0,.1),ArrowDown:()=>rotate(0,-.1),'+':()=>zoom(1.2),'-':()=>zoom(1/1.2)}[e.key];
   if(action){e.preventDefault();action()}
 };
@@ -446,19 +490,20 @@ const progress=setupProgress(tools,{
     snapshot(){
       if(cloudReading)throw Error('请等待点云读取完成再保存。');
       stop();
-      return {file:cloudFile,state:{kind:'cloud',frame,track:tracking.settings(),cluster:clustering.snapshot(),demo:cloud.demo,view:{...view},grid:$('cloudGrid').value,limit:+$('cloudLimit').value}};
+      return {file:cloudFile,state:{kind:'cloud',frame,...pointTools.snapshot(),track:tracking.settings(),cluster:clustering.snapshot(),demo:cloud.demo,view:{...view},grid:$('cloudGrid').value,limit:+$('cloudLimit').value}};
     },
     async restore(saved,file){
       const data=file?cloudData(decodeText(await file.arrayBuffer()),file.name,100000):
-        saved.demo==='walk'?walkDemo():saved.demo==='pair'?pairCloud():cloudData(demoCloud(),'示例.csv');
+        saved.demo==='measure'?rulerScene():saved.demo==='walk'?walkDemo():saved.demo==='pair'?pairCloud():cloudData(demoCloud(),'示例.csv');
       const name=file?.name??data.label??'示例.csv';
       const index=data.frames.indexOf(saved.frame);
       if(index<0)throw Error('文件中没有保存的帧号。');
-      cancelCloudRead();setCloud(data,name,file);
+      const rule=saved.rule??{...rawRule(),range:saved.limit===1000?null:data.radius*(saved.limit/1000)};
+      cancelCloudRead();setCloud(data,name,file,rule);
       clustering.restore(saved.cluster,!!data.pair);tracking.reset(data,saved.track);
       view={...saved.view};slider.value=index;
-      $('cloudGrid').value=saved.grid;$('cloudLimit').value=saved.limit;
-      updateCloud();
+      $('cloudGrid').value=saved.grid;
+      updateCloud();pointTools.restorePoints(saved.marks);
     }
   }
 });
@@ -469,16 +514,29 @@ async function openCompare(payload){
   try{
     if(!pairTool){
       host.textContent='正在打开点云对比…';
-      const {mountPair}=await import('./pair-ui.mjs');
+      const {mountPair}=await import('./pair-ui.mjs?v=2');
       pairTool??=mountPair(host,{download,openNotebook,viewCloud(entry){
-        cancelCloudRead();setCloud(entry.data,entry.name,entry.file);
+        cancelCloudRead();setCloud(entry.data,entry.name,entry.file,entry.rule);
         location.hash='bench/cloud';
       }});
     }
     if(payload)pairTool.load(payload);
   }catch(e){host.textContent='无法打开点云对比，请刷新页面重试。'+e.message}
 }
-$('compareCurrent').onclick=()=>{if(cloudFile)openCompare({base:{file:cloudFile,name:cloudFile.name,data:cloud}})};
+$('compareCurrent').onclick=()=>{if(cloudFile)openCompare({base:{file:cloudFile,name:cloudFile.name,data:cloud},rule:pointTools.rule})};
+function measureExample(){
+  if(cloudFile&&!confirm('载入两点测距仿真会替换当前视图。原文件不会被改动。继续吗？')){
+    history.replaceState(history.state,'','#bench/cloud');return;
+  }
+  const data=rulerScene();
+  cancelCloudRead();setCloud(data,data.label);
+  view={az:0,el:Math.PI/2,zoom:1};
+  pointTools.restorePoints([0,1]);
+}
+$('tryMeasure').onclick=()=>{
+  if(location.hash==='#bench/cloud?lab=measure')measureExample();
+  else location.hash='bench/cloud?lab=measure';
+};
 function route(){
   const [path,query]=location.hash.slice(1).split('?');
   const [section,key]=path.split('/');
@@ -493,6 +551,7 @@ function route(){
     if(!preset)$('bxNotice').textContent='实验链接中的参数无效，已保留当前数据。';
     else reader.loadScenario(preset);
   }
+  if(chosen==='cloud'&&query==='lab=measure')measureExample();
   if(chosen==='cloud'&&query==='lab=track'&&loadExample(true)){
     tracking.reset(cloud,{enabled:false,filter:'kf',association:'hungarian'});
     $('trackOn').click();
