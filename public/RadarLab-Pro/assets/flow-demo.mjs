@@ -1,9 +1,14 @@
 import {defaultConfig as c} from './rd-core.mjs';
 // A fixed 1 TX, 2 × 2 RX virtual experiment, in horizontal-then-vertical order.
 // Everything downstream, including the cloud, must consume these ADC values alone.
-export function demoFrame(mode='cross'){
+export function demoFrame(mode='cross',frame=0){
   // Off-grid strong return leaks into a weaker target at the same speed.
-  const targets=mode==='sidelobe'?[
+  // Two compact groups of scatterers, one moving away and one approaching.
+  // Their centres move one range bin in 80 ms at +/-6 Doppler bins.
+  const targets=mode==='sequence'?[-1,0,1].flatMap(k=>[
+    [14+frame,6+3*k,-.28+.014*k,.055,3200,.31+k],
+    [48-frame,-6+3*k,.27+.012*k,.09,2900,1.57+k]
+  ]):mode==='sidelobe'?[
     [22.45,-6,-.37,.088,10200,.31],
     [30,-6,.28,.165,270,1.57]
   ]:[
@@ -13,7 +18,7 @@ export function demoFrame(mode='cross'){
     [45, 0,-.08,.033,mode==='weak'?50:3240,2.83]
   ];
   const channels=[],tau=2*Math.PI;
-  let seed=0x35fa3;
+  let seed=0x35fa3+frame;
   const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+.5)/4294967296;
   const encode=x=>Math.min(32767,Math.max(-32768,Math.round(x)))||0;
   for(let rx=0;rx<(mode==='mono'?1:4);rx++){

@@ -1,19 +1,19 @@
-import {setupImport} from './smart-data.mjs?v=2';
-import {report,sendRadarFile} from './import-bridge.mjs';
+import {setupImport} from './smart-data.mjs?v=3';
+import {report,sendRadarFile} from './import-bridge.mjs?v=3';
 import {cloudHealth} from './cloud-health.mjs';
-import {trackPanel,setupTracking} from './track-panel.mjs?v=2';
-import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData} from './bench-data.mjs?v=6';
+import {trackPanel,setupTracking} from './track-panel.mjs?v=3';
+import {preset,evaluateConfig,parseConfig,rangeSpectrum,cloudData,visibleCloudCSV} from './bench-data.mjs?v=7';
 import {drawCloud,defaultView,demoCloud} from './bench-plots.mjs?v=5';
 import {walkDemo,walkCsv} from './walk-demo.mjs?v=1';
-import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=7';
+import {signalPicker,setupSignalReader} from './signal-reader.mjs?v=8';
 import {recordPanel,setupRecords} from './record-view.mjs?v=6';
 import {decodeText} from './signal-import.mjs?v=4';
-import {setupProgress} from './bench-progress.mjs?v=4';
+import {setupProgress} from './bench-progress.mjs?v=5';
 
 import {parseFmcwScenario} from './fmcw-scenario.mjs?v=1';
 import {openNotebook} from './bench-notes.mjs?v=1';
 import {spectrumTools,scenarioBar,processingPanel,spectrumFooter} from './spectrum-tools.mjs?v=1';
-import {clusterPanelUI,clusterDemo,clusterPanel} from './cluster-panel.mjs?v=1';
+import {clusterPanelUI,clusterDemo,clusterPanel} from './cluster-panel.mjs?v=2';
 
 const root=document.querySelector('#bench'), $=id=>root.querySelector('#'+id);
 const specs={
@@ -57,6 +57,9 @@ root.innerHTML=`
     <p role="alert" id="cfgFileError"></p>
     <form id="cfgForm">${Object.entries(specs).map(([k,[label,unit]])=>field('cfg-'+k,label,unit,preset[k])).join('')}</form>
     <div class="bx-actions"><button class="bx-main" id="cfgPin">设为基准 A</button><button id="cfgRestore">载入基准</button><button id="cfgFFT">用于距离谱 →</button></div>
+    <div class="bx-actions"><button id="cfgProcess">选择配套 I/Q 文件</button><input type="file" hidden id="cfgSamples" accept=".csv,.txt,.tsv,.bin,.adc,.raw,.dat">
+      <button class="bx-main" id="cfgForward" hidden>带上当前参数处理 ↗</button></div>
+    <p id="cfgChosen" role="status" class="bx-info" hidden></p>
     <p id="cfgError" role="alert"></p>
     <p id="cfgInfo" class="bx-info" role="status">示例基准为 2 GHz。设为基准后，修改当前方案即可对比。</p>
     <details><summary>导入范围与计算假设</summary><p>参照 <a href="https://dr-download.ti.com/software-development/software-development-kit-sdk/MD-PIrUeCYr3X/03.04.00.03/mmwave_sdk_user_guide.pdf" target="_blank" rel="noopener noreferrer">TI mmWave SDK 3.4 指南 ↗</a>。仅提取普通帧、单 profile、16 位复数 1×、1–3 个 TX 依次发射的配置。每个 TX 对应一条无偏移 chirpCfg。只读取计算所需字段，不执行命令或验证硬件兼容性。</p><p>按单基地线性扫频、均匀 TDM 计算。中心频率取采样中点，按采样窗口求有效带宽，以 fs/2 估算拍频上限，未计入 IF 滤波、硬件延迟与传输开销。通道组合数不能直接换算角分辨率。</p></details>
@@ -188,7 +191,7 @@ function calculate(){
   let result;
   try{result=evaluateConfig(next);config=next;$('cfgError').textContent=''}
   catch(e){config=null;$('cfgError').textContent=e.message}
-  for(const id of ['cfgExport','cfgPin','cfgFFT','cfgNote'])$(id).disabled=!config;
+  for(const id of ['cfgExport','cfgPin','cfgFFT','cfgNote','cfgProcess','cfgForward'])$(id).disabled=!config;
   $('cfgTable').innerHTML=comparison(cfgRows(false,evaluateConfig(reference),result));
   $('cfgInputs').innerHTML=comparison(cfgRows(true,reference,config));
   const changes=Object.keys(specs).filter(k=>next[k]!==reference[k]);
@@ -230,6 +233,30 @@ $('cfgNote').onclick=()=>{
   openNotebook({title:'FMCW 参数对比',parameters:{baseline:reference,current:config,method:'FMCW v1'},
     summary:'基准 A 理想距离分辨率 '+rounded(a.resolution,3)+' cm，当前 B 为 '+rounded(b.resolution,3)+' cm。当前有效带宽 '+rounded(b.effective,4)+' GHz，保守距离上限 '+rounded(b.range,3)+' m。',lesson:'./lessons/fmcw.html#resolution'});
 };
+let cfgSample=null;
+$('cfgProcess').onclick=()=>{$('cfgSamples').click()};
+$('cfgSamples').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  cfgSample=file;
+  $('cfgProcess').textContent='更换 I/Q 文件';
+  $('cfgFileError').textContent='';
+  $('cfgChosen').textContent='已选 '+file.name+'，将使用上方当前方案。';
+  $('cfgChosen').hidden=$('cfgForward').hidden=false;
+};
+// A file-chooser change event does not reliably carry window.open activation.
+$('cfgForward').onclick=()=>{
+  if(!config||configReading||!cfgSample)return;
+  if(config.rx>4||config.tx>3||config.complexBytes!==4){
+    $('cfgFileError').textContent='处理流程支持 1–3 TX、1–4 RX 的配置，二进制每个 I/Q 样本须为 4 字节。';return;
+  }
+  $('cfgFileError').textContent='';
+  const sample=cfgSample;
+  const {samples,chirps,fs,interval,ghz,rx,tx}=config;
+  const meta={source:'bench-config',samples,chirps,rx,tx,fs_Msps:fs,slope_MHz_us:evaluateConfig(config).slope,pri_us:interval,fc_GHz:ghz};
+  const params=new File([JSON.stringify(meta)],'radar-parameters.json',{type:'application/json'});
+  sendRadarFile('./pipeline/',[sample,params],'capture',msg=>$('cfgFileError').textContent=msg);
+};
 $('cfgFFT').onclick=()=>{
   if(spectra.isCourse())reader.restore(null,null);
   $('fftFs').value=config.fs;$('fftSlope').value=Number(evaluateConfig(config).slope.toPrecision(6));
@@ -264,6 +291,10 @@ function analyze(){
 const records=setupRecords($,{stats,download,openCloud:(data,name,file)=>{cancelCloudRead();setCloud(data,name,file)}});
 const reader=setupSignalReader($,{
   records,setScenario:spectra.setScenario,compare:files=>openCompare({files}),
+  processFrame(file){
+    const fs=$('fftFs').valueAsNumber,slope=$('fftSlope').valueAsNumber;
+    sendRadarFile('./pipeline/',file,'frame',msg=>$('fftError').textContent=msg,{fs,slope});
+  },
   download,error:emptySpectrum,
   clear(){spectra.reset();signal=null;$('fftIssue').textContent='';emptySpectrum('正在读取采样数据…')},
   show(samples){signal=samples;analyze()}
@@ -370,8 +401,8 @@ $('cloudWalkCsv').onclick=()=>download('walk-simulation-16fps.csv',walkCsv());
 $('cloudExport').onclick=()=>{
   stop();
   const walk=cloud.demo==='walk';
-  const rows=visible.map((p,i)=>[frame,p.x,p.y,p.z,p.range,...(walk?[1]:[]),...(clusters?[clusters.labels[i]]:[])].join(','));
-  download((walk?'walk-simulation-':'cloud-')+frame+'.csv','frame,x,y,z,range_m'+(walk?',simulated':'')+(clusters?',cluster_id':'')+'\n'+rows.join('\n'));
+  const csv=visibleCloudCSV(visible,frame,clusters,walk);
+  download((walk?'walk-simulation-':'cloud-')+frame+'.csv',csv);
 };
 $('cloudNote').onclick=()=>{
   if(cloudReading)return;
@@ -481,6 +512,22 @@ window.addEventListener('pagehide',stop);
 const observer=new ResizeObserver(resize);observer.observe(plot);observer.observe($('fftPlot'));
 route();
 setupImport({
+  derived(file,data,method,requested){
+    cancelCloudRead();setCloud(data,file.name,file);
+    const track=method==='track'&&data.frames.length>1;
+    const sim=data.frames.every(id=>data.map.get(id).every(p=>p.simulated===1));
+    // A resolved RD maximum is often the only return per target. Use a
+    // singleton neighbourhood only for this explicit pipeline handoff.
+    const min=sim&&track?3:1;
+    clustering.restore({enabled:true,radius:50,min},false);
+    tracking.reset(data,{enabled:track});
+    const chosen=data.frames.indexOf(requested);
+    if(track&&chosen>=0)slider.value=chosen;
+    $('cloudTitle').textContent=(sim?'ADC 仿真':'本机 ADC')+(track?' · 多帧跟踪':' · 点云聚类');
+    $('cloudSummary').textContent='来自处理流程。'+(chosen<0&&Number.isSafeInteger(requested)?'所选帧无坐标，从首个有点的帧开始。':'')+
+      (min===1?'稀疏检测按最少 1 点成簇，孤立噪声也可能被关联。':'沿用仿真回波计算出的坐标，每簇至少 3 点。');
+    updateCloud();
+  },
   compare(files,side){openCompare({files,side})},
   cloud(file,data){cancelCloudRead();setCloud(data,file.name,file)},
   signal(file){reader.restore(null,file)},

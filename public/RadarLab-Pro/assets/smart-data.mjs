@@ -1,13 +1,13 @@
-import {identifyRadar} from './identify-radar.mjs?v=2';
-import {sendRadarFile,acceptRadarFile} from './import-bridge.mjs?v=2';
-import {cloudData} from './bench-data.mjs?v=6';
+import {identifyRadar} from './identify-radar.mjs?v=3';
+import {sendRadarFile,acceptRadarFile} from './import-bridge.mjs?v=3';
+import {cloudData} from './bench-data.mjs?v=7';
 import {decodeText} from './signal-import.mjs?v=4';
 
 export function setupImport(handlers){
   const dlg=document.createElement('dialog');
   dlg.id='smartDialog';dlg.setAttribute('aria-labelledby','smartTitle');
   dlg.innerHTML=`<header><h2 id="smartTitle">智能导入</h2><button type="button" aria-label="关闭导入">×</button></header>
-    <p>选择一份数据自动匹配工具，也可一次选两份点云做对比。文件仅在本机处理。</p>
+    <p>可选一份数据、两份点云，或同时选择 I/Q 和配套配置（TI .cfg 或本站处理参数 JSON）。文件仅在本机处理。</p>
     <label><input type="file" multiple accept=".csv,.json,.pcd,.txt,.tsv,.bin,.raw,.dat,.adc,.cfg">
     <strong>选择文件或拖到这里</strong><small>点云 · ADC 采样 · 距离谱记录 · TI 配置</small></label>
     <div role="status"><b></b><p></p></div><footer></footer>`;
@@ -55,7 +55,7 @@ export function setupImport(handlers){
       action('检查采集参数，进入处理流程 ↗',()=>{
         if(sendRadarFile('./pipeline/',file,'frame',error))dlg.close();
       });
-      if(result.rx!==4)action('只看距离谱',()=>go('signal',file));
+      if(result.rx!==4&&(kind==='binary'||(file.size<=16777216&&!(result.rows>250000))))action('只看距离谱',()=>go('signal',file));
     }catch(e){if(live())error(e.message)}
   }
   document.getElementById('smartStart').onclick=document.getElementById('bxImport').onclick=start;
@@ -65,13 +65,17 @@ export function setupImport(handlers){
     if(files.length===1)return load(files[0]);
     if(!files.length)return;
     start();
-    if(files.length!==2)return error('请选择一份数据或两份点云。批量距离谱可在距离谱分析中打开。');
+    if(files.length!==2)return error('请选择一份数据、两份点云或一份采样加配套配置。');
     const id=serial;
     $('strong').textContent=files.map(f=>f.name).join(' · ');
     info('正在识别两份数据…');
     const result=await Promise.all(files.map(identifyRadar));
     if(id!==serial||!dlg.open)return;
     const bad=result.findIndex(r=>r.kind!=='cloud');
+    if(bad!==-1&&result.every(r=>r.kind!=='cloud')&&files.some(f=>/\.(cfg|json)$/i.test(f.name))&&files.some(f=>/\.(csv|tsv|txt|adc|bin|raw|dat)$/i.test(f.name))){
+      info('采样和配套配置','进入处理流程核对通道与采集参数。配置仅用于预填参数。');
+      action('带上配置，进入处理流程 ↗',()=>{if(sendRadarFile('./pipeline/',files,'capture',error))dlg.close()});return;
+    }
     if(bad!==-1){
       info('未能配成两份点云',files[bad].name+' · '+result[bad].title+'。请选择含 x、y、z 的点云。');
       files.forEach((f,i)=>action('单独打开第 '+(i+1)+' 份',()=>load(f)));return;
@@ -87,6 +91,14 @@ export function setupImport(handlers){
     e.preventDefault();
     select(e.dataTransfer.files);
   });
+  for(const method of ['track','cluster'])acceptRadarFile(method,async (file,meta)=>{
+    try{
+      if(file.size>8388608)throw Error('点云超过 8 MB，请分段处理。');
+      const data=cloudData(decodeText(await file.arrayBuffer()),file.name,100000);
+      handlers.derived(file,data,method,meta?.frame);
+      if(location.hash!=='#bench/cloud')location.hash='bench/cloud';
+    }catch(e){error(e.message)}
+  },error);
   acceptRadarFile('compare',files=>handlers.compare(files),error);
   acceptRadarFile('bench',load,error);
   acceptRadarFile('spectrum',file=>go('signal',file),error);

@@ -33,7 +33,7 @@ export function validProgress(tool,entry){
     }
     if(tool==='cloud'){
       const {az,el,zoom}=s.view;
-      if(s.cluster!=null&&(!integer(s.cluster.radius,1,200)||!integer(s.cluster.min,2,20)||typeof s.cluster.enabled!=='boolean'))return false;
+      if(s.cluster!=null&&(!integer(s.cluster.radius,1,200)||!integer(s.cluster.min,1,20)||typeof s.cluster.enabled!=='boolean'))return false;
       if(s.demo!=null&&(!['pair','walk'].includes(s.demo)||source))return false;
       if(s.demo==='walk'&&s.frame>=48)return false;
       return s.kind==='cloud'&&(!source||['csv','pcd','json'].includes(source.ext)&&source.size<=16777216)&&

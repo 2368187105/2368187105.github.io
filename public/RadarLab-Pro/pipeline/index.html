@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>从 ADC 到点云 · 信号处理 | RadarLab Pro</title>
-<meta name="description" content="从一帧复数 ADC 采样查看距离谱、距离多普勒、二维 CA-CFAR 检测和阵列测角点云。支持本地 CSV、TXT、TSV 和交错 int16 BIN。">
+<title>从 ADC 到点云与轨迹 · 信号处理 | RadarLab Pro</title>
+<meta name="description" content="从一段复数 ADC 采样查看距离谱、距离多普勒、CFAR 检测、测角点云与轨迹。支持本地 CSV、TXT、TSV 和交错 int16 BIN。">
 <link rel="icon" href="../assets/radar.svg">
 <link rel="stylesheet" href="../assets/flow.css?v=2">
 <link rel="stylesheet" href="../assets/health.css">
+<link rel="stylesheet" href="../assets/series.css">
 <style>
 .narrative #tryStep{color:#085f57}
 #stepGuide{margin:7px 1px 0;font-size:13px;line-height:1.7;color:#385763}
@@ -19,7 +20,7 @@
 #nextLabs:not([hidden]){display:flex;gap:4px 20px;flex-wrap:wrap;margin-top:7px}
 #nextLabs a{color:#076962;text-decoration:underline;text-underline-offset:3px}
 </style>
-<script type="module" src="../assets/flow-app.mjs?v=4"></script>
+<script type="module" src="../assets/flow-app.mjs?v=5"></script>
 </head>
 <body>
 <header>
@@ -35,12 +36,27 @@
 </header>
 <main class="wrap">
  <div class="intro">
-  <div><h1>从 ADC 到点云</h1><div class="caption" id="summary">载入中…</div></div>
+  <div><h1>从 ADC 到点云</h1><div class="caption" id="summary">载入中…</div><button class="link" id="sequenceDemo">试试 18 帧双目标仿真 · 从采样到轨迹 →</button></div>
   <div class="source"><span id="sourceType">仿真</span><select id="source" aria-label="切换数据来源">
-    <option value="cross">同距双车与静止目标</option><option value="weak">弱回波挑战</option><option value="sidelobe">强回波旁的弱目标 · 换窗实验</option><option value="mono">单通道对照</option>
+    <option value="cross">同距双车与静止目标</option><option value="weak">弱回波挑战</option><option value="sidelobe">强回波旁的弱目标 · 换窗实验</option><option value="mono">单通道对照</option><option value="sequence">双目标跟踪 · 18 帧</option>
   </select></div>
  </div>
  <div id="notice" role="status" hidden></div>
+ <section id="sequenceBar" aria-label="多帧处理" hidden>
+   <div class="seq-row">
+     <strong id="sequenceHeads">本地序列</strong><span id="seqId"></span>
+     <div class="seq-seek"><button id="frameBack" aria-label="上一帧">‹</button>
+       <input id="framePos" type="range" aria-label="当前采样帧" min="0" max="0" value="0">
+       <button id="frameAhead" aria-label="下一帧">›</button></div>
+     <output id="seqIndex"></output>
+   </div>
+   <div class="seq-data">
+     <div id="seriesStatus" role="status"></div>
+     <div class="seq-files"><button id="seriesPeaks" class="link" disabled>整段检测表 ↓</button><button id="seriesPoints" class="link" disabled>整段点云 ↓</button></div>
+     <button id="viewSequence" class="main" disabled>查看整段轨迹 ↗</button>
+   </div>
+   <p id="seqLayout"></p>
+ </section>
  <div id="iqCheck" class="health" hidden></div>
  <nav id="steps" aria-label="信号处理步骤">
   <button><span>01</span><b>I/Q 采样</b><small>ADC</small><canvas aria-hidden="true"></canvas></button>
@@ -66,12 +82,13 @@
    </div>
    <div id="leak" hidden><span id="nearby"></span><button class="outline" id="flipWindow"></button></div>
    <div class="narrative"><div><strong id="keyIdea"></strong><p id="why"></p><p id="tryStep"></p></div><button id="next"></button></div>
+   <button id="toClusters" class="outline" hidden>用这帧点云做聚类 ↗</button>
    <details id="stepGuide">
     <summary>这一步怎么算？哪些地方容易看错？</summary>
     <p><b>原理</b><span id="stepFormula"></span></p>
     <p><b>代入本帧</b><span id="stepNow"></span></p>
     <p><b>容易看错</b><span id="stepPitfall"></span></p>
-    <div id="nextLabs" hidden><a href="../algorithms/#angle">比较不同测角算法 →</a><a href="../#bench/cloud?lab=track">用多帧点云跟踪目标 →</a></div>
+    <div id="nextLabs" hidden><a href="../algorithms/#angle">线阵测角独立示例 →</a><a href="../#bench/cloud?lab=track" target="_blank" rel="noopener">人体跟踪独立仿真 ↗</a></div>
    </details>
   </section>
   <aside class="card panel">

@@ -1,7 +1,7 @@
 import {radarParameters} from './research-workbench.mjs?v=20261215-26';
 import {parseTable,numeric} from './experiment-data.mjs?v=2';
 import {C} from './algorithms.mjs';
-import {binaryLayout,unpack,rejectPackets,parseSignalText,readColumns,maxSamples} from './signal-import.mjs?v=4';
+import {binaryLayout,unpack,rejectPackets,parseSignalText,readColumns,maxSamples} from './signal-import.mjs?v=5';
 
 export const preset={ghz:60,bw:4,microseconds:60,fs:5,samples:256,tx:3,rx:4,interval:240,chirps:64,fps:10,complexBytes:4,delay:0};
 
@@ -149,10 +149,31 @@ export function cloudData(text,name,limit=5000){
     const x=+r.x,y=+r.y,z=+r.z,f=hasFrame?+r.frame:0,range=Math.hypot(x,y,z);
     if(!Number.isSafeInteger(f)||f<0||!Number.isFinite(range)||range>1e8){if(invalidRows.length<3)invalidRows.push(index+1);continue}
     if(!map.has(f))map.set(f,[]);
-    map.get(f).push({x,y,z,range});radius=Math.max(radius,range);count++;
+    const point={x,y,z,range};
+    if(numeric(r.speed_m_s))point.speed=+r.speed_m_s;
+    if(numeric(r.snr_db))point.snr=+r.snr_db;
+    if(numeric(r.simulated)&&+r.simulated===1)point.simulated=1;
+    map.get(f).push(point);radius=Math.max(radius,range);count++;
   }
   if(!count)throw Error('没有有效点。请检查 x、y、z 数值及可选的非负整数 frame。');
   const frames=[...map.keys()].sort((a,b)=>a-b);
   const gaps=frames.at(-1)-frames[0]+1-frames.length;
   return {frames,map,count,skipped:rows.length-count,radius,gaps,hasFrame,invalidRows};
+}
+
+export function visibleCloudCSV(points,frame,clusters,simulated=false){
+  const columns=['frame','x','y','z','range_m'];
+  const metrics=[['speed','speed_m_s'],['snr','snr_dB']].filter(([key])=>points.some(p=>Number.isFinite(p[key])));
+  for(const [,name] of metrics)columns.push(name);
+  const markSimulation=simulated||points.some(p=>p.simulated===1);
+  if(markSimulation)columns.push('simulated');
+  if(clusters)columns.push('cluster_id');
+  const rows=points.map((p,i)=>{
+    const row=[frame,p.x,p.y,p.z,p.range];
+    for(const [key] of metrics)row.push(Number.isFinite(p[key])?p[key]:'');
+    if(markSimulation)row.push(simulated||p.simulated===1?1:'');
+    if(clusters)row.push(clusters.labels[i]);
+    return row.join(',');
+  });
+  return columns.join(',')+'\n'+rows.join('\n');
 }

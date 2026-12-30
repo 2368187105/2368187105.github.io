@@ -268,7 +268,7 @@ export function setupDeskSearch() {
         {kind:'tool',source:'算法实验',href:'./algorithms/#slam',title:'SLAM 定位与建图',tags:'位姿图优化 闭环 回环 ICP 雷达里程计',body:'为什么回到起点时轨迹合不上？'},
         {kind:'tool',source:'算法实验',href:'#bench/cloud?lab=track',title:'卡尔曼滤波与匈牙利匹配',tags:'目标跟踪 EKF KF αβ 数据关联 扩展卡尔曼',body:'从多帧点云估计位置，逐帧跟踪。'},
         {kind:'tool',source:'算法实验',href:'./algorithms/#vital',title:'生命体征 · 呼吸与心率候选',tags:'微动 相位解缠 胸腔 位移 FFT 心跳',body:'从固定距离格的慢时间相位找节律，识别运动干扰。'},
-        {kind:'tool',source:'雷达分析',href:'./pipeline/',title:'信号处理 · 从 ADC 到点云',tags:'处理流水线 处理流程 原始回波 四通道 2D CFAR 目标检测 CA-CFAR GOCA SOCA OS-CFAR MTI 杂波 去直流 Hann Hamming Blackman Bartlett 波束形成 距离速度 角度估计 三维坐标 2x2 阵列 BIN I/Q',body:'同一帧数据逐步查看距离谱、多普勒、检测门限与测角点云。支持导入复数采样。'},
+        {kind:'tool',source:'雷达分析',href:'./pipeline/',title:'信号处理 · 从 ADC 到点云',tags:'处理流水线 处理流程 原始回波 四通道 2D CFAR 目标检测 CA-CFAR GOCA SOCA OS-CFAR MTI 杂波 去直流 Hann Hamming Blackman Bartlett 波束形成 距离速度 角度估计 三维坐标 2x2 阵列 BIN I/Q',body:'导入单帧或多帧 I/Q，配套 TI 配置或参数 JSON，逐帧查看距离、速度、检测与测角，整段点云接续聚类和目标跟踪。'},
         {kind:'tool',source:'三维点云',href:'#bench/cloud?lab=walk',title:'人体行走点云 · 教学仿真',tags:'步态 人体点云 运动轨迹 回放 动态点云 行人',body:'旋转视角，逐帧看 3 秒的步态变化，下载示例 CSV。'},
         {kind:'tool',source:'雷达分析',href:'#bench/compare',title:'点云对比 · 两组实验的空间差异',tags:'点云对比 对比点云 双文件 前后变化 A/B 实验对比 两份 CSV 场景差分 差异图 热力图 实测对照',body:'比较两次采集时每个网格有点的帧占比，定位变化，导出差异数据与报告。'},
         ...data.filter(validTarget),

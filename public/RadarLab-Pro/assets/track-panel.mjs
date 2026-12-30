@@ -86,7 +86,9 @@ export function setupTracking($,clustering,refresh,download){
     }
     save.disabled=!cache?.count;
     const tracks=cache?.frames.get(frame)||[];
-    note.textContent=issue||(!cache.count?'未形成轨迹。稀疏点云可在 DBSCAN 中试最少 2 点，注意误连风险。':
+    const empty=min===1?'未形成轨迹。请放宽距离筛选，确认多帧中有可见点。':
+      '未形成轨迹。若目标每帧只有一个检测点，可把 DBSCAN 最少点数调到 1，注意噪声误连。';
+    note.textContent=issue||(!cache.count?empty:
       (global?'匈牙利':'最近邻')+' + '+filters[filter.value]+'　·　当前 '+tracks.length+' 条轨迹　·　全段累计 '+cache.count+' 个编号');
     return tracks;
   }

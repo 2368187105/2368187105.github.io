@@ -10,7 +10,8 @@ export const clusterPanel=`<div class="bx-card bx-controls rx-cluster">
     <input id="clRadius" type="range" min="1" max="200" step="1" value="50">
     <div class="rx-btns"><button id="clWide">0.50 m</button><button id="clNarrow">0.20 m</button></div>
     <div class="bx-heading"><label for="clMin">最少点数（含自身）</label><output id="clCount"></output></div>
-    <input id="clMin" type="range" min="2" max="20" step="1" value="4">
+    <input id="clMin" type="range" min="1" max="20" step="1" value="4">
+    <p id="clSingleWarn" role="status" hidden>最少 1 点时，孤立回波也会成簇。跟踪时可能把噪声误连成轨迹。</p>
     <p>不使用高度和速度，逐帧独立聚类。簇数不能直接当作人数。</p>
   </div>
 </div>`;
@@ -34,6 +35,7 @@ export function clusterPanelUI($,refresh){
     info.hidden=!active;
     if(!active)return null;
     const {radius,min}=snapshot();
+    $('clSingleWarn').hidden=min!==1;
     const dist=(radius/100).toFixed(2)+' m';
     $('clDistance').textContent=dist;$('clCount').textContent=min;
     $('clRadius').setAttribute('aria-valuetext',dist);

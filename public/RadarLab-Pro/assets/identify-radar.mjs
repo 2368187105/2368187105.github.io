@@ -1,4 +1,4 @@
-import {decodeText, parseSignalText} from './signal-import.mjs?v=4';
+import {decodeText, parseSignalText, resultTableIssue} from './signal-import.mjs?v=5';
 
 const unknown=detail=>({kind:'unknown',title:'暂时无法导入',detail});
 const cloud=()=>({kind:'cloud',title:'XYZ 三维点云',detail:'可查看空间分布、逐帧点数和帧号连续性。'});
@@ -9,16 +9,6 @@ const numeric=v=>typeof v==='number'?Number.isFinite(v):typeof v==='string'&&dec
 const lineBreak=/\r\n?|\n/;
 const four='i0,q0,i1,q1,i2,q2,i3,q3';
 const normalize=s=>s.trim().replace(/^"|"$/g,'').trim().toLowerCase();
-
-function processed(names){
-  const keys=new Set(names.map(k=>k.replace(/[\s_\-]+/g,'')));
-  if(keys.has('点云文件')||keys.has('点数')&&['采集标识','原始帧号','有效帧','帧号'].some(k=>keys.has(k)))
-    return unknown('这是点云索引或逐帧统计表。请打开含 x、y、z 坐标的原始点云文件。');
-  if(keys.has('dopplerbin')||keys.has('thresholddb')||keys.has('snrdb')&&keys.has('rangem'))
-    return unknown('这是检测表或门限结果。请改用原始 I/Q 采样，或导出含 x、y、z 的点云。');
-  if(['relativedb','relativepowerdb','powerdb','rangebin','beathz','rangem','frequencyhz','freqhz'].some(k=>keys.has(k)))
-    return unknown('这是已处理的距离或频谱结果。请导入 FFT 之前的时域采样。');
-}
 
 // Verify all chirp/sample pairs before suggesting the two dimensions.
 // The same row count can describe several different acquisition layouts.
@@ -59,9 +49,7 @@ function inspectIQ(text,rx,indexed,separator){
 }
 
 function inspectSignal(text,name){
-  const {headers,rows,i,q}=parseSignalText(text,name);
-  const derived=processed(headers.map(normalize));
-  if(derived)return derived;
+  const {rows,i,q}=parseSignalText(text,name,{preview:true});
   const valid=rows.some(row=>i<0?row.some(numeric):numeric(row[i])&&(q<0||numeric(row[q])));
   if(!valid)return unknown('未找到有效数值，请检查信号列、空值和分隔符。');
   return signal(i<0?'检测到多列数值，请先选择信号列，再查看距离谱。':'请核对信号列、采样率和调频斜率，再查看距离谱。');
@@ -76,8 +64,6 @@ function inspectJSON(text){
   if(first&&typeof first==='object'&&!Array.isArray(first)){
     const names=Object.keys(first).map(normalize);
     if(hasXYZ(names))return Array.isArray(obj)||Array.isArray(obj.rows)?cloud():unknown('XYZ 点云请保存为对象数组或使用 rows 字段。');
-    const derived=processed(names);
-    if(derived)return derived;
   }
   return inspectSignal(JSON.stringify(records.slice(0,64)),'sample.json');
 }
@@ -109,8 +95,14 @@ export async function identifyRadar(file){
     const sep=first.includes(',')?',':/[ \t]+/;
     const fields=first.split(sep).map(normalize);
     if(hasXYZ(fields))return ext==='csv'&&sep===','?cloud():unknown('检测到 XYZ 点云，请保存为逗号分隔的 CSV 文件。');
-    const derived=processed(fields);
-    if(derived)return derived;
+    const issue=resultTableIssue(fields);
+    if(issue)return unknown(issue);
+    if(/^"?frame"?[,;，\s]+"?chirp"?[,;，\s]+/i.test(first)){
+      if(sep!==','||first.includes('"')||fields[2]!=='sample'||!['i,q',four].includes(fields.slice(3).join(',')))
+        return unknown('多帧 I/Q 请按 frame,chirp,sample,I,Q 或 frame,chirp,sample,I0,Q0,I1,Q1,I2,Q2,I3,Q3 排列，使用逗号分隔。');
+      const {inspectSeries}=await import('./flow-series.mjs');
+      return inspectSeries(partial?decodeText(await file.arrayBuffer()):head);
+    }
     const indexed=fields[0]==='chirp'&&fields[1]==='sample';
     const iq=fields.slice(indexed?2:0).join(',');
     if(iq==='i,q'||iq===four){

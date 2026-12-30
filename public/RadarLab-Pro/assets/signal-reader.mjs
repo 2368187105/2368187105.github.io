@@ -1,6 +1,6 @@
-import {parseSignalText,decodeText,readColumns,binaryLayout,unpack,maxSamples} from './signal-import.mjs?v=4';
+import {parseSignalText,decodeText,readColumns,binaryLayout,unpack,maxSamples} from './signal-import.mjs?v=5';
 import {uartProfile,packetStart,profileCSV} from './range-record.mjs';
-import {cloudData} from './bench-data.mjs?v=6';
+import {cloudData} from './bench-data.mjs?v=7';
 import {demoSignal} from './bench-plots.mjs?v=3';
 import {fmcwScenario} from './fmcw-scenario.mjs?v=1';
 
@@ -14,6 +14,7 @@ export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
   <a class="bx-case-link" href="./lessons/fmcw.html#lab">双目标实验 · 相隔 6 cm 怎么分开？ ↗</a>
   <label hidden id="fftBatch">切换文件<select id="fftFiles"></select></label>
   <button id="fftPairClouds" hidden>对比这两份点云 →</button>
+  <button id="fftProcessFile" hidden>带原文件进入处理流程 ↗</button>
   <p id="fftInfo" class="bx-info" role="status"></p>
   <p id="fftError" role="alert"></p>
   <div id="fftColumns" hidden>
@@ -38,10 +39,10 @@ export const signalPicker=`<div class="bx-card bx-controls" id="signalPicker">
     <div class="bx-actions"><button id="fftPrev">上一段</button><button id="fftNext">下一段</button></div>
     <p id="fftSliceNote"></p>
   </div>
-  <details><summary>文件格式说明</summary><p>文本最多 16 MB、25 万行，可用逗号、分号、空格或制表符分隔。每行一个采样时刻，首行可带列名。JSON 支持数值数组或逐行对象。二进制按区间读取。每次取单通道、单个 chirp，8 至 65,536 点。直接拖入多个文件可逐个切换。</p></details>
+  <details><summary>文件格式说明</summary><p>文本最多 16 MB、25 万行，可用逗号、分号、空格或制表符分隔。每行一个采样时刻，首行可带列名。JSON 支持数值数组或逐行对象。二进制按区间读取。每次取单通道、单个 chirp，8 至 65,536 点。有 chirp、sample 索引时按每条扫频切换，无索引时请手动核对分析点数。直接拖入多个文件可逐个切换。</p></details>
 </div>`;
 
-export function setupSignalReader($,{clear,show,error,download,records,setScenario,compare}){
+export function setupSignalReader($,{clear,show,error,download,records,setScenario,compare,processFrame}){
   let files=[],version=0,request=0,source=null;
   const input=$('fftFile'),list=$('fftFiles'),drop=input.parentElement;
   const info=$('fftInfo'),issue=$('fftError'),start=$('fftStart'),count=$('fftCount');
@@ -66,19 +67,30 @@ export function setupSignalReader($,{clear,show,error,download,records,setScenar
     try{
       const layout=table?null:binaryLayout($('fftMode').value,file.size,value('fftOffset'),value('fftChannels'),value('fftChannel'));
       const total=table?table.rows.length:layout.total;
+      const sweep=table?.layout;
       info.textContent=file.name+' · '+total.toLocaleString('zh-CN')+' 个采样点';
+      $('fftPrev').textContent=sweep?'上一条 chirp':'上一段';
+      $('fftNext').textContent=sweep?'下一条 chirp':'下一段';
+      if(sweep){
+        info.textContent+=' · '+total/sweep.n+' 条 chirp × '+sweep.n+' 点';
+        if(sweep.n<8)throw Error('每条 chirp 只有 '+sweep.n+' 个采样点，距离谱至少需要同一条 chirp 内的 8 个点。');
+      }
       if(total<8)throw Error('当前只有 '+total+' 个点，距离谱至少需要 8 个连续采样点。');
       const first=start.valueAsNumber-1;
-      const auto=total>maxSamples?256:total;
+      const auto=sweep?Math.min(sweep.n,maxSamples):total>maxSamples?256:total;
       count.placeholder=String(auto);
       const n=count.value===''?auto:count.valueAsNumber;
       if(!Number.isSafeInteger(first)||first<0||first>=total)throw Error('起始点请填写 1 至 '+total+' 的整数。');
       if(!Number.isSafeInteger(n)||n<8||n>maxSamples)throw Error('分析点数请填写 8 至 65,536 的整数。');
-      $('fftPrev').disabled=first===0;
+      const step=sweep?.n??n;
+      $('fftPrev').disabled=sweep?first<step:first===0;
+      if(sweep&&first%step+n>step)throw Error('所选区间跨越了 chirp 边界。从当前起点到本条末尾还剩 '+(step-first%step)+' 点，请调整起点或分析点数。');
       if(first+n>total)throw Error('从当前起点还剩 '+(total-first)+' 个点，请减小分析点数或调整起点。');
-      $('fftNext').disabled=first+2*n>total;
-      $('fftSliceNote').textContent=`当前读取第 ${first+1}–${first+n} 点。`+
-        (total>maxSamples&&!count.value?'长文件暂取 256 点，请按实际 chirp 长度修改。':'请确认所选区间在同一个 chirp 内。');
+      $('fftNext').disabled=first+step+n>total;
+      const row=table?.rows[first];
+      $('fftSliceNote').textContent=(sweep?(sweep.f<0?'':'帧号 '+row[sweep.f]+' · ')+'chirp '+row[sweep.c]+' · ':'')+
+        `当前读取第 ${first+1}–${first+n} 点。`+
+        (sweep?'':total>maxSamples&&!count.value?'长文件暂取 256 点，请按实际 chirp 长度修改。':'请确认所选区间在同一个 chirp 内。');
       let samples;
       if(table)samples=readColumns(table,+iCol.value,+qCol.value,first,n);
       else{
@@ -95,6 +107,12 @@ export function setupSignalReader($,{clear,show,error,download,records,setScenar
   async function open(file,demo=false,saved=null){
     const seq=++version;
     $('fftPairClouds').hidden=true;
+    const forward=$('fftProcessFile');
+    forward.hidden=true;
+    function allowFrame(){
+      if(!processFrame||demo||seq!==version||file.size>33554432||/\.json$/i.test(file.name))return;
+      forward.hidden=false;forward.onclick=()=>processFrame(file);
+    }
     ++request;source=null;records.reset();clear();resetSlice();
     setScenario(null);
     $('fftNfft').value='auto';$('fftMean').value='on';
@@ -133,12 +151,18 @@ export function setupSignalReader($,{clear,show,error,download,records,setScenar
           }
           return;
         }
+        if(table.headers.slice(-8).join(',').toLowerCase()==='i0,q0,i1,q1,i2,q2,i3,q3'){
+          allowFrame();
+          throw Error('检测到四通道 I/Q。请带原文件进入「从 ADC 到点云」，核对接收阵列后查看各通道。');
+        }
+        if(table.headers.slice(-2).join(',').toLowerCase()==='i,q'&&table.rows.length>=256)allowFrame();
         choices(iCol,table.headers,'请选择',table.i);
         choices(qCol,table.headers,'无（实数）',table.q);
         $('fftPreview').textContent=[table.headers,...table.rows.slice(0,3)].map(row=>row.map(v=>String(v??'').slice(0,32)).join('   ')).join('\n');
         $('fftPeek').open=table.i<0;
         $('fftColumns').hidden=demo;
       }
+      if(!table)allowFrame();
       $('fftSlice').hidden=demo;
       source={file,table,demo};
       if(demo){
@@ -173,7 +197,10 @@ export function setupSignalReader($,{clear,show,error,download,records,setScenar
     el.oninput=()=>{if(el===$('fftMode')||el===$('fftChannels')||el===$('fftOffset'))resetSlice();apply()};
   }
   for(const [id,dir] of [['fftPrev',-1],['fftNext',1]]){
-    $(id).onclick=()=>{start.value=Math.max(1,start.valueAsNumber+dir*Number(count.value||count.placeholder));apply()};
+    $(id).onclick=()=>{
+      const step=source?.table?.layout?.n??Number(count.value||count.placeholder);
+      start.value=Math.max(1,start.valueAsNumber+dir*step);apply();
+    };
   }
   function fields(kind,demo){
     const ids=['fftFs','fftSlope','fftSign','fftWindow','fftNfft','fftMean'];
@@ -194,6 +221,7 @@ export function setupSignalReader($,{clear,show,error,download,records,setScenar
     return {file:demo?null:file,state:{kind,settings}};
   }
   function loadScenario(scenario){
+    $('fftProcessFile').hidden=$('fftPairClouds').hidden=true;
     files=[];list.replaceChildren();$('fftBatch').hidden=true;
     version++;request++;records.reset();clear();resetSlice();
     $('fftColumns').hidden=$('fftBinary').hidden=$('fftSlice').hidden=true;

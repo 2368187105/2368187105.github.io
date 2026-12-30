@@ -3,6 +3,24 @@ export const maxSamples=65536;
 const number=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 const numeric=v=>typeof v==='number'?Number.isFinite(v):typeof v==='string'&&number.test(v.trim())&&Number.isFinite(+v);
 const token=s=>s.trim().toLowerCase().replace(/[\s._/-]+/g,'').replace(/[\[(（].*$/,'');
+
+// Share the same exclusions between smart import and direct spectrum drops.
+// Check XYZ first in both readers: a point cloud may also include range_m.
+export function resultTableIssue(headers){
+  const keys=new Set(headers.map(k=>k.trim().toLowerCase().replace(/[\s_\-]+/g,'')));
+  const has=(...names)=>names.every(k=>keys.has(k));
+  if(has('trackid','xm','ym','zm'))
+    return '这是轨迹结果表。请在三维点云中打开含 frame、x、y、z 的原始点云，再开启跟踪。';
+  if(has('fromm','tom','points'))
+    return '这是检测点距离分布统计表。请重新选择含 x、y、z 的原始点云查看分布。';
+  if(keys.has('点云文件')||keys.has('点数')&&['采集标识','原始帧号','有效帧','帧号'].some(k=>keys.has(k)))
+    return '这是点云索引或逐帧统计表。请打开含 x、y、z 坐标的原始点云文件。';
+  if(keys.has('dopplerbin')||keys.has('thresholddb')||has('snrdb','rangem'))
+    return '这是检测表或门限结果。请改用原始 I/Q 采样，或导出含 x、y、z 的点云。';
+  if(['relativedb','relativepowerdb','powerdb','rangebin','beathz','rangem','frequencyhz','freqhz'].some(k=>keys.has(k)))
+    return '这是已处理的距离或频谱结果。请导入 FFT 之前的时域采样。';
+}
+
 function splitRow(s,sep){
   if(!sep)return s.trim().split(/\s+/);
   if(!s.includes('"'))return s.split(sep).map(v=>v.trim());
@@ -65,7 +83,39 @@ function delimited(text){
   return {head,rows};
 }
 
-export function parseSignalText(text,name){
+// A range FFT must never span a chirp boundary. Derive the size from
+// explicit indices only; the file's total row count is not a chirp size.
+function indexedLayout(rows,keys){
+  const c=keys.indexOf('chirp'),s=keys.indexOf('sample'),f=keys.indexOf('frame');
+  if(c<0||s<0)return null;
+  const index=value=>/^\d+$/.test(value)&&Number.isSafeInteger(+value)?+value:NaN;
+  const base=index(rows[0][c]);
+  if(base!==0&&base!==1)throw Error('chirp 和 sample 索引须同时从 0 或 1 开始。');
+  let frame=-1,chirp=base,n=0,m=0,length=0;
+  for(let j=0;j<rows.length;j++){
+    const row=rows[j],nextFrame=f<0?0:index(row[f]),next=index(row[c]);
+    const fail=()=>Error('第 '+(j+1)+' 条数据的 frame / chirp / sample 索引不连续或采样被截断。请检查每帧的行数和顺序。');
+    const changed=nextFrame!==frame;
+    if(changed||next!==chirp){
+      if(j){
+        n ||= length;
+        if(n!==length)throw fail();
+        if(changed){
+          m ||= chirp-base+1;
+          if(m!==chirp-base+1)throw fail();
+        }
+      }
+      if(changed?!(nextFrame>frame)||next!==base:next!==chirp+1)throw fail();
+      frame=nextFrame;chirp=next;length=0;
+    }
+    if(index(row[s])!==base+length)throw fail();
+    length++;
+  }
+  if(n&&length!==n||m&&chirp-base+1!==m)throw Error('最后一帧的 chirp 数或采样点数不一致，请检查是否截断。');
+  return {n:n||length,c,f,s};
+}
+
+export function parseSignalText(text,name,{preview=false}={}){
   text=text.replace(/^\uFEFF/,'');
   const {rows,head}= /\.json$/i.test(name)?jsonRows(text):delimited(text);
   if(!rows.length)throw Error('没有找到数据行，支持带表头或无表头的采样数据。');
@@ -74,17 +124,24 @@ export function parseSignalText(text,name){
   const headers=Array.from({length:width},(_,k)=>head[k]||'第 '+(k+1)+' 列');
   const keys=headers.map(token);
   if(['x','y','z'].every(key=>keys.includes(key)))throw Object.assign(Error('识别到 XYZ 点云。'),{code:'XYZ'});
-  if(keys.includes('relativedb')&&keys.includes('bin'))throw Error('当前文件是已导出的频谱。请导入 FFT 之前的时域信号。');
+  const issue=resultTableIssue(headers);
+  if(issue)throw Error(issue);
   const q=keys.findIndex(x=>/^(q|adcq|qdata|qvalue|imag|imaginary|quadrature|虚部|q路|q通道)$/.test(x));
   let i=keys.findIndex(x=>/^(i|real|inphase|adci|idata|ivalue|实部|i路|i通道)$/.test(x));
   if(i<0)i=keys.findIndex(x=>/^(adc|adcdata|adcvalue|value|signal|amplitude|voltage|电压|信号|采样值|幅值)$/.test(x));
   const candidates=keys.map((_,k)=>k).filter(k=>k!==q&&!/^(time|timestamp|time[mun]?s|t|index|序号|时间|采样序号|frame|sampleindex|sampleid|n)$/.test(keys[k]));
   if(i<0&&candidates.length===1)i=candidates[0];
   if(i<0&&width===1&&q<0)i=0;
-  return {rows,headers,i,q};
+  const layout=preview?null:indexedLayout(rows,keys);
+  return layout?{rows,headers,i,q,layout}:{rows,headers,i,q};
 }
 
 export function readColumns(table,i,q,start,count){
+  const layout=table.layout;
+  if(layout){
+    if(start%layout.n+count>layout.n)throw Error('所选区间跨越了 chirp 边界。请在同一条 chirp 内选择采样点。');
+    if([layout.f,layout.c,layout.s].some(k=>k>=0&&(k===i||k===q)))throw Error('请选信号列，不能用 frame、chirp 或 sample 索引做距离谱。');
+  }
   if(i<0||i>=table.headers.length)throw Error('请对照下方数据预览，选择实数或 I 信号列。');
   if(i===q)throw Error('I 和 Q 需要选择不同的列。');
   return table.rows.slice(start,start+count).map((row,j)=>{

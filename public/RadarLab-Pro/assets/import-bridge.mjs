@@ -1,11 +1,11 @@
 // Transfer a local File (or a comparison pair) once, in memory, to a same-origin tool.
-export function sendRadarFile(url,file,target,notify){
+export function sendRadarFile(url,file,target,notify,meta=null){
   const child=window.open(url+'#take-'+target,'_blank');
   if(!child){notify('新窗口未打开，请允许本站弹出窗口，或在对应工具中导入。');return false}
   function clear(){window.removeEventListener('message',onReady);clearTimeout(timer)}
   function onReady(event){
     if(event.origin!==location.origin||event.source!==child||event.data?.type!=='radar-ready-'+target)return;
-    clear();child.postMessage({type:'radar-local-'+target,file},location.origin);
+    clear();child.postMessage({type:'radar-local-'+target,file,meta},location.origin);
   }
   const timer=setTimeout(()=>{clear();notify('未连接到新窗口。请返回这里重试。')},18000);
   window.addEventListener('message',onReady);
@@ -22,12 +22,12 @@ export function acceptRadarFile(target,receive,notify){
     if(event.origin!==location.origin||event.source!==parent||event.data?.type!=='radar-local-'+target)return;
     clear();
     const files=event.data.file;
-    if(target==='compare'){
+    if(target==='compare'||target==='capture'){
       if(Array.isArray(files)&&files.length===2&&files.every(f=>f instanceof File))receive(files);
       else fail();
       return;
     }
-    if(files instanceof File)receive(files);
+    if(files instanceof File)receive(files,event.data.meta);
     else fail();
   }
   const timer=setTimeout(()=>{clear();fail()},18000);
