@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f7fc">
-<meta name="description" content="高中物理力学仿真实验。通过七个交互实验调节运动参数，观察轨迹，分析图像，记录并比较实验数据。">
+<meta name="description" content="高中物理力学仿真实验。通过七个基础实验和六个进阶模型调节运动参数，观察轨迹，分析图像，记录并比较实验数据。">
 <title>力学实验室 · 高中物理仿真实验</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%232267ee'/%3E%3Cellipse cx='20' cy='20' rx='17' ry='7' fill='none' stroke='white' stroke-width='2' transform='rotate(-35 20 20)'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%23ffbc53'/%3E%3C/svg%3E">
 <style>:root{font-size:16px;--ink:#14263f;--text:#294059;--muted:#63758c;--primary:#2362ed;--line:#e4eaf2;--bluewash:#edf4ff;--track:#e7edf5;--shadow:0 2px 5px #1c3b6505,0 4px 16px #30496905;--pad:clamp(19px,1.72vw,28px)}
@@ -86,6 +86,107 @@ nav button .ico{width:25px;height:25px}.headlinks button .ico{width:19px;height:
   .rd-menu select{padding:0 32px 0 10px;font-size:.92rem}
   .rd-csv{padding:0 10px}
 }
+
+/* Additional styles for the multi-stage experiments */
+[hidden],#keys[hidden]{display:none!important}
+.catalog,.tiers,#problem,.prompt,.solveTools,#stops,.phaserow,#parts,#parts button,#comparison,.logrow,.sqfoot,.predictRow,#guess,.ansbox{display:flex;align-items:center}
+.catalog{gap:19px;margin:19px 0 17px}
+.tiers{background:#e6ecf4;border:1px solid #e0e7f1;border-radius:13px;padding:4px;flex:none;gap:1px}
+.tiers button{font-size:.93rem;color:#536984;padding:0 14px;height:37px;font-weight:550}
+.tiers .current,.tiers .current:hover{color:#1a59de;background:white;box-shadow:0 2px 4px #162f5312;font-weight:650}
+.catalog nav,body.classroom .catalog nav{position:relative;flex:1;gap:6px;margin:0;padding:0}
+.catalog nav button{height:45px;padding-inline:10px;gap:8px}
+.catalog nav button .ico{width:24px;height:24px}
+#problem{background:#fff;border-radius:14px;justify-content:space-between;gap:18px;margin-bottom:16px;border:1px solid var(--line);padding:12px 18px;box-shadow:var(--shadow)}
+.prompt{gap:15px}
+.prompt strong{color:#97551b;font-size:.9rem;display:flex;gap:6px;align-items:center;flex-shrink:0;font-weight:600}
+.prompt strong svg{color:#f1921b;font-size:1.05rem}
+#prompt{font-weight:550;color:#203854;line-height:1.55;border-left:1px solid var(--line);padding-left:17px;letter-spacing:.01em}
+.solveTools{gap:10px}
+.solveTools button{height:36px;color:#235cd8;font-size:.9rem;gap:6px;padding:0 14px;font-weight:600}
+.solveTools .try{border:1px solid #c8daf9}
+.solveTools .solve{background:#ecf3ff}
+.solveTools .solve:hover,.solveTools .try:hover{background:#dceaff}
+body[data-tier=advanced] #sim{align-self:start}
+body[data-tier=advanced] .settings{align-self:stretch;display:flex}
+body[data-tier=advanced] .transport{flex:0 0 auto;height:72px;min-height:0}
+body[data-tier=advanced] .num{padding-right:9px}
+body[data-tier=advanced] .num input{width:42px}
+body[data-tier=advanced] .num span:empty{display:none}
+body[data-tier=advanced] .num:has(span:empty) input{text-align:center}
+#phasebadge{padding-left:10px;border-left:1px solid #bbcfde;color:#1b57b8}
+#stops{padding:0 12px;gap:7px;background:#fffffff2;color:#264057;box-shadow:0 2px 6px #29436e0b;font-size:.86rem;font-weight:550;border-radius:10px;height:36px}
+#phases{padding:15px var(--pad) 16px;border-top:1px solid #e9eef5;background:linear-gradient(0deg,#fafdff,#fff)}
+.phaserow{gap:14px;justify-content:space-between}
+#parts{gap:8px;position:relative;overflow:auto;scrollbar-width:thin;align-items:stretch}
+#parts button{height:33px;font-size:.89rem;gap:7px;padding:0 11px;border-radius:8px;background:#eff3f8;color:#667891;flex-shrink:0}
+#parts button b{font-size:.76rem;line-height:19px;min-width:19px;padding:0 4px;border-radius:14px;background:#dae3ef;color:#516785;font-weight:650}
+#parts button.done{color:#237769;background:#e7f7f3}
+#parts button.done b{background:#26a58b;color:white}
+#parts button.active{background:#e9f2ff;color:var(--primary);font-weight:600}
+#parts button.active b{color:white;background:#2465f6}
+#parts button:hover{box-shadow:inset 0 0 0 1px #bad3ff}
+#phaseInfo{font-size:.92rem;color:#36526d;margin-top:10px;line-height:1.65}
+#nextPhase{flex-shrink:0;font-weight:600}
+body.focus #phases{display:none}
+body.focus[data-tier=advanced] .transport{height:80px}
+body.focus[data-tier=advanced] #sim{align-self:stretch}
+#comparison{margin:12px 0 0;justify-content:center;gap:22px;color:#4d617c;font-size:.88rem}
+#comparison span::before{content:"";display:inline-block;width:15px;height:3px;margin-bottom:4px;margin-right:7px;background:#2263ef;border-radius:3px}
+#comparison span+span::before{background:#e56622}
+#motionLog{border-top:1px solid var(--line);margin-top:21px;padding-top:18px}
+#loglist summary{display:flex;align-items:center;gap:8px;font-size:1rem;cursor:pointer;font-weight:600}
+#loglist summary .ico{color:var(--primary)}#loglist summary .ico:last-child{margin-left:auto;width:16px}
+#loglist[open] summary .ico:last-child{transform:rotate(180deg)}
+#loglist summary span{color:var(--muted);font-size:.85rem;font-weight:400}
+.loglist{display:grid;gap:6px;margin-top:13px}
+.logrow{background:#f4f7fb;color:var(--text);text-align:left;justify-content:flex-start;padding:11px 13px;gap:14px;font-size:.9rem;width:100%;white-space:normal}
+.logrow>div{flex:0 0 144px}
+.logrow b,.logrow span{display:block}.logrow span{font-size:.8rem;color:#59728e;font-variant-numeric:tabular-nums}
+.logrow.active{background:var(--bluewash);box-shadow:inset 3px 0 var(--primary)}
+#loglist>p,.sqnote{font-size:.87rem;color:#637792;margin:14px 0 8px;line-height:1.7}
+.sq{line-height:1.78;color:#314a66}
+.sqGoal{background:#f1f6ff;border-radius:12px;padding:15px 18px;margin-bottom:18px}
+.sqGoal strong{color:#163e7b}.sqGoal p{font-size:.88rem;margin-top:7px;color:#496282}
+.workings{list-style:none;padding:0;margin:18px 0 22px;display:grid;gap:14px}
+.workings li{display:flex;gap:12px;align-items:baseline}
+.workings li>b{background:#ebf2ff;color:#245fe8;font-weight:650;width:25px;text-align:center;border-radius:100%;line-height:25px;font-size:.88rem;flex:none}
+.sqAnswer{display:flex;align-items:baseline;gap:14px;background:#e1f7f0;color:#076654;padding:14px 16px;border-radius:10px}
+.sqAnswer b{flex-shrink:0}
+.sq h3{font-size:1rem;line-height:1.7}
+.sq .primary{font-size:.95rem;margin-top:10px}
+#guess{gap:12px;margin-top:14px}#guess .primary,.sqfoot .primary{margin:0}
+.ansbox{flex:1;min-width:0;border:1px solid #ccdaf1;border-radius:9px;height:42px;padding:0 14px;gap:4px}
+.ansbox:focus-within{outline:2px solid #91b2ff}
+.ansbox input{border:0;outline:none;flex:1;min-width:0}
+.predictRow{gap:12px;margin-top:13px;flex-wrap:wrap}.predictRow button{font-size:.92rem;color:var(--primary);background:#edf4ff;padding:6px 13px}
+.predictRow small{font-size:.83rem;color:var(--muted)}
+#feedback:not(:empty){margin-top:18px;padding:12px;border-radius:9px;background:#fff5e1;color:#804e0f}
+#feedback.hit:not(:empty){background:#e1f8f0;color:#096953}
+.sqfoot{justify-content:space-between;border-top:1px solid var(--line);margin-top:22px;padding-top:17px}
+body.classroom .catalog{margin:10px 0}body.classroom #problem{margin-bottom:12px;padding-block:9px}body.classroom #phaseInfo,body.classroom #prompt{font-size:1.1rem}
+@media(max-width:1320px){.catalog{gap:12px}.catalog nav{gap:4px}.catalog nav button{font-size:.94rem;padding-inline:8px}.tiers button{padding-inline:11px}.catalog nav button .ico{width:22px;height:22px}}
+@media(max-width:1150px){.catalog nav button{padding-inline:10px}.catalog{margin:15px 0}.tiers{display:flex;flex-direction:column;padding:3px}.tiers button{height:25px;border-radius:7px;font-size:.82rem;padding-inline:10px}#problem{padding:10px 13px}#prompt{font-size:.94rem}.prompt{gap:10px}#prompt{padding-left:10px}.solveTools{gap:7px}.solveTools button{font-size:.85rem;padding-inline:11px}#parts button{font-size:.84rem;gap:5px;padding-inline:8px}}
+@media(min-width:861px) and (max-width:1000px){body[data-tier=advanced] .transport{height:96px}#phases{padding:10px 13px}#phaseInfo{font-size:.86rem}#parts button{padding-inline:8px}.phaserow{gap:8px}}
+@media(max-width:860px){.catalog{display:block;margin:12px 0}.tiers{flex-direction:row;width:max-content;margin:0 0 7px}.tiers button{font-size:.88rem;padding-inline:15px;height:29px}.catalog nav button{font-size:.93rem;height:40px}.catalog nav{gap:5px}#problem{gap:10px;margin-bottom:12px}.prompt strong{font-size:0;gap:0}.prompt strong svg{width:21px;height:21px}.prompt{gap:7px}#prompt{border:0;padding:0}#phases{padding-block:12px}body[data-tier=advanced] .segments button{font-size:.89rem}}
+@media(max-width:650px){
+ .catalog nav button{font-size:.89rem;gap:6px;height:36px}.catalog nav button .ico{width:20px;height:20px}.tiers{width:100%;margin-bottom:9px}.tiers button{flex:1}.catalog{margin-bottom:10px}
+ #problem{display:block;padding:11px 13px}.solveTools{margin-top:6px;justify-content:flex-end}.solveTools button{height:30px;padding-inline:10px;font-size:.84rem}.prompt{align-items:flex-start}#prompt{font-size:.92rem}.prompt strong{padding-top:1px}
+ #phasebadge{padding-left:6px;font-size:.73rem}#stops{font-size:.75rem;height:28px;padding-inline:7px;gap:4px;border-radius:8px}#stops input{width:13px;height:13px}
+ body[data-tier=advanced] .transport,body.focus[data-tier=advanced] .transport{height:91px}
+ #phases{padding:10px 12px 12px}#parts{gap:4px;scrollbar-width:none}.phaserow{gap:5px}.phaserow #nextPhase{font-size:.78rem}#parts button{font-size:.79rem;height:29px;padding-inline:7px}#parts button b{display:none}
+ #phaseInfo{font-size:.84rem;margin-top:7px}.logrow{display:block}.logrow>div{display:flex;justify-content:space-between;flex-direction:row-reverse;margin-bottom:3px}
+ .graphswitch .speed select{max-width:42vw}#comparison{gap:13px}.sqGoal{padding:12px}.sq{font-size:.94rem}.sqAnswer{display:block}
+}
+@media(max-width:360px){#stops{font-size:.71rem;padding:0 5px}.status{padding-inline:6px;font-size:.7rem}#phasebadge{font-size:.69rem}.sceneTools{gap:4px}.sceneTools button{width:25px;height:26px}#parts button{font-size:.76rem;padding-inline:6px}}
+
+@media(max-width:650px){
+ body[data-tier=advanced]:not(.focus) .scene{aspect-ratio:auto;height:auto;background:#91d6ff}
+ body[data-tier=advanced]:not(.focus) #stage{position:relative;display:block;margin-top:24px;height:auto;aspect-ratio:1000/480}
+}
+@media(max-width:380px){.status b#state:not(:only-child){font-size:.66rem}body[data-tier=advanced] .status{gap:4px;left:6px}#phasebadge{font-size:.69rem;padding-left:4px}body[data-tier=advanced] .sceneTools{right:6px}}
+@media(max-width:350px){body[data-tier=advanced] .status b#state{display:none}#phasebadge{padding:0;border:0}}
+
 </style>
 </head>
 <body>
@@ -101,13 +202,14 @@ nav button .ico{width:25px;height:25px}.headlinks button .ico{width:19px;height:
 </div>
 </div></header>
 <main class="wrap">
-<nav id="nav" aria-label="力学实验"></nav>
+<div class="catalog"><div class="tiers" role="group" aria-label="实验难度"><button data-tier="advanced" class="current">进阶模型</button><button data-tier="basic">基础实验</button></div><nav id="nav" aria-label="力学实验"></nav></div>
+<section id="problem" aria-label="课堂提问" hidden><div class="prompt"><strong><i data-ic="lightbulb"></i>课堂提问</strong><span id="prompt"></span></div><div class="solveTools"><button data-act="predict" class="try">先预测</button><button data-act="solution" class="solve"><i data-ic="book-open"></i>分步解析</button></div></section>
 <div class="layout">
 <section class="panel simulator" aria-label="仿真区域" id="sim">
 <div class="scene">
 <canvas width="1000" height="480" id="stage">请使用支持 Canvas 的浏览器。</canvas>
-<div class="status"><span></span><b id="state">准备就绪</b></div>
-<div class="sceneTools"><button id="pin" data-act="pin" aria-pressed="false" title="固定当前轨迹，再改变参数进行对比"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"><path d="M2 19h20M3 16Q12 -9 21 16M3 16Q12 3 21 16" /></svg><span>轨迹对比</span></button><button data-act="photo" aria-label="保存实验截图" title="保存实验截图"><i data-ic="camera"></i></button><button data-act="expand" aria-label="放大实验" title="放大实验" id="expand"><i data-ic="maximize"></i></button></div>
+<div class="status"><span></span><b id="state">准备就绪</b><b id="phasebadge" hidden></b></div>
+<div class="sceneTools"><label id="stops" hidden><input id="autopause" type="checkbox">分段暂停</label><button id="pin" data-act="pin" aria-pressed="false" title="固定当前轨迹，再改变参数进行对比"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"><path d="M2 19h20M3 16Q12 -9 21 16M3 16Q12 3 21 16" /></svg><span>轨迹对比</span></button><button data-act="photo" aria-label="保存实验截图" title="保存实验截图"><i data-ic="camera"></i></button><button data-act="expand" aria-label="放大实验" title="放大实验" id="expand"><i data-ic="maximize"></i></button></div>
 </div>
 <div class="transport">
 <div class="transportBtns"><button class="primary" id="play" data-act="play"></button>
@@ -115,8 +217,9 @@ nav button .ico{width:25px;height:25px}.headlinks button .ico{width:19px;height:
 <button data-act="step" title="单步前进 0.05 秒" aria-label="单步前进" class="square"><i data-ic="step-forward"></i></button></div>
 <div class="progress"><input type="range" min="0" max="10000" value="0" id="seek" aria-label="实验时间轴">
 <div class="time"><b id="elapsed">0.00</b><span>/</span><span id="total"></span> s</div></div>
-<label class="speed"><select aria-label="播放速度" id="rate"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option></select><i data-ic="chevron-down"></i></label>
+<label class="speed"><select aria-label="播放速度" id="rate"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option><option value="4">4.0×</option><option value="8">8.0×</option></select><i data-ic="chevron-down"></i></label>
 </div>
+<div id="phases" hidden><div class="phaserow"><div id="parts" aria-label="各段运动起点"></div><button data-act="next" class="smallLink blue" id="nextPhase">下一阶段</button></div><p id="phaseInfo"></p></div>
 </section>
 <section class="panel settings" aria-label="实验设置">
 <div class="panelhead"><h2><i data-ic="sliders-horizontal"></i>参数设置</h2><button class="smallLink" data-act="defaults" title="重置本实验参数"><i data-ic="rotate-ccw"></i>恢复默认</button></div>
@@ -132,8 +235,8 @@ nav button .ico{width:25px;height:25px}.headlinks button .ico{width:19px;height:
 <div class="panelhead"><h2><i data-ic="activity"></i>实时数据</h2><button class="smallLink blue" data-act="save"><i data-ic="bookmark-plus"></i>记录数据</button></div>
 <div id="metrics"></div>
 <div class="panelhead graphtop"><h2><i data-ic="chart-spline"></i>运动图像</h2><div class="graphswitch"><label class="speed"><select id="variable" aria-label="图像纵轴"></select><i data-ic="chevron-down"></i></label><button class="square" data-act="series" aria-label="下载图像数据" title="下载整段运动数据 CSV"><i data-ic="download"></i></button></div></div>
-<canvas id="plot" aria-label="运动随时间的图像，可拖动定位实验时刻"></canvas>
-<div class="plotinfo"><span><b></b>已运动</span><span><b></b>预测</span><span>拖动图线可定位时刻</span></div><div id="keys"></div>
+<div id="comparison" hidden></div><canvas id="plot" aria-label="运动随时间的图像，可拖动定位实验时刻"></canvas>
+<div class="plotinfo"><span><b></b>已运动</span><span><b></b>预测</span><span>拖动图线可定位时刻</span></div><div id="keys"></div><div id="motionLog" hidden></div>
 </section>
 <section class="panel teaching"><div class="panelhead"><h2><i data-ic="lightbulb"></i>实验探究</h2><button class="smallLink blue" data-act="book">查看公式</button></div>
 <div id="lesson"></div></section>
@@ -1316,10 +1419,1177 @@ function nice(n){let f=10**Math.floor(Math.log10(n));return [1,2,2.5,5,10].find(
 })();
 
 ;
+// Horizontal motion. The block has mass m = 1 kg in both experiments.
+(() => {
+  'use strict';
+  const G = 10;
+  const EPS = 1e-10;
+  const param = (key, label, symbol, min, max, step, value, unit = '') =>
+    ({key, label, symbol, min, max, step, value, unit});
+  const metric = (key, label, unit, digits = 2) => ({key, label, unit, digits});
+  const pair = (key, label, extraKey, extraLabel, unit = 'm/s') =>
+    ({...metric(key, label, unit), extraKey, extraLabel});
+  const phase = (start, end, title, detail) => ({start, end, title, detail});
+  const f = n => +n.toFixed(3);
+  const eq = n => (Math.abs(n - f(n)) < EPS ? ' = ' : ' ≈ ') + String(f(n)).replace('-', '−');
+  const sec = t => f(t) + ' s';
+  const pos = x => f(x) + ' m';
+  const vel = v => f(v) + ' m/s';
+
+  // While A slides, the floor can keep B still up to its static limit.
+  // If B starts, mu > (1 + M) muG. Hence the friction needed to stick
+  // after synchronizing, m muG g, is always below the top static limit.
+  function boardMotion({v0, mass, mu, muG}) {
+    const push = mu * G, limit = muG * (1 + mass) * G;
+    const locked = push <= limit + EPS;
+    const aB = locked ? 0 : (push - limit) / mass;
+    const tc = v0 / (push + aB);
+    const vc = aB * tc;
+    const slip = v0 * tc / 2;
+    const xBc = vc * tc / 2;
+    const brake = muG * G;
+    const coast = !locked && brake === 0;
+    const dt = locked ? 0 : coast ? 3 : vc / brake;
+    const endMove = tc + dt;
+    const duration = endMove + (coast ? 0 : 1);
+    return {push, limit, locked, aB, tc, vc, slip, xBc, brake, coast, endMove, duration};
+  }
+
+  function boardSample(p, t) {
+    const q = boardMotion(p);
+    t=Math.max(0,Math.min(t,q.duration));
+    const {v0, mass} = p;
+    let xA, xB, vA, vB, aA, aB, ground, phase;
+    if (t < q.tc) {
+      phase = 0;
+      aA = -q.push;
+      aB = q.aB;
+      vA = v0 + aA * t;
+      vB = aB * t;
+      xA = (v0 + vA) * t / 2;
+      xB = vB * t / 2;
+      ground = q.locked ? -q.push : -q.limit;
+    } else {
+      const stationary = !q.coast && t >= q.endMove;
+      phase = q.locked || !stationary ? 1 : 2;
+      const tau = (stationary ? q.endMove : t) - q.tc;
+      aA = aB = stationary ? 0 : -q.brake;
+      ground = stationary ? 0 : -q.limit;
+      vA = vB = stationary ? 0 : Math.max(0, q.vc - q.brake * tau);
+      xB = q.xBc + (q.vc + vB) * tau / 2;
+      xA = xB + q.slip;
+    }
+    const slip = t < q.tc ? xA - xB : q.slip;
+    const heat = q.push * slip + q.limit * xB;
+    const kinetic = (vA * vA + mass * vB * vB) / 2;
+    return {xA,xB,vA,vB,aA,aB,slip,friction:aA,ground,phase,heat,kinetic};
+  }
+
+  function boardAnalysis(p) {
+    const q = boardMotion(p);
+    const {push,limit,locked,aB,tc,vc,slip,brake,coast,endMove,duration} = q;
+    const {v0, mass, mu, muG} = p;
+    const question = 'A（1 kg）以 '+vel(v0)+' 滑上静止的长板 B（'+mass+' kg）。板面和地面的摩擦因数分别为 '+mu+'、'+muG+'。A 何时不再相对 B 滑动？它们何时对地静止？取 g = 10 m/s²。';
+    const phases = [], steps = [];
+    let answer;
+    const inequality = Math.abs(push-limit) < EPS ? '恰好等于' : locked ? '小于' : '大于';
+    steps.push('A 对 B 的滑动摩擦力 f = μ₁mg = '+mu+' × 1 × 10'+eq(push)+' N。地面最大静摩擦力 F = μ₂(m + M)g = '+muG+' × (1 + '+mass+') × 10'+eq(limit)+' N。f '+inequality+' F，故 B '+(locked?'保持静止。':'向右加速。'));
+    if (locked) {
+      phases.push(phase(0,tc,'木块滑动','地面的静摩擦力平衡木块对板的摩擦力，B 不动，A 匀减速。'),
+        phase(tc,duration,'两者静止','A 在 B 上停下，此后两者都不受水平摩擦力。'));
+      steps.push('A 的加速度 a₁ = −μ₁g'+eq(-push)+' m/s²，B 的加速度为零。',
+        '令 A 的速度为零，得 t = v₀/(μ₁g) = '+v0+'/'+f(push)+eq(tc)+' s。此刻两者的共同速度为零。',
+        'A 滑过的距离 s = v₀t/2'+eq(slip)+' m，恰好也是相对滑动距离。');
+      answer = 'B 全程静止。A 在 '+sec(tc)+' 时停下，相对 B 滑过 '+pos(slip)+'。';
+    } else {
+      phases.push(phase(0,tc,'相对滑动','A 向右减速，B 向右加速，两者的速差不断减小。'));
+      steps.push('向右为正。木块的加速度 a₁ = −μ₁g'+eq(-push)+' m/s²，木板的加速度 a₂ = (f − F)/M = ('+f(push)+' − '+f(limit)+')/'+mass+eq(aB)+' m/s²。',
+        '令 v₀ + a₁t₁ = a₂t₁，得 t₁ = v₀/(a₂ − a₁)'+eq(tc)+' s，共同速度 v₁ = a₂t₁'+eq(vc)+' m/s。两条速度曲线之间的面积给出相对滑距 v₀t₁/2'+eq(slip)+' m。');
+      if (coast) {
+        phases.push(phase(tc,duration,'共速匀速','地面光滑，共速后水平合外力为零，两者一起做匀速直线运动。'));
+        steps.push('μ₂ = 0，共速后 A、B 之间的摩擦力也为零。由动量守恒，v₁ = mv₀/(m + M)'+eq(vc)+' m/s。',
+          '共速后继续演示 3 s。此时 A 相对 B 静止，但两者对地仍然运动。');
+        answer = sec(tc)+' 时共速。两者都以 '+vel(vc)+' 向右匀速运动，不会自行停下。';
+      } else {
+        phases.push(phase(tc,endMove,'共同减速','板面对 A 的静摩擦力向左，两者相对静止，一起向右减速。'),
+          phase(endMove,duration,'两者静止','两者对地速度都为零，没有相对滑动趋势，水平摩擦力归零。'));
+        steps.push('把 A、B 看成整体，a = −μ₂g'+eq(-brake)+' m/s²。A 所需的静摩擦力 mμ₂g'+eq(brake)+' N，小于板面的最大静摩擦力 '+f(push)+' N，故不会重新发生相对滑动。',
+          '从共速到停止还需 Δt = v₁/(μ₂g)'+eq(endMove-tc)+' s。从滑上木板计时，停止时刻 t₂ = t₁ + Δt'+eq(endMove)+' s。');
+        answer = sec(tc)+' 时共速，速度为 '+vel(vc)+'。直到 '+sec(endMove)+' 时，两者才一起对地静止。';
+      }
+    }
+    return {duration,phases,question,answer,steps};
+  }
+
+  const plank = {
+    id:'plank', name:'滑块木板', subtitle:'分清相对静止与对地静止，求共速和停止的时刻',
+    params:[
+      param('v0','木块初速度','v₀',2,10,0.5,6,'m/s'),
+      param('mass','木板质量','M',1,4,1,1,'kg'),
+      param('mu','板面摩擦因数','μ₁',0.1,0.8,0.05,0.4),
+      param('muG','地面摩擦因数','μ₂',0,0.5,0.05,0.1)
+    ],
+    presets:[
+      {name:'共速再停',values:{v0:6,mass:1,mu:0.4,muG:0.1}},
+      {name:'光滑地面',values:{v0:6,mass:1,mu:0.4,muG:0}},
+      {name:'木板不动',values:{v0:6,mass:1,mu:0.4,muG:0.2}}
+    ],
+    duration:p=>boardMotion(p).duration, sample:boardSample, analyze:boardAnalysis,
+    metrics:[metric('vA','木块速度','m/s'),metric('vB','木板速度','m/s'),metric('xA','木块位移','m'),metric('slip','相对滑距','m')],
+    graphs:[pair('vA','木块速度','vB','木板速度'),metric('vB','木板速度','m/s'),
+      pair('xA','木块位移','xB','木板位移','m'),metric('xB','木板位移','m'),metric('slip','相对滑距','m'),
+      metric('friction','木块所受摩擦力','N'),metric('ground','木板所受地面摩擦力','N'),
+      metric('kinetic','总动能','J'),metric('heat','摩擦生热','J')],
+    lesson:{
+      goal:'当木块与木板达到相同速度时，木块是否已经停下？',
+      steps:[
+        '选择“共速再停”，在两条速度曲线第一次相交时暂停，记录木块速度和相对滑距。',
+        '继续到两者都静止。比较木块位移和相对滑距，解释为什么后者不再增加。',
+        '保持其余条件不变，把地面摩擦因数先调到 0，再调到 0.2，观察木板能否启动以及最终是否静止。'
+      ],
+      formulas:[
+        {expr:'μ₁mg > μ₂(m + M)g',desc:'木块 A 对板 B 的摩擦力超过地面最大静摩擦力，板才会启动。等号成立时板仍静止。'},
+        {expr:'a₁ = −μ₁g',desc:'滑动期间木块受向左的滑动摩擦力。若板启动，a₂ = [μ₁mg − μ₂(m + M)g]/M，否则 a₂ = 0。'},
+        {expr:'t₁ = v₀/(a₂ − a₁)',desc:'两者速度相等的时刻。此时 v₁ = a₂t₁，相对滑动距离为 v₀t₁/2。'},
+        {expr:'t₂ = t₁ + v₁/(μ₂g)',desc:'地面粗糙且共速时仍在运动，两者一起减速至停。若地面光滑，则共速后匀速运动。'},
+        {expr:'Q = μ₁mgΔx + μ₂(m + M)gx₂',desc:'上表面相对滑距 Δx = x₁ − x₂，板与地面的相对滑距为板位移 x₂。两处生热之和等于系统动能的减少量。'}
+      ],
+      note:'A 质量 m = 1 kg，B 质量 M 可调，水平长板足够长。取向右为正，g = 10 m/s²，两处最大静摩擦力均取对应滑动摩擦力的大小。共速后光滑地面只续演 3 s，静止后保留 1 s。',
+      question:'木块和木板各为 1 kg，板面摩擦因数 0.4，地面摩擦因数 0.1。两者刚共速且仍向右运动，A 受到多大的摩擦力？',
+      choices:['0 N','向左 1 N','向左 4 N'],answer:1,
+      explanation:'地面对整体的摩擦力为 2 N，整体向左的加速度大小为 1 m/s²。板面只需给木块向左 1 N 的静摩擦力，就能让它和板一起减速。'
+    }
+  };
+
+  // A uniform-speed belt is maintained by its drive. No force is applied
+  // beyond the right edge. The model ends there unless the block stops.
+  function beltMotion({v0,speed,length,mu}) {
+    const diff = speed-v0, a = Math.sign(diff)*mu*G;
+    if (a === 0) {
+      const rest = v0 === 0;
+      return {a,mode:rest?'rest':'uniform',duration:rest?4:length/v0};
+    }
+    const tc = Math.abs(diff)/(mu*G);
+    const xc = (v0 + speed)*tc/2;
+    if (xc > length + EPS) {
+      const ve = Math.sqrt(Math.max(0,v0*v0 + 2*a*length));
+      return {a,tc,xc,mode:'early',ve,duration:2*length/(v0 + ve)};
+    }
+    const atEdge = Math.abs(xc-length) < EPS;
+    const mode = speed === 0 ? 'stop' : atEdge ? 'edge' : 'sync';
+    const after = speed === 0 ? 1 : atEdge ? 0 : (length-xc)/speed;
+    return {a,tc,xc,atEdge,mode,duration:tc+after};
+  }
+
+  function beltSample(p,t) {
+    const {speed:u,v0,length,mu} = p;
+    const {a:a0,tc,xc,duration,mode} = beltMotion(p);
+    t=Math.max(0,Math.min(t,duration));
+    const reached = tc !== undefined && t >= tc && mode !== 'early';
+    const left = t >= duration && mode !== 'stop' && mode !== 'rest';
+    const slideTime = reached ? tc : t;
+    const v = reached ? u : v0 + a0*t;
+    const x = left ? length : reached ? Math.min(length,xc + u*(t-tc)) : (v0+v)*t/2;
+    const slip = Math.abs((v0-u + 0.5*a0*slideTime)*slideTime);
+    const a = left || reached ? 0 : a0;
+    return {x,v,u,a,slip,friction:a,heat:mu*G*slip,phase:+(reached && (mode==='stop'||mode==='sync'))};
+  }
+
+  function beltAnalysis(p) {
+    const {v0,speed:u,length:L,mu} = p;
+    const {a,mode,tc,xc,atEdge,ve,duration} = beltMotion(p);
+    const phases=[],steps=[];
+    const question='木块在水平传送带左端的初速度为 '+vel(v0)+'，带长 '+pos(L)+'，带速 '+vel(u)+'，摩擦因数为 '+mu+'。木块能否与带共速？它最终留在带上还是离开右端？向右为正，g = 10 m/s²。';
+    let answer;
+    if (mode==='uniform'||mode==='rest') {
+      const rest=mode==='rest';
+      const reason=u===v0?'初速度和带速相等，木块没有相对滑动趋势':'接触面光滑，带与木块间无摩擦力';
+      phases.push(phase(0,duration,rest?'木块静止':'匀速运动',reason+'，木块保持初始速度。'));
+      steps.push(reason+'。',
+        '木块水平方向合力为零，所以 a = 0，v 始终为 '+vel(v0)+'。',
+        rest?'木块保持在左端，演示只观察 4 s。':'根据 x = v₀t，到达右端需要 t = L/v₀ = '+L+'/'+v0+eq(duration)+' s。');
+      answer=rest?(u===0?'从 0 s 起两者都对地静止，木块始终停在左端。':'木块始终停在左端，带速为 '+vel(u)+'，两者不会共速。'):
+        (u===v0?'从 0 s 起就共速，':'全程未共速，')+sec(duration)+' 时木块以 '+vel(v0)+' 离带。';
+    } else {
+      const plus=a>0;
+      const isStop=mode==='stop';
+      phases.push(phase(0,Math.min(tc,duration),plus?'向右加速':'向右减速',
+        plus?'木块相对带面向左滑，所受滑动摩擦力向右。':'木块相对带面向右滑，所受滑动摩擦力向左。'));
+      steps.push((plus?'v₀ < u，滑动摩擦力向右，a = μg = ':'v₀ > u，滑动摩擦力向左，a = −μg = −')+mu+' × 10'+eq(a)+' m/s²。',
+        '假设传送带足够长，由 v₀ + at₁ = u 得 t₁ = |u − v₀|/(μg) = '+f(Math.abs(u-v0))+'/'+f(Math.abs(a))+eq(tc)+' s，所需位移 x₁ = (v₀ + u)t₁/2'+eq(xc)+' m。');
+      if (mode==='early') {
+        steps.push('x₁ > L，共速前已经离带。由 v² = v₀² + 2aL 得离带速度 v'+eq(ve)+' m/s。',
+          '位移等于平均速度乘以时间，离带时刻 t = 2L/(v₀ + v)'+eq(duration)+' s。');
+        answer=sec(duration)+' 时木块以 '+vel(ve)+' 离带，尚未达到带速 '+vel(u)+'。';
+      } else if (isStop) {
+        phases.push(phase(tc,duration,'木块静止','带速为零。木块停止后不再受到水平摩擦力。'));
+        steps.push((atEdge?'x₁ = L，木块恰好停在右端。':'x₁ < L，木块在到达右端前已经停下。')+'此后的水平合力为零，木块保持静止。');
+        answer=sec(tc)+' 时木块与静止的传送带共速，'+(atEdge?'恰好停在右端。':'停在距左端 '+pos(xc)+' 处。');
+      } else if (mode==='edge') {
+        steps.push('x₁ = L，所以到达右端与达到带速发生在同一时刻，此时速度仍为 '+vel(u)+'。');
+        answer=sec(tc)+' 时恰好在右端共速，木块以 '+vel(u)+' 离带。';
+      } else {
+        phases.push(phase(tc,duration,'随带匀速','共速后无相对滑动趋势，木块以带速向右匀速运动。'));
+        steps.push('x₁ < L，木块有一段随带匀速运动的过程。由 Δt = (L − x₁)/u'+eq(duration-tc)+' s，得离带时刻 t = t₁ + Δt'+eq(duration)+' s。');
+        answer=sec(tc)+' 时共速，此后木块相对带面静止，'+sec(duration)+' 时以 '+vel(u)+' 离带。';
+      }
+    }
+    if (a !== 0) {
+      const ts = Math.min(tc,duration);
+      const d = Math.abs((v0-u + 0.5*a*ts)*ts);
+      steps.push('滑动只持续 '+sec(ts)+'。两条速度曲线之间的面积给出相对滑距 Δx'+eq(d)+' m，摩擦生热 Q = μmgΔx'+eq(mu*G*d)+' J（m = 1 kg）。');
+    }
+    return {duration,phases,question,answer,steps};
+  }
+
+  const belt = {
+    id:'belt',name:'传送带',subtitle:'比较共速所需位移与带长，判断木块的运动阶段',
+    params:[
+      param('v0','木块初速度','v₀',0,10,0.5,0,'m/s'),
+      param('speed','传送带速度','u',0,8,0.5,4,'m/s'),
+      param('length','传送带长度','L',2,16,0.5,12,'m'),
+      param('mu','摩擦因数','μ',0,0.8,0.05,0.2)
+    ],
+    presets:[
+      {name:'加速后匀速',values:{v0:0,speed:4,length:12,mu:0.2}},
+      {name:'提前离带',values:{v0:8,speed:2,length:7,mu:0.2}},
+      {name:'停在带上',values:{v0:6,speed:0,length:12,mu:0.2}}
+    ],
+    duration:p=>beltMotion(p).duration,sample:beltSample,analyze:beltAnalysis,
+    metrics:[metric('v','木块速度','m/s'),metric('u','传送带速度','m/s'),metric('x','木块位移','m'),metric('slip','相对滑距','m')],
+    graphs:[pair('v','木块速度','u','传送带速度'),metric('u','传送带速度','m/s'),
+      metric('x','木块位移','m'),metric('slip','相对滑距','m'),metric('a','加速度','m/s²'),
+      metric('friction','木块所受摩擦力','N'),metric('heat','摩擦生热','J')],
+    lesson:{
+      goal:'木块在带上滑动时，怎样判断摩擦力方向和共速位置？',
+      steps:[
+        '选择“加速后匀速”，在速度曲线相交时暂停。此刻摩擦力是多少？为什么木块还在前进？',
+        '选择“提前离带”，把传送带长度由 7 m 增至 15 m，再增至 16 m，比较到达右端时的速度。',
+        '选择“停在带上”，先算出木块的停止距离。调短传送带，检验木块能否在离带前停下。'
+      ],
+      formulas:[
+        {expr:'a = ±μg',desc:'规定向右为正。木块速度小于带速 u 时取正号，大于带速时取负号。共速后水平摩擦力为零。'},
+        {expr:'t₁ = |u − v₀|/(μg)',desc:'μ > 0 且带足够长时达到带速所需的时间，x₁ = (v₀ + u)t₁/2 为对应的对地位移。'},
+        {expr:'v² = v₀² + 2aL',desc:'若 x₁ > L，木块共速前即离带。取正根得离带速度，再由平均速度求离带时间。'},
+        {expr:'t = t₁ + (L − x₁)/u',desc:'若 x₁ ≤ L 且 u > 0，剩余路程按带速运动。若 u = 0，木块停在 x₁ 处。'},
+        {expr:'Q = μmg |x − ut|',desc:'本模型中相对速度不改变正负号，滑距为木块与带面位移差的绝对值。电机可以做功，摩擦生热不一定等于木块损失的动能。'}
+      ],
+      note:'木块质量为 1 kg，视作质点。水平带向右匀速运行或静止，取 g = 10 m/s²。运动到右端时结束演示，离带瞬间带面对木块的作用力归零。恰好在右端速度变为零时视为停在右端。光滑带面不改变木块速度。',
+      question:'传送带以 4 m/s 向右运动，木块从静止开始加速。μ = 0.2，g = 10 m/s²。带长 3 m，木块能否在离带前达到带速？',
+      choices:['不能，共速需要 4 m','能，共速只要 2 m','恰好在右端共速'],answer:0,
+      explanation:'木块加速度为 2 m/s²。达到带速需要 2 s，对应位移为 4 m，超过带长。木块到达右端时的速度为 √12 m/s。'
+    }
+  };
+
+  window.pairModels=[plank,belt];
+})();
+
+;
+// Two-body lab. Common distance scale for both bodies, positive to the right.
+(() => {
+'use strict';
+const {max,min,abs,PI}=Math, tau=2*PI;
+const ink='#143553', blue='#365f82', orange='#d85515', teal='#047e80', purple='#853ba7';
+const white='#fff', steel=['#edfbff','#abcddd','#759dbb','#537a9b'];
+const fmt=(v,d=2)=>String(+(abs(v)<1e-9?0:v).toFixed(d));
+const bound=(n,a,b)=>max(a,min(b,n));
+function render(c,p,s,t,T,opts,analysis,belt){
+ const {path,vector,guide}=opts;
+ c.save();
+ try {
+ c.lineJoin=c.lineCap='round';c.setLineDash([]);
+ const fill=(color,edge,w=1)=>{
+   if(color){c.fillStyle=color;c.fill()}
+   if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke()}
+ };
+ const grad=(y,z,cols)=>{
+   const g=c.createLinearGradient(0,y,0,z);
+   cols.forEach((col,i)=>g.addColorStop(i/(cols.length-1),col));return g;
+ };
+ const box=(x,y,w,h,r,col,edge,lw)=>{
+   r=min(r,w/2,h/2);
+   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
+   c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();fill(col,edge,lw)
+ };
+ const line=(x,y,b,d,col,w=2,dash=[])=>{
+   c.beginPath();c.moveTo(x,y);c.lineTo(b,d);c.setLineDash(dash);fill(null,col,w);c.setLineDash([])
+ };
+ const disk=(x,y,r,col,stroke,w=1,ry=r)=>{
+   c.beginPath();c.ellipse(x,y,r,ry,0,0,tau);fill(col,stroke,w)
+ };
+ const poly=(points,col,stroke,w)=>{
+   c.beginPath();c.moveTo(...points[0]);for(const point of points.slice(1))c.lineTo(...point);c.closePath();fill(col,stroke,w)
+ };
+ const font=(n,b=600)=>{c.font=b+' '+n+'px "Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle'};
+ const text=(str,x,y,col=ink,px=19,halo=false,b=600)=>{
+   font(px,b);if(halo){c.strokeStyle='#ffffffe6';c.lineWidth=4;c.strokeText(str,x,y)}
+   c.fillStyle=col;c.fillText(str,x,y)
+ };
+ const tag=(str,x,y,col=ink,px=20)=>{
+   font(px);const w=c.measureText(str).width+26;x=bound(x,w/2+9,991-w/2);
+   box(x-w/2,y-15,w,34,10,'#16324f20');box(x-w/2,y-17,w,34,10,'#fffffff2','#ffffffbd',1.3);
+   text(str,x,y+1,col,px)
+ };
+ const screw=(x,y,r=4.6)=>{
+   disk(x,y,r,grad(y-r,y+r,steel),ink,1.4);
+   line(x-r*.46,y+r*.35,x+r*.46,y-r*.35,blue,1.25)
+ };
+ const arrow=(x,y,delta,col,w=5)=>{
+   if(abs(delta)>3){
+     const dir=Math.sign(delta),a=x+delta,H=min(17,abs(delta)*.48),B=H*.49;
+     line(x,y,a-dir*H*.72,y,white,w+3.2);
+     poly([[a+dir*2,y],[a-(H+2)*dir,y-B-2],[a-(H+2)*dir,y+B+2]],white);
+     line(x,y,a-dir*H*.75,y,col,w);
+     poly([[a,y],[a-H*dir,y-B],[a-H*dir*.78,y],[a-H*dir,y+B]],col,col,1)
+   }
+   disk(x,y,w*.92,col,white,1.7)
+ };
+ // Track the physical endpoints rather than the observation time when either body stops.
+ const zero=145;
+ const last=belt?null:window.pairModels[0].sample(p,T);
+ const k=belt?700/p.length:min(700/max(last.xA,.01),602/max(last.xB,.001));
+ const x=zero+k*(belt?s.x:s.xA),b=belt?500:zero+k*s.xB;
+ const av=belt?s.v:s.vA,bv=belt?s.u:s.vB;
+ const vScale=126/max(p.v0,belt?p.speed:0,.01);
+ // In this pair of models the largest possible horizontal force is μ × 1 kg × g.
+ // Keep one fixed force scale throughout the run, including after speeds equalise.
+ const forceScale=(belt?64:60)/max(10*p.mu,1e-9);
+ const fLen=s.friction*forceScale;
+ function velocity(at,y,v,name,col){
+   const delta=v*vScale;
+   arrow(at,y,delta,col);
+   tag(name+'  '+fmt(v)+' m/s',at+delta*.44,y-26,col)
+ }
+ function rig(){
+   box(0,403,1000,77,0,grad(403,480,['#b5df84','#6ab87b']));
+   line(0,405,1000,405,'#d8ec9a',4);
+   for(let i=0;i<45;i++){
+     const a=(i*173.21)%987,y=410+(i*9.771)%64;
+     line(a,y,a+9+i%11,y,i%2?'#d9f5aa88':'#3978542e',3)
+   }
+   disk(500,458,475,'#285e543d',null,1,13);
+   for(const a of [122,878]){
+     box(a-30,439,60,18,3,'#375c7b',ink,2);
+     box(a-39,451,78,9,4,'#244564',ink,2)
+   }
+   box(22,365,956,80,10,grad(365,445,['#94b6d0','#517d9e','#345270']),ink,2.7);
+   box(29,377,942,59,6,grad(377,436,['#b7d8e6','#e0f5fc','#eef7fb']),'#254963',1.6);
+   box(17,357,966,19,7,grad(357,376,steel),ink,2.4);
+   line(29,360,969,360,white,1.7);
+   for(const a of [45,955])screw(a,411,5);
+   if(guide){
+     const rough=78/k,base=10**Math.floor(Math.log10(rough));
+     const step=([1,2,2.5,5,10].find(q=>q*base>=rough)||10)*base,d=k*step/5;
+     for(let i=Math.ceil((63-zero)/d);i<=(911-zero)/d;i++){
+       const px=zero+i*d,big=i%5===0;
+       line(px,379,px,big?396:388,!i?orange:big?blue:'#698ba4',!i?3:big?2:1.45);
+       if(big&&px>70&&px<901)text(fmt(i*step/5,4),px,414,!i?orange:ink,18)
+     }
+     text('m',924,414,blue,19);
+     poly([[x-7,362],[x+7,362],[x,377]],orange,white,1.7)
+   }else{
+     line(65,404,935,404,'#afccdd',2);line(65,407,935,407,'#f4ffff',1.8)
+   }
+ }
+ function wood(left,top,width,h,light){
+   c.save();
+   c.beginPath();c.rect(left,top,width,h);c.clip();
+   for(let i=1;i<=5;i++){
+     const y=top+i*h/6;
+     c.beginPath();c.moveTo(left,y);
+     for(let j=0;j<width;j+=100){
+       let d=((j/100+i)%2?1:-1);
+       c.bezierCurveTo(left+j+28,y-5*d,left+j+62,y+6*d,left+j+100,y)
+     }
+     fill(null,light?(i%2?'#ffdf9177':'#99421644'):(i%2?'#ffd29780':'#71381650'),1.7)
+   }
+   c.restore()
+ }
+ function crate(){
+   disk(x,277,59,'#57351536',null,1,5);
+   box(x-50,207,100,70,7,grad(207,277,['#ffdb74','#ff9a31','#eb641c']),'#23394d',2.6);
+   wood(x-47,211,94,62,true);
+   box(x-42,217,84,51,4,grad(217,268,['#ed7821','#ffae38','#ffcc56']),'#a24718',1.8);
+   wood(x-41,218,82,48,true);
+   line(x-46,211,x+46,211,'#fff3ae',3.5);line(x-44,272,x+44,272,'#ad4115',3.3);
+   for(const j of [-1,1]){
+     box(x+j*42-4,216,8,55,2,'#b9512055');
+     for(const y of [215,268])screw(x+j*42,y,3.8)
+   }
+   box(x-31,223,62,38,5,'#fff5d8','#ad541d',1.6);
+   text(belt?'1 kg':guide?'A  1 kg':'A',x,243,ink,guide&&!belt?16:20,false,700)
+ }
+ function board(){
+   const left=b-78,w=max(280,last.slip*k+158);
+   // Rigid board, sized once for the greatest relative displacement of the block.
+   disk(left+w/2,356,w/2+3,'#24426352',null,1,6);
+   box(left,278,w,78,6,grad(278,356,['#ffdb8a','#e4a057','#be753f']),ink,2.8);
+   wood(left+4,283,w-8,68,false);
+   line(left+6,282,left+w-6,282,'#fff0b4',3.7);
+   line(left+8,350,left+w-8,350,'#8c4d2c',3.6);
+   for(const i of [left+10,left+w-10]){
+     box(i-8,279,16,76,4,grad(279,355,['#a1dcd8','#358f99','#2f6984']),ink,1.8);
+     line(i-4,282,i-4,352,'#bcf8fa9b',1.7);
+     screw(i,290,4);screw(i,344,4)
+   }
+   box(b-49,301,98,31,6,grad(301,332,['#0ba59e','#107580']),'#124e66',2);
+   text(guide?'B   '+fmt(p.mass)+' kg':'B',b,317,white,18,false,700);
+   if(path&&b>zero+.2){
+     line(zero,365,b,365,white,5);line(zero,365,b,365,teal,3);
+     disk(zero,365,4,white,teal,2)
+   }
+   if(guide){poly([[b-7,354],[b+7,354],[b,366]],teal,white,1.5)}
+   if(vector){
+     if(abs(s.friction)>1e-8){
+       arrow(x-18,291,-fLen,purple,4.2);
+       text('f′',x-5-fLen,290,purple,18,true,700)
+     }
+     if(abs(s.ground)>1e-8){
+       const origin=b+34,delta=s.ground*forceScale;
+       arrow(origin,343,delta,'#1e5799',4.2);
+       text('f地',origin+delta-19,342,'#154b8f',16,true,700)
+     }
+   }
+ }
+ function conveyor(){
+   const l=zero,r=zero+700,y=317,radius=33,cycle=2*(r-l)+tau*radius;
+   const shift=p.speed*k*t,turn=shift/radius;
+   // The closed tread path has an integral number of repeats. Positive speed moves
+   // its upper surface right and lower surface left, with the same rim velocity.
+   box(l-38,y-38,776,76,38,'#162e49',ink,3);
+   for(const cx of [l,r]){
+     disk(cx,y,29,grad(y-29,y+29,['#f2fdff','#a5c5df','#7d9fb9']),ink,2);
+     disk(cx,y,22,'#376288',blue,2);
+     c.save();c.translate(cx,y);c.rotate(turn);
+     for(let i=0;i<6;i++){
+       line(0,0,20,0,i===0?'#ffc356':'#afcde0',6.5);
+       c.rotate(tau/6)
+     }
+     c.restore();disk(cx,y,10,'#599bbb',ink,2);screw(cx,y,7)
+   }
+   box(l+32,y-26,636,52,5,grad(y-26,y+26,['#0c6a78','#155271','#123955']),ink,1.5);
+   for(let i=0;i<11;i++){
+     const a=l+59+i*58;
+     disk(a,y,23,grad(y-23,y+23,steel),ink,2);
+     disk(a,y,17,'#295677');
+     c.save();c.translate(a,y);c.rotate(shift/23);
+     for(let j=0;j<4;j++){
+       line(0,0,14,0,'#7aa9c3',5);c.rotate(PI/2)
+     }
+     c.restore();screw(a,y,6)
+   }
+   const band=(col,width,period,dash,offset=0)=>{
+     c.beginPath();c.moveTo(l,y-radius);c.lineTo(r,y-radius);c.arc(r,y,radius,-PI/2,PI/2);
+     c.lineTo(l,y+radius);c.arc(l,y,radius,PI/2,1.5*PI);c.closePath();
+     c.lineCap='butt';
+     if(period){c.setLineDash([dash,cycle/period-dash]);c.lineDashOffset=offset-shift}
+     fill(null,col,width);c.setLineDash([]);c.lineDashOffset=0;c.lineCap='round'
+   };
+   band('#132e4e',14);band('#19727d',10);band('#49c7b7',9,48,22);band('#ffca56',10,6,21);
+   if(guide){
+      box(442,299,116,36,6,'#0a7484','#103d59',2);
+      text('L = '+fmt(p.length)+' m',500,318,white,19);
+      for(const i of [l,r])if(abs(i-x)>14){line(i,355,i,365,ink,1.7);disk(i,367,4.3,teal,white,1.6)}
+   }
+ }
+ rig();
+ if(guide&&vector){
+   line(x,126,x,222,'#92542b8c',2,[4,6]);
+   line(b,190,b,315,'#137777a8',2,[4,6])
+ }
+ if(path&&x>zero+.25){
+   line(zero,244,x,244,'#faffffed',6,[6,8]);line(zero,244,x,244,orange,3,[6,8]);
+   disk(zero,244,5,white,orange,2)
+ }
+ if(belt)conveyor();else board();
+ crate();
+ if(vector){
+   if(abs(s.friction)>1e-8){
+     const d=Math.sign(s.friction);
+     arrow(x+45*d,248,fLen,purple,4.2);
+     text('f',x+(51+max(14,abs(fLen)*.44))*d,227,purple,21,true,700)
+   }
+   velocity(x,122,av,belt?'木块':'A',orange);
+   velocity(b,188,bv,belt?'传送带':'B',teal)
+ }
+ } finally { c.restore() }
+}
+window.pairDraw={
+  plank:(c,p,s,t,T,opts,analysis)=>render(c,p,s,t,T,opts,analysis,false),
+  belt:(c,p,s,t,T,opts,analysis)=>render(c,p,s,t,T,opts,analysis,true)
+};
+})();
+
+;
+// A launched block on a long ramp. Positive tangent points to the right on both sections.
+(() => {
+  'use strict';
+  const {sin, cos, sqrt, min, max, abs, PI} = Math;
+  const g = 10, eps = 1e-12;
+  const pretty = (v, n = 2) => String(+v.toFixed(abs(v) < .01 && abs(v) > eps ? 6 : n)).replace('-', '−');
+  const q = (key, label, unit, digits = 2) => ({key,label,unit,digits});
+  function solve({v0, angle, mu, muFloor}) {
+    const theta = angle * PI/180, C=cos(theta), S=sin(theta);
+    const up = g*(S+mu*C), turn = v0/up, L = .5*v0*turn;
+    const rev = S-mu*C > eps;
+    const down = rev ? g*(S-mu*C) : 0;
+    const dt = rev ? sqrt(2*L/down) : 0;
+    const back = rev ? turn + dt : null, speed = down*dt;
+    const drag = g*muFloor;
+    const brake = rev && drag > 0;
+    const stop = !rev ? turn : brake ? back + speed/drag : null;
+    const duration = stop == null ? back+2 : stop+1.2;
+    const D = brake ? speed*speed/(2*drag) : speed*2;
+    return {theta,C,S,up,down,drag,turn,back,stop,L,D,dt,speed,rev,brake,duration};
+  }
+  function analyze(p) {
+    const r=solve(p), {turn,back,stop,L,up,down,speed,dt,rev,brake,drag,duration,D}=r;
+    const {v0,angle,mu,muFloor}=p, f=pretty;
+    const phases=[{start:0,end:turn,title:'减速上滑',detail:mu>0?'沿斜面向上为正。重力分力与摩擦力都朝坡底，速度逐渐减至零。':'斜面光滑，重力沿斜面的分力使木块减速上滑。'}];
+    const question='木块以 '+v0+' m/s 冲上 '+angle+'° 斜面。求首次零速时刻，并判断木块能否最终停下。若能，求停止时刻和位置。';
+    const steps=[
+      '取 g = 10 m/s²。上滑的减速大小 a₁ = g(sin θ + μ₁ cos θ) ≈ '+f(up,3)+' m/s²。经过 t₁ = '+v0+' / a₁ ≈ '+f(turn,3)+' s，速度首次降至零，上滑距离 L = v₀t₁ / 2 ≈ '+f(L,3)+' m。',
+      '比较重力沿斜面的分力与最大静摩擦力。tan '+angle+'° ≈ '+f(Math.tan(r.theta),5)+(rev?' > ':abs(r.S-mu*r.C)<=eps?' = ':' < ')+'μ₁ = '+mu+'，'+(rev?'静摩擦力不足，木块将反向下滑。':'静摩擦力能够平衡重力分力，木块留在最高点。')
+    ];
+    let answer;
+    if (!rev) {
+      phases.push({start:turn,end:duration,title:'坡上静止',detail:'静摩擦力沿坡向上，恰好平衡重力的沿坡分力。'});
+      steps.push('静摩擦力大小为 mg sin θ ≈ '+f(g*r.S,3)+' N。木块从 t₁ 起保持静止，停在离水平面 L sin θ ≈ '+f(L*r.S,3)+' m 高处。');
+      answer='约 '+f(turn)+' s 后停在斜面上，距坡底沿斜面 '+f(L,3)+' m，此后不再下滑。';
+    } else {
+      phases.push({start:turn,end:back,title:'加速下滑',detail:mu>0?'摩擦力改为沿坡向上。合力仍朝坡底，速度为负且速率增大。':'重力的沿坡分力让木块向下加速，速度为负且速率增大。'});
+      steps.push('下滑加速度大小 a₂ = g(sin θ − μ₁ cos θ) ≈ '+f(down,3)+' m/s²。下滑用时 √(2L/a₂) ≈ '+f(dt,3)+' s，在第 '+f(back,3)+' s 回到坡底，速率 u = √(2a₂L) ≈ '+f(speed,3)+' m/s。');
+      if (brake) {
+        phases.push({start:back,end:stop,title:'水平减速',detail:'木块向左运动，滑动摩擦力向右，速度从负值逐渐回到零。'},
+          {start:stop,end:duration,title:'水平静止',detail:'水平面上没有其他水平外力，木块停止后摩擦力也变为零。'});
+        steps.push('过渡处速率不变。水平面上 a₃ = μ₂g = '+f(drag)+' m/s²，减速用时 u / a₃ ≈ '+f(speed/drag,3)+' s，向左滑行 u²/(2a₃) ≈ '+f(D,4)+' m。');
+        steps.push('合计上滑、下滑和水平减速三段用时，t停 ≈ '+f(turn,3)+' + '+f(dt,3)+' + '+f(speed/drag,3)+' ≈ '+f(stop,3)+' s。停止后水平方向合力为零。');
+        answer='约 '+f(turn)+' s 时速度瞬间为零并反向，约 '+f(stop,3)+' s 时才停在坡底左侧 '+f(D,4)+' m 处。';
+      } else {
+        phases.push({start:back,end:duration,title:'水平匀速',detail:'水平面光滑，木块持续向左匀速运动。动画只展示其中 2 s。'});
+        steps.push('过渡处速率不变。μ₂ = '+muFloor+'，水平方向合力为零，速度保持 −'+f(speed,3)+' m/s。动画结束时木块仍在运动。');
+        answer='约 '+f(turn)+' s 时速度瞬间为零。约 '+f(back)+' s 后木块在水平面上以 '+f(speed,3)+' m/s 向左匀速运动，不会自行停下。';
+      }
+    }
+    return {...r, phases, question, answer, steps};
+  }
+  function sample(p,t) {
+    const {turn,back,stop,L,up,down,drag,rev,brake,C,S,speed,D}=solve(p);
+    let v,a,q,friction,phase,normal=g*C;
+    if (t<turn){
+      phase=0; a=-up; v=max(0,p.v0-up*t); q=t*(p.v0+v)/2; friction=-p.mu*normal;
+    } else if(!rev) {
+      phase=1; v=0; a=0; q=L; friction=g*S;
+    } else if(t<back) {
+      phase=1; a=-down; const h=t-turn; v=-down*h; q=max(0,L+v*h/2); friction=p.mu*normal;
+    } else {
+      normal=g;
+      if(brake && t>=stop){phase=3; v=0; a=0; q=-D; friction=0;}
+      else{phase=2; a=drag; const h=t-back; v=min(0,-speed+drag*h); q=(v-speed)*h/2; friction=drag;}
+    }
+    const h=max(0,q)*S;
+    return {v,a,q,friction,normal,h,phase,energy:.5*v*v+g*h,distance:t<turn?q:2*L-q};
+  }
+  const model=window.rampModel={
+    id:'ramp',name:'斜面往返',subtitle:'木块冲上斜面，第一次速度为零后还会动吗？',
+    params:[
+      {key:'v0',label:'上冲初速度',symbol:'v₀',min:2,max:15,step:.5,value:10,unit:'m/s'},
+      {key:'angle',label:'斜面倾角',symbol:'θ',min:15,max:60,step:1,value:30,unit:'°'},
+      {key:'mu',label:'斜面摩擦因数',symbol:'μ₁',min:0,max:1,step:.05,value:.2,unit:''},
+      {key:'muFloor',label:'水平面摩擦因数',symbol:'μ₂',min:0,max:1,step:.05,value:.3,unit:''}
+    ],
+    presets:[
+      {name:'往返制动',values:{v0:10,angle:30,mu:.2,muFloor:.3}},
+      {name:'坡上静止',values:{v0:10,angle:30,mu:.6,muFloor:.3}},
+      {name:'光滑水平面',values:{v0:10,angle:30,mu:.2,muFloor:0}}
+    ],
+    analyze, duration:p=>solve(p).duration, sample,
+    metrics:[q('v','沿轨速度','m/s'),q('a','切向加速度','m/s²',3),q('q','沿轨坐标','m',3),q('distance','总路程','m')],
+    graphs:[q('v','沿轨速度','m/s'),q('q','沿轨坐标','m',3),q('h','离地高度','m'),q('distance','路程','m'),q('a','切向加速度','m/s²',3),q('friction','摩擦力','N'),q('energy','机械能','J')],
+    lesson:{
+      goal:'区分速度瞬时为零和保持静止，分段求木块的停止时间。',
+      steps:[
+        '选择“往返制动”，观察第一次零速前后摩擦力和速度的方向。',
+        '只将斜面摩擦因数改为 0.60。木块回到坡底了吗？用静摩擦条件解释。',
+        '改用“光滑水平面”，说明木块在动画结束后会怎样运动。'
+      ],
+      formulas:[
+        {expr:'a上 = −g(sin θ + μ₁ cos θ)',desc:'向右为正。木块向右上滑时，重力沿坡分力和滑动摩擦力都指向坡底。'},
+        {expr:'mg sin θ ≤ μ₁mg cos θ',desc:'最高点可静止的条件为 tan θ ≤ μ₁。静止时实际摩擦力只需平衡重力沿坡分力。'},
+        {expr:'a下 = −g(sin θ − μ₁ cos θ)',desc:'若 tan θ > μ₁，木块沿坡向左下滑，摩擦力方向变为沿坡向上。'},
+        {expr:'a水平 = μ₂g',desc:'木块向左进入水平面后，若 μ₂ > 0，速率由 u 降为零需要 u/(μ₂g) 秒。若 μ₂ = 0，则一直匀速。'}
+      ],
+      note:'木块按质量 1 kg 的质点处理，g = 10 m/s²。取坡底 O 为原点，沿轨道向右为正，斜面足够长。最大静摩擦因数等于动摩擦因数。坡底以极短光滑弧连接，忽略过渡所需的时间与高度变化，切向速率连续。两段轨道分别缩放，箭头指示方向，距离和力的大小以读数为准。',
+      question:'若木块上滑至最高点，且 tan θ 恰好等于 μ₁，此后会怎样？',
+      choices:['以很小的加速度下滑','在最高点保持静止','继续沿斜面上滑'],
+      answer:1,explanation:'重力沿坡分力恰好等于最大静摩擦力，静摩擦仍能维持平衡。'
+    }
+  };
+  model.paint=(c,p,s,t,T,opts,analysis)=>{
+    const {C,S,L,D,theta,rev,turn,back}=analysis?.L?analysis:solve(p);
+    const navy='#133859',steel='#496785',teal='#00857a',ice='#f6fdff',orange='#d64e18',purple='#8a42be',blue='#185ccd';
+    const ox=448, oy=363, k=min(404/C,158/S), end=k+59;
+    const left=95, right=ox+end*C, top=oy-end*S;
+    const grad=(a,b,...colors)=>{const g=c.createLinearGradient(0,a,0,b);colors.forEach((x,i)=>g.addColorStop(i/(colors.length-1),x));return g};
+    function line(x,y,u,v,col,b=2,dash=[]){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=b;c.setLineDash(dash);c.stroke();c.setLineDash([])}
+    function group(x,y,a,draw){c.save();c.translate(x,y);c.rotate(a);draw();c.restore()}
+    function fill(f,b,w){c.fillStyle=f;c.fill();if(b){c.strokeStyle=b;c.lineWidth=w||1.5;c.stroke()}}
+    function box(x,y,w,h,r,f,b,lw){c.beginPath();c.roundRect(x,y,w,h,r);fill(f,b,lw)}
+    function disc(x,y,r,f,b,lw){c.beginPath();c.arc(x,y,r,0,Math.PI*2);fill(f,b,lw)}
+    const screw=(x,y,r=5)=>{disc(x,y,r,grad(y-r,y+r,'white','#779db7'),navy,1.4);line(x-r/2,y+r/3,x+r/2,y-r/3,steel,1.25)};
+    function label(str,x,y,col=navy,size=18,align='center'){
+      c.fillStyle=col;c.font='600 '+size+'px "Segoe UI","Microsoft YaHei",sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(str,x,y)
+    }
+    function arrow(x,y,dx,dy,col,w=4){
+      const n=Math.hypot(dx,dy);if(n<.01)return;
+      group(x,y,Math.atan2(dy,dx),()=>{
+        const h=min(3.2*w,n*.48);
+        line(0,0,n-h*.8,0,'#ffffffde',w+3);line(0,0,n-h*.8,0,col,w);
+        c.beginPath();c.moveTo(n,0);c.lineTo(n-h,-h*.54);c.lineTo(n-h*.8,0);c.lineTo(n-h,h*.54);c.closePath();fill(col,'white',1)
+      })
+    }
+    const track=(start,len,mu)=>{
+      box(start,0,len,22,5,grad(0,22,'#e8f9ff','#a7c4d5','#729cb6','#45648b'),navy,2);
+      box(start,0,len,7,3,mu?grad(0,7,'#ffe6a4','#ffa142'):'#67d6dc',navy,1.6);
+      if(mu>0)for(let x=start+6;x<start+len-8;x+=max(6,18-15*mu))line(x,5,x+2,2,'#bd621f',1.4);
+      line(start+7,9,start+len-7,9,ice,1.1);
+      for(let x=start+29;x<start+len-10;x+=56)screw(x,15,3.7)
+    };
+    c.save();
+    try {
+      c.lineJoin=c.lineCap='round';c.setLineDash([]);
+      c.fillStyle=grad(393,480,'#b8e287','#84ca72');c.fillRect(0,393,1000,87);
+      line(0,396,1000,396,'#d9f29e',4);
+      c.beginPath();c.ellipse((right+27)/2,406,(right+16)/2,13,0,0,Math.PI*2);fill('#1b675c33');
+      const support=right+8;
+      box(50,374,support-31,24,5,grad(373,400,'#a3baca','#3e6182'),navy,2);
+      for(let x of [74,ox-22,support-31]){box(x-23,395,46,10,4,'#254467',navy,2);screw(x,389)}
+      line(support,top+15,support,384,navy,20);line(support,top+15,support,384,'#86abc2',15);line(support-4,top+17,support-4,381,'#c6e0f1',3);
+      line(ox+39,383,support,top+32,navy,14);line(ox+39,383,support,top+32,'#7fa2bc',9);
+      screw(support,top+32);screw(support,385);
+      group(ox,oy,0,()=>track(-414,423,p.muFloor));
+      group(ox,oy,-theta,()=>track(-3,end+3,p.mu));
+      disc(ox,oy+11,13,'#97b5ca',navy,2);screw(ox,oy+11,7);
+      // Reversible motion trail above each rail. Full lengths are schematic.
+      if(opts.path){
+        const trail=(theta,len,done,color)=>group(ox,oy,-theta,()=>{
+          line(0,-22,len,-22,'white',4.8,[5,8]);line(0,-22,len,-22,color,2.6,[5,8]);
+          if(done)line(0,-22,done,-22,color,3.4);
+          disc(len,-22,5.5,color,'white',2)
+        });
+        trail(theta,k,k*min(1,t>=turn?1:s.q/L),teal);
+        if(rev)trail(0,left-ox,(left-ox)*max(0,-s.q/D),blue)
+      }
+      if(opts.guide){
+        label('O',ox,391,ice,16);
+        const ux=ox+94,uy=oy+4;
+        line(ox+36,uy,ux+55,uy,navy,1.6,[4,4]);
+        c.beginPath();c.arc(ox,oy,91,-theta,0);c.strokeStyle=navy;c.lineWidth=1.8;c.stroke();
+        const ax=ox+124*cos(theta/2),ay=oy-124*sin(theta/2)+1;
+        box(ax-23,ay-14,46,28,7,'#ffffffec');label(p.angle+'°',ax,ay+1,navy,17)
+      }
+      const onHill=!rev||t<back;
+      const a=onHill?theta:0,dx=cos(a),dy=sin(a);
+      const l=onHill?k*s.q/L:(ox-left)*s.q/D;
+      const x=ox+l*dx, y=oy-l*dy;
+      group(x,y,-a,()=>{
+        c.beginPath();c.ellipse(0,1,41,5,0,0,Math.PI*2);fill('#1d34582e');
+        box(-34,-46,68,45,5,grad(-46,-1,'#ffe57a','#ffb441','#ec6c1c'),'#793820',2.6);
+        box(-28,-40,56,32,3,grad(-40,-8,'#ec832d','#feb54a'),'#ac4a1b',1.7);
+        for(let i=1;i<4;i++){line(-27+14*i,-39,-27+14*i,-9,'#c56222',1.5);line(-25+14*i,-38,-25+14*i,-9,'#ffdb89',1.2)}
+        line(-24,-11,24,-37,'#a74c1c',8);line(-24,-12,24,-38,'#ffe283',5);
+        line(-29,-43,28,-43,'#fff4b7',2);
+        for(let u of [-29,29])for(let v of [-41,-6])disc(u,v,1.6,'#96471b')
+      });
+      if(opts.vector){
+        // Velocity remains tangent to the track. Separate force diagram avoids crowding the moving block.
+        const z=90*s.v/p.v0;
+        const ax=x-61*dy, ay=y-61*dx;
+        if(abs(z)>.3)arrow(ax,ay,z*dx,-z*dy,teal,5);
+        if(abs(z)>.3)disc(ax,ay,4.5,teal,ice,1.5);
+        box(24,82,292,162,15,'#ffffffeb','#d6ecf8',1.5);
+        const fx=104,fy=164;
+        group(fx,fy,-a,()=>{
+          line(-58,17,58,17,'#91a8b9',4);
+          box(-19,-16,38,31,4,'#ffb94d','#af5b24',1.6)
+        });
+        const scale=6.2;
+        arrow(fx,fy,0,g*scale,orange);
+        arrow(fx,fy,-s.normal*dy*scale,-s.normal*dx*scale,blue);
+        if(abs(s.friction)>eps){
+          const sign=Math.sign(s.friction),d=sign*max(12,abs(s.friction)*scale);
+          // Draw the friction vector from the contact surface, apart from the normal.
+          arrow(fx+16*dy,fy+16*dx,d*dx,-d*dy,purple,3.6);
+        }
+        disc(fx,fy,3.8,navy,'white',1);
+        label('G = 10 N',177,124,orange,18,'left');
+        label('N = '+pretty(s.normal)+' N',177,163,blue,18,'left');
+        label('f = '+pretty(abs(s.friction))+' N',177,202,purple,18,'left')
+      }
+      if(opts.guide){
+        box(24,413,952,51,11,'#f8fcfff5','#a4bdca');
+        const values=[['v = '+pretty(s.v)+' m/s',teal],['h = '+pretty(s.h)+' m',navy],['水平面 μ₂ = '+p.muFloor,steel],['斜面 μ₁ = '+p.mu,steel]];
+        values.forEach(([txt,col],i)=>{if(i)line(24+238*i,426,24+238*i,451,'#c5d4e1',1.5);label(txt,143+238*i,439,col,19)});
+      }
+    } finally {c.restore()}
+  };
+})();
+
+
+;
+// SI units, g=10 m/s². Analytic pieces, evaluated at physical time (not Euler steps).
+(()=>{
+'use strict';
+const g=10, eps=1e-9,abs=Math.abs;
+const n=x=>String(Number(x.toFixed(4))), num=x=>String(Number(x.toFixed(3)));
+const param=(key,label,symbol,min,max,step,value,unit)=>({key,label,symbol,min,max,step,value,unit});
+const metric=(key,label,unit,digits=2)=>({key,label,unit,digits});
+const preset=(name,values)=>({name,values});
+const slip=()=>param('mu','摩擦因数','μ',0,.7,.05,.2,'');
+function model(def,compute){
+ let key='',last;
+ function analyze(p){
+   const id=def.params.map(d=>p[d.key]).join('/');
+   if(id!==key){last=compute(p);key=id;last.duration=last.phases[last.phases.length-1].end}
+   return last
+ }
+ return {...def,analyze,duration:p=>analyze(p).duration,sample(p,t){
+   const a=analyze(p);t=Math.max(0,Math.min(t,a.duration));
+   let i=a.phases.length-1;while(i>0&&t<a.phases[i].start)i--;const part=a.phases[i];
+   return {...part.read(t-part.start),phase:i}
+ }}
+}
+const track=()=>{
+ const phases=[];let x=0,v=0,t=0;
+ return {phases,get x(){return x},get t(){return t},get v(){return v},init(speed){v=speed},
+ add(dt,title,detail,a,attrs){
+  if(dt<=1e-12)return;
+  let start=t,x0=x,v0=v;
+  const read=u=>({x:x0+v0*u+a*u*u/2,v:Math.max(0,v0+a*u),a,...attrs});
+  t+=dt;const end=read(dt);x=end.x;v=end.v<eps?0:end.v;
+  phases.push({start,end:t,title,detail,read})
+ }}
+};
+const slide=model({
+ id:'slide',name:'滑块启停',subtitle:'先施力再撤力，判断木块何时停下',
+ params:[param('mass','木块质量','m',1,6,.5,2,'kg'),param('force','水平拉力','F',0,18,.5,10,'N'),param('cut','施力时间','τ',0,5,.5,2,'s'),slip(),param('v0','初速度','v₀',0,10,.5,0,'m/s')],
+ presets:[preset('先拉后松',{mass:2,force:10,cut:2,mu:.2,v0:0}),preset('自由滑停',{mass:2,force:0,cut:0,mu:.25,v0:8}),preset('静摩擦平衡',{mass:2,force:6,cut:3,mu:.3,v0:0})],
+ metrics:[metric('x','位移','m'),metric('v','速度','m/s'),metric('a','加速度','m/s²'),metric('net','水平合力','N')],
+ graphs:[metric('v','速度','m/s'),metric('x','位移','m'),metric('a','加速度','m/s²'),metric('net','水平合力','N'),{...metric('pull','拉力','N'),extraKey:'f',extraLabel:'摩擦力'},metric('f','摩擦力','N'),metric('ke','动能','J')],
+ lesson:{goal:'撤去拉力的一瞬间，木块的速度和加速度各会怎样变化？',steps:['选择“先拉后松”，先估计撤力时的速度，再开启分段暂停。','观察撤力前后，比较速度图像的斜率与合力的方向。','把摩擦因数改为 0，再撤去拉力。此时木块还会停吗？'],
+ formulas:[{expr:'fₘₐₓ = μmg',desc:'静止时，摩擦力可在零与最大静摩擦力之间调节。只有拉力超过上限，静止的木块才会开始滑动。'},{expr:'a₁ = (F − μmg) / m',desc:'相对地面向右滑动时摩擦力向左。拉力不足时，即使还在拉，木块也可能减速至停。'},{expr:'Δt = v₁ / (μg)　　Δx = v₁² / (2μg)',desc:'撤力时速度为 v₁，且 μ > 0。算出减速时间后，还要加上撤力前的时间才是从计时起点算的停车时刻。'}],
+ note:'水平地面足够长，向右为正，g 取 10 m/s²。最大静摩擦力与滑动摩擦力大小相同。拉力始终水平向右，正好到达施力时间时撤去。忽略空气阻力。地面光滑且木块有速度时，只演示一段匀速运动。',
+ question:'向右滑动的木块在粗糙水平面上减速到零，水平拉力早已撤去。此后摩擦力怎样变化？',choices:['继续向左，使木块反向','变为零，木块保持静止','转为向右，木块重新加速'],answer:1,explanation:'速度为零且没有使它滑动的外力，地面不再提供摩擦力。减速公式只用到停止时刻。'}
+},p=>{
+ const {mass:m,mu,v0}=p,F=p.cut?p.force:0,tau=F?p.cut:0,limit=mu*m*g,b=mu*g;
+ const tr=track();tr.init(v0);
+ const steps=['滑动时，摩擦力大小为 μmg = '+num(mu)+' × '+m+' × 10 = '+num(limit)+' N。静止时，先把拉力与这个上限比较。'];
+ const add=(dt,title,detail,acc,pull,f)=>tr.add(dt,title,detail,acc,{pull,f,net:pull+f});
+ let stop=null,answer='',cutV=0,cutX=0;
+ if(tau>0){
+  if(v0===0&&F<=limit+eps){
+   add(tau,'静摩擦平衡','拉力没有超过最大静摩擦力，静摩擦力与拉力平衡。',0,F,-F);
+   steps.push('木块初速度为零，F = '+F+' N ≤ '+num(limit)+' N。实际静摩擦力大小为 '+F+' N，故合力为零。');stop=0;
+  }else{
+   let a=(F-limit)/m;if(abs(a)<eps)a=0;
+   const dt=a<0?Math.min(tau,v0/(-a)):tau;
+   add(dt,a>0?'受拉加速':a<0?'受拉减速':'受拉匀速',a>0?'拉力大于摩擦力，合力向右，木块做匀加速直线运动。':a<0?'拉力小于摩擦力，合力向左，向右的速度逐渐减小。':'拉力恰好抵消摩擦力，速度保持不变。',a,F,-limit);
+   steps.push('滑动时 a₁ = ('+F+' − '+num(limit)+') / '+m+' = '+num(a)+' m/s²。'+(a<0?'先检查速度是否会在撤力前降为零。':''));
+   if(!tr.v){
+    stop=tr.t;
+    steps.push('令 v₀ + a₁t = 0，可得 t = '+v0+' / '+num(-a)+' ≈ '+num(stop)+' s，不晚于撤力时刻。此时位移约为 '+num(tr.x)+' m。');
+    add(tau-dt,'受拉静止','速度已降为零。静摩擦力改为与拉力平衡，木块不会反向滑动。',0,F,-F);
+   }else steps.push('撤力时 v₁ = v₀ + a₁τ ≈ '+num(tr.v)+' m/s，x₁ = v₀τ + ½a₁τ² ≈ '+num(tr.x)+' m。撤力会改变加速度，速度保持连续。');
+  }
+ }else steps.push(v0?'没有持续的拉力，直接从 v₀ = '+v0+' m/s 开始分析。':'木块初速度为零，也没有持续的水平外力。');
+ cutV=tr.v;cutX=tr.x;
+ if(tr.v>0&&b>0){
+  const dt=tr.v/b,dx=tr.v**2/(2*b);
+  add(dt,tau?'撤力减速':'摩擦减速','水平方向只剩向左的滑动摩擦力，速度每秒减少 '+num(b)+' m/s，直到降为零。',-b,0,-limit);
+  stop=tr.t;
+  steps.push('减速阶段 a₂ = −μg = −'+num(b)+' m/s²。Δt = '+num(cutV)+' / '+num(b)+' ≈ '+num(dt)+' s，段内位移 Δx = '+(tau?'v₁':'v₀')+'² / (2μg) ≈ '+num(dx)+' m。');
+  steps.push('从开始计时到停下，t = '+(tau?tau+' + '+num(dt):num(dt))+' ≈ '+num(stop)+' s，总位移约为 '+num(tr.x)+' m。此后摩擦力为零。');
+ }else if(tr.v>0){
+  add(3,'匀速滑行','没有摩擦，也没有拉力，木块将一直匀速运动。',0,0,0);
+  steps.push('μ = 0，水平方向合力为零，木块保持 '+num(cutV)+' m/s 的速度。演示结束不代表停下。');
+ }else{
+  if(stop===null)stop=0;
+  steps.push(tau?'撤去拉力后，木块仍静止，实际摩擦力为零。':'没有拉力，木块保持静止，实际摩擦力为零。')
+ }
+ if(stop!==null)add(tr.t?1:3,stop===0?'保持静止':'停下静止','木块的速度已为零，没有继续滑动的趋势。水平合力为零。',0,0,0);
+ if(stop===0)answer='木块从一开始就静止，位移为 0 m。';
+ else if(stop===null)answer='木块不会停下，将以 '+num(cutV)+' m/s 匀速运动。';
+ else answer=(tau&&stop>tau?'撤力后再滑 '+num(stop-tau)+' s，':'')+'从计时开始到停下用时 '+num(stop)+' s，滑行 '+num(tr.x)+' m。';
+ for(const phase of tr.phases){const take=phase.read;phase.read=u=>{let s=take(u);return {...s,ke:.5*m*s.v*s.v}}}
+ return {phases:tr.phases,stop,steps,cutV,cutX,range:tr.x,answer,
+   question:tau?'木块以 '+v0+' m/s 起步，水平拉 '+tau+' s 后撤力。它从第几秒开始保持静止？':'初速度为 '+v0+' m/s，不加拉力。木块何时停下，能滑多远？',
+   test:{label:'从计时开始到木块保持静止，需要多少秒？若一直静止，填 0。',value:stop,unit:'s',none:'不会停下'}}
+});
+const pulley=model({
+ id:'pulley',name:'悬块牵引',subtitle:'悬块落地绳子松弛，桌面木块还会滑多远',
+ params:[param('M','桌面木块质量','M',1,6,.5,2,'kg'),param('m','悬块质量','m',.5,4,.5,1,'kg'),param('h','下落高度','h',.5,4,.25,2,'m'),slip()],
+ presets:[preset('落地后滑停',{M:2,m:1,h:2,mu:.2}),preset('恰好平衡',{M:4,m:1,h:1,mu:.25}),preset('光滑桌面',{M:2,m:1,h:2,mu:0})],
+ metrics:[metric('x','木块位移','m'),metric('v','木块速度','m/s'),metric('height','悬块离地','m'),metric('tension','绳的拉力','N')],
+ graphs:[{...metric('v','木块速度','m/s'),extraKey:'u',extraLabel:'悬块速度'},metric('u','悬块速度','m/s'),metric('a','木块加速度','m/s²'),metric('tension','绳的拉力','N'),metric('x','木块位移','m'),metric('height','悬块离地','m')],
+ lesson:{goal:'绳子何时失去拉力？桌上的木块和悬块会同时停止吗？',steps:['选择“落地后滑停”，画出两物体受力图。','在悬块落地的瞬间暂停。比较两条速度曲线，注意哪一个速度会突变。','保持其他条件不变，逐渐增大摩擦因数，找出悬块无法下落的条件。'],
+ formulas:[{expr:'mg ≤ μMg',desc:'若悬块重力不超过桌面的最大静摩擦力，整个系统保持静止。'},{expr:'a = (mg − μMg) / (M + m)',desc:'悬块向下、木块向右为各自正方向。绳绷紧时两者加速度大小相等，按整体列式。'},{expr:'t₁ = √(2h/a)　　v₁ = √(2ah)',desc:'悬块静止释放，木块在绳绷紧期间平移距离 h。'},{expr:'s₂ = v₁² / (2μg)',desc:'μ > 0 时，落地后桌面木块以大小为 μg 的加速度减速到零。'}],
+ note:'采用理想轻绳和固定光滑滑轮。悬块落地不反弹，绳随即松弛，不会给木块反向冲量。桌面足够长，忽略绳质量，g 取 10 m/s²。最大静摩擦力等于滑动摩擦力大小。横向与竖向画面独立缩放，速度曲线分别以向右和向下为正。',
+ question:'悬块落地后，桌面上的木块仍向右运动，此时绳中的拉力是多少？',choices:['等于悬块的重力','等于桌面的摩擦力','为零'],answer:2,explanation:'木块继续向滑轮方向靠近，悬块已静止，多余的绳长使绳子松弛。轻绳不能提供推力。'}
+},p=>{
+ const {M,m,h,mu}=p,k=mu*M*g,P=m*g,sliding=P>k+eps,tr=track();
+ const steps=['悬块重力 mg = '+num(P)+' N，桌面最大静摩擦力 μMg = '+num(k)+' N。'+(sliding?'悬块能拉动木块。':'静摩擦力能平衡绳的拉力。')];
+ let tau=null,stop=null,answer='',dx=0,vc=0;
+ if(!sliding){
+  tr.add(4,'静止平衡','悬块重力不足以克服最大静摩擦力。绳绷紧，两个物体都静止。',0,{tension:P,f:-P,taut:1});
+  stop=0;answer='两物体均不启动，桌面木块的总位移为 0 m。';
+  steps.push('悬块受力平衡，绳中拉力等于 mg，即 '+num(P)+' N。','桌面静摩擦力大小也为 '+num(P)+' N。木块和悬块均保持静止，绳不会松弛。')
+ }else{
+  const a=(P-k)/(M+m),tension=M*a+k;
+  tau=Math.sqrt(2*h/a);
+  tr.add(tau,'绷绳加速','悬块向下，木块向右。绳未松弛，两者的速度大小同步增加。',a,{tension,f:-k,taut:1});
+  vc=tr.v;
+  steps.push('把两物体视为整体，a = (mg − μMg) / (M + m) ≈ '+num(a)+' m/s²。隔离悬块，绳中拉力为 m(g − a) ≈ '+num(tension)+' N。','由 h = ½at₁²，t₁ ≈ '+num(tau)+' s。落地前两者速度大小 v₁ = at₁ ≈ '+num(vc)+' m/s。木块已前进 '+h+' m。');
+  if(mu){
+   dx=vc**2/(2*mu*g);const dt=vc/(mu*g);
+   tr.add(dt,'松绳减速','悬块已经落地，绳子松弛。木块只受水平摩擦力作用，继续向右减速。',-mu*g,{tension:0,f:-k,taut:0});
+   stop=tr.t;tr.add(1,'两者静止','木块停止后，桌面摩擦力也降为零。',0,{tension:0,f:0,taut:0});
+   steps.push('悬块落地后木块速度不会突变。木块受摩擦减速 Δt = v₁ / (μg) ≈ '+num(dt)+' s，滑行 Δx = v₁² / (2μg) ≈ '+num(dx)+' m。','总时间 t₁ + Δt ≈ '+num(stop)+' s，总位移 h + Δx ≈ '+num(h+dx)+' m。');
+   answer='悬块在 '+num(tau)+' s 落地，木块再滑 '+num(dx)+' m，于 '+num(stop)+' s 停下。'
+  }else{
+   tr.add(2,'松绳匀速','悬块已停止，木块在光滑桌面上继续匀速。画面仅展示其中 2 s。',0,{tension:0,f:0,taut:0});
+   steps.push('绳松弛，桌面无摩擦。水平合力为零，木块以 v₁ 继续匀速运动。');
+   answer='悬块在 '+num(tau)+' s 落地。木块将保持 '+num(vc)+' m/s 的速度，不会自行停下。'
+  }
+ }
+ for(const phase of tr.phases){let read=phase.read;phase.read=u=>{let s=read(u);return {...s,height:s.taut?Math.max(0,h-s.x):0,u:s.taut?s.v:0}}}
+ return {phases:tr.phases,range:tr.x,tau,stop,answer,steps,question:'悬块从 '+h+' m 高处静止释放。绳会松弛吗？桌面木块何时停下？',test:{label:'从释放开始，桌面木块经过几秒保持静止？若始终未动，填 0。',value:stop,unit:'s',none:'不会停下'}}
+});
+const dry=model({
+ id:'dry',name:'摩擦弹簧',subtitle:'木块来回滑动，判断哪一次零速度后不再反向',
+ params:[param('A','初始伸长','A',.1,1,.05,.6,'m'),param('k','劲度系数','k',8,24,1,20,'N/m'),param('mu','摩擦因数','μ',0,.6,.05,.2,''),param('m','木块质量','m',1,3,.5,1,'kg')],
+ presets:[preset('多次往返',{A:.6,k:20,mu:.2,m:1}),preset('停在偏处',{A:.55,k:20,mu:.2,m:1}),preset('无法启动',{A:.2,k:10,mu:.3,m:1})],
+ metrics:[metric('x','相对原长位置','m',3),metric('v','速度','m/s'),metric('fx','弹簧力','N'),metric('energy','机械能','J',3)],
+ graphs:[metric('v','速度','m/s'),metric('x','相对原长位置','m',3),metric('a','加速度','m/s²'),{...metric('fx','弹簧力','N'),extraKey:'f',extraLabel:'摩擦力'},metric('f','摩擦力','N'),metric('energy','机械能','J',3),metric('heat','摩擦生热','J',3)],
+ lesson:{goal:'有摩擦的弹簧振子，最终一定停在弹簧原长处吗？',steps:['比较初始弹力和最大静摩擦力，判断能否启动。','选择“停在偏处”，分段播放，观察每次速度变为零时弹力的大小。','把摩擦因数改为 0，对比两种情况下的机械能图像。'],
+ formulas:[{expr:'|kx| ≤ μmg　且　v = 0',desc:'只看速度是否为零还不够。木块静止时，若弹力不超过最大静摩擦力，就不再启动。'},{expr:'d = μmg / k　　ω = √(k/m)',desc:'静止区间是 [−d, d]。每段单向滑动时，摩擦力不变，临时平衡位置在 +d 或 −d。'},{expr:'x₁ = 2c − x₀　　Δt = π / ω',desc:'若从正侧静止释放且能启动，取 c = d，负侧取 c = −d。到下一次零速度时，两端位置关于 c 对称。'},{expr:'E = ½mv² + ½kx²',desc:'木块与弹簧的机械能减少量等于摩擦力乘以累计滑行路程。'}],
+ note:'规定弹簧原长位置为零点，向右为正。轻弹簧与木块始终连接。取 g = 10 m/s²，最大静摩擦力和滑动摩擦力的大小相等。忽略空气阻力。光滑情况下展示两个周期。',
+ question:'木块滑到某处速度瞬时为零，此时弹力仍大于最大静摩擦力。下一刻会发生什么？',choices:['停在该处','沿弹力方向重新启动','沿原来运动方向继续加速'],answer:1,explanation:'静摩擦力不足以平衡弹力，木块会反向滑动。只有速度为零且弹力在静摩擦力上限内，才能持续静止。'}
+},p=>{
+ const {A,k,mu,m}=p,lim=mu*m*g,d=lim/k,w=Math.sqrt(k/m),half=Math.PI/w,E=.5*k*A*A;
+ const phases=[],ends=[A];let x=A,tm=0;
+ const state=(x,v,f)=>{let fx=-k*x,energy=.5*m*v*v+.5*k*x*x;return {x,v,f,fx,a:(fx+f)/m,energy,heat:Math.max(0,E-energy)}};
+ while(abs(x)>d+eps&&(mu>0||phases.length<4)){
+  const c=Math.sign(x)*d,dx=x-c,x1=2*c-x;
+  const detail=(x>0?'向左':'向右')+'滑动，'+(mu?'摩擦力向'+(x>0?'右':'左')+'。':'地面光滑。')+'下一次速度为零时，x ≈ '+n(x1)+' m。';
+  phases.push({start:tm,end:tm+half,title:x>0?'向左滑动':'向右滑动',detail,read:u=>state(c+dx*Math.cos(w*u),-w*dx*Math.sin(w*u),k*c)});
+  tm+=half;x=x1;ends.push(x);
+ }
+ const count=phases.length,stop=mu?tm:null,at=num(x);
+ if(stop!==null)phases.push({start:tm,end:tm+(tm?1:3),title:tm?'保持静止':'静止平衡',detail:'此时弹力大小为 '+num(abs(k*x))+' N，没有超过静摩擦上限 '+num(lim)+' N。木块保持静止。',read:()=>state(x,0,k*x)});
+ const steps=['最大静摩擦力 μmg = '+num(lim)+' N。由 |kx| ≤ μmg 得静止区间 |x| ≤ '+n(d)+' m。初始弹力大小为 '+num(A*k)+' N。'];
+ let answer;
+ if(!count){
+  steps.push('初始弹力没有超过最大静摩擦力，静摩擦力与弹力平衡。','木块从开始就静止，保持在 x = '+A+' m。');answer='木块不会启动，初始伸长量保持不变。'
+ }else{
+  steps.push('单向滑动时，ω = √(k/m) ≈ '+num(w)+' rad/s。相邻两次速度为零的时间间隔为 π/ω ≈ '+num(half)+' s。');
+  if(!mu){steps.push('没有摩擦，每次转向点都在 ±'+A+' m，机械能守恒，两个周期后仍会继续运动。');answer='每隔 '+num(half)+' s 速度为零，但木块不会停住。'}
+  else{
+   steps.push('每一段从 x₀ 滑到 2c − x₀，c 取与 x₀ 同号的 ±d。各次零速度处的位置依次为 '+ends.map(n).join(' → ')+' m。','第 '+count+' 段结束时，|x| ≈ '+n(abs(x))+' m，已在静止区间内。停下时间为 '+count+'π/ω ≈ '+num(tm)+' s。');
+   answer='经过 '+count+' 段滑动，在 '+num(tm)+' s 停下，最终位置 x ≈ '+n(x)+' m。'
+  }
+ }
+ return {phases,d,ends,count,stop,answer,steps,question:'弹簧伸长 '+A+' m 后由静止释放。木块要滑几段才真正停下？最终停在哪里？',test:{label:'从释放到保持静止，木块连续单向滑动了几段？没有启动填 0。',value:mu?count:null,unit:'段',none:'不会停下'}}
+});
+window.forceModels=[slide,pulley,dry];
+})();
+
+;
+(()=>{
+'use strict';
+const ink='#183859',teal='#047e74',blue='#205cda',red='#cb4a1a',white='#ffffff';
+const fmt=(x,d=2)=>String(+x.toFixed(d)),lim=(x,a,b)=>Math.max(a,Math.min(b,x));
+function draw(id,c,p,s,t,T,o,a){
+ c.save();c.lineJoin='round';c.lineCap='round';
+ function grad(y,h,...colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g}
+ function fill(f,b,w){if(f){c.fillStyle=f;c.fill()}if(b){c.lineWidth=w||1.5;c.strokeStyle=b;c.stroke()}}
+ function box(x,y,w,h,r,f,b,line){c.beginPath();c.roundRect(x,y,w,h,r);fill(f,b,line)}
+ function oval(x,y,w,h,f,b,line){c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);fill(f,b,line)}
+ function path(ns,f,b,w){c.beginPath();c.moveTo(ns[0],ns[1]);for(let i=2;i<ns.length;i+=2)c.lineTo(ns[i],ns[i+1]);if(f)c.closePath();fill(f,b,w)}
+ function line(x1,y1,x2,y2,col,w=2,dash=[]){c.setLineDash(dash);path([x1,y1,x2,y2],null,col,w);c.setLineDash([])}
+ function type(n,w=600){c.font=w+' '+n+'px "Segoe UI","Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle'}
+ function text(x,y,str,color=ink,n=20,weight=600){type(n,weight);c.fillStyle=color;c.fillText(str,x,y)}
+ function tag(x,y,str,color=ink,n=19){
+  type(n);let w=c.measureText(str).width+26;x=lim(x,w/2+9,991-w/2);
+  c.save();c.shadowColor='#25476420';c.shadowBlur=7;c.shadowOffsetY=3;box(x-w/2,y-18,w,36,10,'#fffffff2');c.restore();
+  text(x,y+.5,str,color,n)
+ }
+ function bolt(x,y,r=5){oval(x,y,r,r,grad(y-r,2*r,'#eff9ff','#698ba5'),ink,1.5);line(x-r*.4,y+r*.35,x+r*.4,y-r*.35,'#33516a',1.4)}
+ function arrow(x,y,dx,color,label,st=32){
+  const end=lim(x+dx,15,985),sign=Math.sign(dx);
+  if(Math.abs(dx)>1e-7){const size=Math.min(15,Math.abs(end-x)*.48);
+   for(const [co,w] of [[white,9],[color,5.3]]){
+    line(x,y,end-sign*size*.7,y,co,w);
+    path([end,y,end-sign*size,y-size*.47,end-sign*size*.76,y,end-sign*size,y+size*.47],co,co,co===white?4:1.4)
+   }
+   oval(x,y,4.2,4.2,color,white,1.8)
+  }
+  if(o.guide){const center=id==='slide'&&y>245?x+sign*59:(x+end)*.5;tag(center,y-st,label,color,19)}
+ }
+ function crate(x,b,w,h,mass){
+  c.save();c.translate(x,b);let l=-w/2,d=-h;
+  oval(0,-.5,w*.62,6,'#1f3f5738');
+  box(l,d,w,h,7,grad(d,h,'#fff09e','#e29843','#b66920'),'#693b17',2.5);
+  box(l+7,d+7,w-14,h-14,3,'#a05a24','#945020');
+  for(let i=0;i<4;i++){
+   const y=d+9+i*(h-18)/4,g=(h-18)/4-1;
+   box(l+9,y,w-18,g,1,grad(y,g,'#ffcd77',i%2?'#eaa150':'#ed9742'));
+   for(let j=1;j<4;j++){
+    c.beginPath();c.moveTo(l+12,y+g*j/4);c.bezierCurveTo(l+w*.27,y+g*(j%2),w*.17,y+g*(j/4+.13),w/2-11,y+g*j/4);fill(null,'#ae622341',1.2)
+   }
+  }
+  for(let k of [-1,1]){line(k*(w/2-12),d+10,-k*(w/2-12),-10,'#a35b20',13);line(k*(w/2-12),d+10,-k*(w/2-12),-10,'#ffc265',9)}
+  for(let y of [d+1,-14])box(l+1,y,w-2,13,3,grad(y,13,'#ffe69c','#f6ab47','#cf7728'),'#8b4d1e',1.6);
+  for(let k of [-1,1]){
+   let x0=k<0?l+2:w/2-16;
+   box(x0,d+2,14,h-4,3,grad(d,h,'#fddc8c','#ffb552','#da822c'),'#955520',1.7);
+   for(let yy of [d+10,-10])bolt(x0+7,yy,3.4);
+  }
+  let label=mass+' kg';type(19,750);let lw=c.measureText(label).width+15;
+  box(-lw/2,d*.5-15,lw,30,5,'#fff9db','#94511e',1.6);
+  text(0,d*.5+1,label,'#623610',19,750);c.restore()
+ }
+ function platform(l,r,y,base){
+  for(let x of [l+60,r-60]){
+    box(x-14,y+42,28,base-y-44,3,grad(y+42,base-y-43,'#2f526f','#7395b5','#254564'),ink,2);
+    box(x-34,base-8,68,12,5,'#325670',ink,2)
+  }
+  box(l,y,r-l,69,9,grad(y,70,'#bedbf0','#779cb6','#476e90'),ink,2.6);
+  box(l+7,y+7,r-l-14,54,4,grad(y,54,'#c7e2ee','#f4faff'),'#365879',1.5);
+  box(l-5,y-5,r-l+10,12,5,grad(y-5,12,'#f3fcff','#8aafc5','#466886'),ink,2);
+  for(let i=l+11;i<r-7;i+=8)line(i,y-2,i+3,y+2,'#3e617e70',1);
+  bolt(l+20,y+40);bolt(r-20,y+40)
+ }
+ function axis(l,r,y,origin,scale,value){
+  if(!o.guide)return;
+  let raw=78/scale,q=10**Math.floor(Math.log10(raw)),step=([1,2,2.5,5,10].find(k=>k*q>=raw)||10)*q;
+  const stride=step*scale/5;
+  for(let i=Math.ceil((l-origin)/stride);i<=(r-origin)/stride;i++){
+   const x=origin+i*stride,color=!i?'#e56419':'#3f6081';
+   line(x,y+8,x,y+(i%5?17:26),color,i%5?1.15:2.1);
+   if(!(i%5))text(x,y+41,fmt(i*step/5,5),color,17.5)
+  }
+  text(r+23,y+41,'m','#54728a',17);
+  const xi=origin+scale*value;path([xi-7,y+8,xi+7,y+8,xi,y+23],'#f35822',white,1.6)
+ }
+ function deck(l,r,y,base,ox,scale){
+  oval((l+r)/2,base+4,(r-l)/2+10,10,'#345e6840');
+  platform(l,r,y,base);axis(l+46,r-58,y,ox,scale,s.x)
+ }
+ function trail(start,end,y,at){
+  if(!o.path)return;
+  if(!o.blind&&end>start)line(start,y,end,y,'#31597b99',2.4,[6,7]);
+  line(start,y,at,y,'#128679',3.4);oval(start,y,4,4,teal,white);
+  if((!o.blind||t>=T)&&end>start)oval(end,y,6,6,white,teal,2);
+  if(s.x>0)for(let i=0;i<t-1e-6;i+=Math.max(.25,T/25)){let u=window.forceModels[id==='slide'?0:1].sample(p,i).x;if(a.range>1e-8)oval(start+u/a.range*(end-start),y,3,3,white,teal,1.2)}
+ }
+ if(id==='slide'){
+  const ox=176,len=648,sc=len/Math.max(a.range,1),x=ox+sc*s.x,y=340;
+  deck(31,969,y,435,ox,sc);
+  if(o.path&&a.cutX>.001&&a.cutX<a.range-.001&&(!o.blind||t>=p.cut)){
+   let u=ox+a.cutX*sc;
+   line(u,y-56,u,y-6,'#635090',2.3,[3,5]);path([u,y-63,u+43,y-63,u+39,y-52,u+43,y-41,u,y-41],'#7855bd','#6646ac',1);text(u+21,y-51,'撤力',white,14)
+  }
+  trail(ox,ox+sc*a.range,y-12,x);
+  if(o.guide){
+   tag(500,100,'水平位移  '+s.x.toFixed(2)+' m     ·     速度  '+s.v.toFixed(2)+' m/s',ink,20);
+   line(ox,157,Math.max(x,ox+.1),157,teal,2);
+   if(x-ox>100){
+    line(ox,150,ox,165,teal);line(x,150,x,165,teal);
+    text((ox+x)/2,142,'Δx = '+fmt(s.x)+' m',ink,16)
+   }
+  }
+  if(o.vector){
+   const den=Math.max(2,p.force,p.mass*p.mu*10);
+   const size=f=>f?Math.sign(f)*(36+Math.abs(f)/den*59):0;
+   if(s.f)arrow(x-64,y-49,size(s.f),red,'f = '+fmt(-s.f)+' N',42);
+   if(s.pull)arrow(x+64,y-49,size(s.pull),blue,'F = '+fmt(s.pull)+' N',42);
+   if(s.v>1e-6)arrow(x,213,26+111*s.v/Math.max(.1,a.cutV,p.v0),teal,'v = '+fmt(s.v)+' m/s',27);
+   else if(o.guide)tag(x,192,'v = 0',teal,18);
+  }
+  crate(x,y-6,126,97,p.mass);
+  if(o.guide)tag(500,449,'μ = '+p.mu+'     ·     g = 10 m/s²     ·     水平向右为正',ink,17)
+ }else if(id==='pulley'){
+  let y=202,ox=119,sc=527/Math.max(1,a.range),x=ox+sc*s.x;
+  deck(26,765,y,426,ox,sc);
+  const cy=y-43,cx=813,R=35,drop=322-109*(p.h?s.height/p.h:0),hx=cx+R;
+  const rope=(col,thick)=>{
+   c.beginPath();c.moveTo(x+48,cy);
+   if(s.taut)c.lineTo(cx,cy);else{
+    const gap=cx-x-48,amount=lim(75*(s.x-p.h)/Math.max(.001,a.range-p.h),0,75);
+    c.bezierCurveTo(x+48+gap*.28,cy+amount,x+48+gap*.72,cy+amount,cx,cy)
+   }
+   c.arc(cx,cy+R,R,-Math.PI/2,0);c.lineTo(hx,drop);fill(null,col,thick)
+  };
+  line(747,y+49,cx,cy+R,ink,19);line(747,y+49,cx,cy+R,'#7da3bc',13);
+  oval(cx,cy+R,R,R,'#304d6b',ink,2.6);oval(cx,cy+R,26,26,grad(cy,62,'#fbfdff','#91b7cf','#6188a2'),ink);
+  for(let i=0;i<6;i++){let ang=i*Math.PI/3+(p.h-s.height)*1.8;oval(cx+Math.cos(ang)*18,cy+R+Math.sin(ang)*18,4,4,'#466987')}
+  bolt(cx,cy+R,7);
+  rope('#493420',5);rope('#dc973c',2.2);
+  if(o.guide)tag(405,322,s.taut?'绳绷紧   T = '+fmt(s.tension)+' N':'绳松弛   T = 0 N',ink,20);
+  if(o.path)trail(ox,ox+sc*a.range,y-13,x);
+  if(o.vector&&s.v>0)arrow(x,104,75,teal,'v',22);
+  box(785,399,171,20,5,'#47708c',ink,2);box(783,397,175,8,3,'#dfecf5',ink,1.6);
+  crate(x,y-6,108,72,p.M);crate(hx,397-(322-drop),90,75,p.m);
+  if(o.guide){
+   tag(405,370,'木块位移 '+fmt(s.x)+' m   ·   悬块离地 '+fmt(s.height)+' m');
+   line(930,288,930,397,'#244766',2,[5,4]);line(920,288,940,288,ink);line(920,397,940,397,ink);text(957,344,'h',ink,19);
+   tag(500,454,'桌面与竖直方向独立缩放',ink,16)
+  }
+ }else{
+  const ox=548,y=341,sc=262/p.A,x=ox+s.x*sc;
+  deck(30,970,y,434,ox,sc);
+  box(76,200,53,136,8,grad(200,136,'#d2eeff','#5c84a7'),ink,2.6);
+  for(let i=0;i<6;i++)line(90,233+i*16,114,221+i*16,'#56768f',5);
+  bolt(102,214);
+  if(o.guide){
+   const z=Math.min(a.d*sc,326);
+   box(ox-z,252,z*2,81,2,'#30b88333');
+   for(let u of [ox-z,ox+z])line(u,252,u,334,teal,1.6,[4,6]);
+   line(ox,152,ox,336,ink,1.8,[6,6]);tag(ox,109,'原长位置  x = 0',ink,17);
+   tag(500,450,a.d?'可静止区间   |x| ≤ '+fmt(a.d,4)+' m':'无摩擦，机械能守恒',teal,17);
+  }
+  if(o.path){
+   line(ox-262,320,ox+262,320,'#315678',2,[3,8]);
+   for(let i=0;i<a.ends.length;i++){
+    if(o.blind&&i>0&&t<a.phases[i-1].end)break;
+    oval(ox+a.ends[i]*sc,320,5,5,'#fe7b31',white,2)
+   }
+  }
+  const coil=(col,thick,dy)=>{
+   const cy=291+dy,span=x-74-150;
+   c.beginPath();c.moveTo(130,cy);c.lineTo(150,cy);
+   for(let i=0;i<=420;i++){let u=i/420; c.lineTo(150+span*u-5*Math.sin(u*28*Math.PI),cy+22*Math.sin(u*28*Math.PI))}
+   c.lineTo(x-50,cy);fill(null,col,thick)
+  };
+  coil('#29415d',6,0);coil('#a5bfd1',3,-.8);coil('#ebfafc',1,-1.6);
+  crate(x,y-6,111,88,p.m);
+  if(o.vector){
+   if(Math.abs(s.v)>.00001)arrow(x,177,Math.sign(s.v)*(30+115*abs(s.v)/(p.A*Math.sqrt(p.k/p.m))),teal,'v',23);
+   if(Math.abs(s.fx)>.0001)arrow(x,226,Math.sign(s.fx)*(28+94*Math.abs(s.x)/p.A),blue,'弹力',24);
+   if(Math.abs(s.f)>.0001)arrow(x+Math.sign(s.f)*54,294,Math.sign(s.f)*101,red,'摩擦力',31)
+  }
+ }
+ c.restore()
+}
+const abs=Math.abs;
+window.forceDraw=Object.fromEntries(['slide','pulley','dry'].map(id=>[id,(...args)=>draw(id,...args)]));
+})();
+
+;
+// Phase timeline, prediction activity and worked solution use the same motion model as the animation.
+window.makeInquiry=options=>{
+ 'use strict';
+ const {get,open,close,jump,toast,icon}=options;
+ const $=s=>document.querySelector(s);
+ const txt=(v,d=3)=>String(+v.toFixed(d));
+ let analysis=null,active=-1,test,parameters,partButtons=[],rows=[],stamp='';
+ const special={
+   slide:'受力条件改变后，先判断当前速度，再判断新的合力。',
+   plank:'比较木块与长板的对地速度，区分共速和停下。',
+   belt:'先判断摩擦方向，再比较达到带速所需的距离与带长。',
+   ramp:'最高点速度为零，还需要判断静摩擦力能否平衡重力分力。',
+   pulley:'绳绷紧时两者等速，松弛后分别分析。',
+   dry:'每次速度变为零时，都要重新判断静摩擦力是否足够。'
+ };
+ function makeTest(m,p,a){
+  if(a.test)return a.test;
+  if(m.id==='ramp')return {label:'木块从抛出到最终保持静止，经历多少秒？注意最高点不一定是终点。',value:a.stop,unit:'s',none:'不会停下'};
+  if(m.id==='plank')return {label:'从开始计时到 A 和 B 的对地速度都变为零，一共要多久？',value:m.sample(p,a.duration).vA>1e-9?null:a.phases[a.phases.length-1].start,unit:'s',none:'不会同时停下'};
+  if(m.id==='belt'){
+    const end=m.sample(p,a.duration),atEdge=end.x>=p.length-1e-8;
+    return {label:'木块第一次到达传送带右端需要多久？恰好停在右端也算到达。',value:atEdge?(end.v>1e-9?a.duration:a.phases[a.phases.length-1].start):null,unit:'s',none:'到不了右端'}
+  }
+ }
+ const modelPrompts={
+  slide:p=>(!p.force||!p.cut)?'初速度为 '+p.v0+' m/s，不加拉力。木块何时停下，能滑多远？':'水平拉动 '+p.cut+' s 后撤力，木块什么时候停下？一共滑多远？',
+  plank:()=> '木块与长板何时共速？共速时，它们对地也静止了吗？',
+  belt:()=> '木块能否与带面同速？什么时候能到达右端？',
+  ramp:()=> '木块冲到最高点后会停住，还是会滑回来？最终停在哪里？',
+  dry:()=> '木块要经过几段滑动才会停住？它一定停在弹簧原长处吗？',
+  pulley:()=> '悬块落地后，桌上的木块会立即停下吗？还能滑多远？'
+ };
+ function init(a){
+   analysis=a;active=-1;stamp='';partButtons=[];rows=[];
+   for(const id of ['#problem','#phases','#phasebadge','#stops','#motionLog'])$(id).hidden=!a;
+   $('#keys').hidden=!!a;
+   $('#comparison').hidden=true;
+   if(!a)return;
+   const {model:m,p}=get();
+   parameters=m.params.map(o=>o.label+' '+p[o.key]+(o.unit?' '+o.unit:'')).join('　')+'　g = 10 m/s²';
+   test=makeTest(m,p,a);
+   $('#prompt').textContent=modelPrompts[m.id](p);
+   if(m.id==='pulley'&&!a.tau)$('#prompt').textContent='松手后悬块能否拉动桌上的木块？绳中的拉力有多大？';
+   if(m.id==='slide'&&p.v0===0&&p.force&&p.cut&&a.stop===0)$('#prompt').textContent='水平拉力持续 '+p.cut+' s。木块会动吗？实际摩擦力有多大？';
+   $('#parts').innerHTML=a.phases.map((q,i)=>'<button data-time="'+q.start+'" title="定位到该阶段的起点"><b>'+(i+1)+'</b>'+q.title+'</button>').join('');
+   partButtons=[...$('#parts').children];
+   const phased=a.phases;
+   const content=phased.map((q,i)=>'<button data-time="'+q.start+'" class="logrow"><div><span>'+txt(q.start)+' – '+txt(q.end)+' s</span><b>'+q.title+'</b></div><p>'+q.detail+'</p></button>').join('');
+   $('#motionLog').innerHTML='<details id="loglist"><summary>'+icon('clipboard-list')+'逐段分析 <span>共 '+phased.length+' 段</span>'+icon('chevron-down')+'</summary><div class="loglist">'+content+'</div><p>'+(m.id==='belt'?'只研究木块在传送带上的运动。若木块以非零速度离开右端，演示到此结束。':'表中区间为演示时间。最后一段若已静止或持续匀速，演示结束并不改变其状态。')+'</p></details>';
+   rows=[...document.querySelectorAll('.logrow')];
+   $('#parts').classList.toggle('many',phased.length>4);
+ }
+ function render(s){
+   if(!analysis)return;
+   const {model:m,p,t,T}=get();
+   const i=s.phase;
+   const q=analysis.phases[i];if(!q)return;
+   if(stamp===i+'-'+(t>=T))return;stamp=i+'-'+(t>=T);
+   active=i;
+   $('#phasebadge').textContent=t>=T&&m.id==='belt'&&s.v>0?'到达右端':q.title;
+   for(let j=0;j<partButtons.length;j++){
+    partButtons[j].classList.toggle('active',j===i);partButtons[j].setAttribute('aria-pressed',j===i);
+    partButtons[j].classList.toggle('done',j<i);rows[j].classList.toggle('active',j===i)
+   }
+   const el=partButtons[i],r=$('#parts');if(el&&r.scrollWidth>r.clientWidth)r.scrollLeft=el.offsetLeft-(r.clientWidth-el.offsetWidth)/2;
+   $('#phaseInfo').textContent=t>=T?(m.id==='belt'&&s.v>0?'木块到达右端，离带速率为 '+txt(s.v)+' m/s。模型只描述在带上的运动。':analysis.answer):((q.start>0?txt(q.start)+' s 起，':'')+q.detail);
+   $('#nextPhase').textContent=i===partButtons.length-1?(t>=T?'回到起点':'看到结尾'):'下一阶段'
+ }
+ function advance(){
+   if(!analysis)return;
+   const {t,T}=get();jump(t>=T?0:analysis.phases[active+1]?.start??T)
+ }
+ function solution(){
+  if(!analysis)return;
+  const {model:m}=get();
+  const head='<div class="sqGoal"><strong>'+analysis.question+'</strong><p>'+parameters+'</p></div>';
+  const workings='<ol class="workings">'+analysis.steps.map((step,i)=>'<li><b>'+(i+1)+'</b><span>'+step+'</span></li>').join('')+'</ol>';
+  open(m.name+' · 分步解析','<div class="sq">'+head+workings+'<div class="sqAnswer"><b>结论</b><div>'+analysis.answer+'</div></div><p class="sqnote">'+special[m.id]+' 计算使用未舍入的数值，显示结果取近似值。</p><button class="primary" data-act="close">回到实验</button></div>')
+ }
+ function predict(){
+  if(!analysis)return;
+  const {model:m}=get();
+  const html='<div class="sq"><div class="sqGoal"><strong>'+analysis.question+'</strong><p>'+parameters+'</p></div><h3>'+test.label+'</h3><form id="guess"><div class="ansbox"><input type="number" inputmode="'+(test.unit==='段'?'numeric':'decimal')+'" aria-label="填写预测值" placeholder="填写预测值" step="any" min="0"><span>'+test.unit+'</span></div><button type="submit" class="primary">检验答案</button></form><div class="predictRow"><button type="button" id="noStop">'+test.none+'</button><small>'+(test.unit==='段'?'填写整数':'允许 0.01 s 的计算误差')+'</small></div><div id="feedback" aria-live="polite"></div><div class="sqfoot"><button data-act="close" class="blue">返回观察</button><button class="primary" id="readSteps">分步解析</button></div></div>';
+  open(m.name+' · 先预测',html);
+  const el=$('#guess input'),reply=$('#feedback');
+  const check=(v)=>{
+   const correct=v===null?test.value===null:test.value!==null&&Math.abs(v-test.value)<=(test.unit==='段'?0:.010000001);
+   reply.className=correct?'hit':'miss';
+   reply.innerHTML=correct?'<b>答对了</b> '+analysis.answer:'<b>再想一想</b> '+special[m.id]+' 可以修改预测值再试一次。';
+  };
+  $('#guess').onsubmit=e=>{e.preventDefault();if(!Number.isFinite(el.valueAsNumber)||el.valueAsNumber<0||(test.unit==='段'&&!Number.isInteger(el.valueAsNumber))){reply.className='miss';reply.textContent='请输入有效的非负'+(test.unit==='段'?'整数。':'数值。');return}check(el.valueAsNumber)};
+  $('#noStop').onclick=()=>check(null);
+  $('#readSteps').onclick=()=>{close();solution()}
+ }
+ return {init,render,predict,solution,advance}
+};
+
+;
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)], byId=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),round=n=>+n.toFixed(6),fmt=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d);
-const models=[shot,...otherModels],stage=$('#stage'),plot=$('#plot'),ctx=stage.getContext('2d'),graph=plot.getContext('2d'),modal=$('#modal');
+const advancedModels=[forceModels[0],pairModels[0],pairModels[1],rampModel,forceModels[1],forceModels[2]];
+for(const m of advancedModels) m.paint=m.paint||forceDraw[m.id]||pairDraw[m.id];
+const models=[shot,...otherModels,...advancedModels],stage=$('#stage'),plot=$('#plot'),ctx=stage.getContext('2d'),graph=plot.getContext('2d'),modal=$('#modal');
 const svg=path=>'<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>',icon=name=>svg(icons[name]||icons['circle-dot']);
 $$('i[data-ic]').forEach(i=>i.outerHTML=icon(i.dataset.ic));
 const art=[
@@ -1331,9 +2601,29 @@ const art=[
  '<path d="M2 5v14m0-7h3l2-6 3 12 3-12 3 12 2-6h2"/><path d="M21 6v12"/>',
  '<circle cx="6" cy="14" r="4.4"/><circle cx="18" cy="14" r="4.4"/><path d="M12 4v3m-5-2 2 2m8-2-2 2"/>'
 ];
-$('#nav').innerHTML=models.map((m,i)=>'<button data-tab="'+i+'" title="'+m.subtitle+'">'+svg('<g stroke-width="1.65">'+art[i]+'</g>')+m.name+'</button>').join('');
+art.push(
+ '<rect x="3" y="7" width="11" height="10" rx="1.5"/><path d="m4 8 9 8m0-8-9 8M2 20h20M14 12h8m-3-3 3 3-3 3"/>',
+ '<rect x="6" y="4" width="10" height="8" rx="1"/><rect x="2" y="12" width="20" height="5" rx="1"/><path d="M1 20h22m-13-12h3"/>',
+ '<rect x="2" y="11" width="20" height="9" rx="4.5"/><circle cx="6.5" cy="15.5" r="1.7"/><circle cx="17.5" cy="15.5" r="1.7"/><path d="M8 11V5h8v6"/>',
+ '<path d="M1 20h7L22 8M4 16l12-10m0 4V6h-4M21 13l-7 6m0-4v4h4"/>',
+ '<path d="M3 16h12v6M12 9h5a3 3 0 0 1 3 3v3"/><rect x="3" y="6" width="8" height="7" rx="1"/><rect x="18" y="15" width="4" height="6" rx="1"/><circle cx="17" cy="12" r="2"/>',
+ '<path d="M2 6v12m0-6h2l2-5 3 10 3-10 2 5h1M2 20h20"/><rect x="15" y="7" width="7" height="10" rx="1"/>'
+);
+const remembered={advanced:7,basic:0};
+function navFor(i){
+ const mode=models[i].analyze?'advanced':'basic';remembered[mode]=i;
+ document.body.dataset.tier=mode;
+ for(let b of $$('.tiers button')){let on=b.dataset.tier===mode;b.classList.toggle('current',on);b.setAttribute('aria-pressed',on)}
+ const nav=$('#nav');
+ if(nav.dataset.group!==mode){
+   nav.dataset.group=mode;
+   nav.innerHTML=models.map((m,j)=>!!m.analyze!==!!models[i].analyze?'':'<button data-tab="'+j+'" title="'+m.subtitle+'">'+svg('<g stroke-width="1.65">'+art[j]+'</g>')+m.name+'</button>').join('')
+ }
+ $$('#nav button').forEach(el=>{const active=+el.dataset.tab===i;el.classList.toggle('on',active);el.setAttribute('aria-pressed',active);if(active)nav.scrollLeft=el.offsetLeft-(nav.clientWidth-el.offsetWidth)/2})
+}
 let model=shot,p={},t=0,T=0,play=false,frame=0,last=0,state='',samples=[],pointer=false,toastTimer=0,opts={},values=[];
-let lastSource=null;
+let lastSource=null,analysis=null;
+const inquire=makeInquiry({get:()=>({model,p,t,T}),open:openModal,close:closeModal,jump,toast,icon});
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2700)}
 function openModal(title,html){pause();$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;modal.setAttribute('aria-labelledby','modalTitle');modal.showModal();$('#modalBody').scrollTop=0}
 function closeModal(){modal.close()}
@@ -1373,11 +2663,12 @@ function pin(){
 }
 function select(i,config=null,time=0){
  pause();setPin(null);model=models[i]||models[0];p=config?{...config}:defaults();
- $$('#nav button').forEach((el,k)=>{el.classList.toggle('on',k===i);el.setAttribute('aria-pressed',k===i);if(k===i){let nav=$('#nav');nav.scrollLeft=el.offsetLeft-nav.offsetLeft-(nav.clientWidth-el.offsetWidth)/2}});
+ navFor(i);if(location.hash||i!==7){try{history.replaceState(null,'','#'+model.id)}catch{}}
+ $('#inputs').dataset.sliders=model.params.length;
  stage.setAttribute('aria-label',model.name+'仿真，'+model.subtitle);
  document.title=model.name+' · 力学实验室';document.body.dataset.model=model.id;
  paramsUI();lesson();
- $('#variable').innerHTML=model.graphs.map((o,k)=>'<option value="'+k+'">'+o.label+' – 时间</option>').join('');
+ $('#variable').innerHTML=model.graphs.map((o,k)=>'<option value="'+k+'">'+(o.extraKey?o.label+' / '+o.extraLabel:o.label)+' – 时间</option>').join('');
  let hues=['#276cf5','#0baa89','#f28a31','#8760db'];
  let names=model===shot?['move-horizontal','move-vertical','gauge','arrow-up-right']:['ruler','gauge','zap','activity'];
  $('#metrics').innerHTML=model.metrics.map((o,j)=>'<div class="metric" style="--hue:'+hues[j]+'"><label>'+icon(names[j])+o.label+'</label><div class="number"><b></b><small>'+o.unit+'</small></div></div>').join('');
@@ -1399,9 +2690,20 @@ function landmarks(){
 }
 function restart(time=0){
  pause();T=model.duration(p);t=clamp(time,0,T);
- updateParams();landmarks();$('#total').textContent=fmt(T);
+ analysis=model.analyze?model.analyze(p):null;
+ updateParams();inquire.init(analysis);if(!analysis)landmarks();$('#total').textContent=fmt(T);
  samples=Array.from({length:351},(_,i)=>({t:T*i/350,s:model.sample(p,T*i/350)}));
- if(model.id==='collision'){const tc=4/p.u1;samples.splice(200,1,{t:tc,s:model.sample(p,tc-1e-8)},{t:tc,s:model.sample(p,tc)})}
+ if(analysis||model.id==='collision'){
+   const cuts=analysis?[...analysis.phases.slice(1).map(q=>q.start),T]:[4/p.u1];
+   samples=samples.filter(a=>!cuts.some(v=>Math.abs(a.t-v)<1e-10));
+   for(const x of cuts){
+    const right=model.sample(p,x),left=model.sample(p,Math.max(0,x-1e-9));
+    if(model.graphs.some(o=>Math.abs(right[o.key]-left[o.key])>1e-5))samples.push({t:x,s:left,side:'切换前'});
+    samples.push({t:x,s:right,side:'切换后'})
+   }
+   samples.sort((a,b)=>a.t-b.t);
+ }
+ legend();
  draw()
 }
 function updateStatus(){
@@ -1420,51 +2722,72 @@ function draw(){
  let s=model.sample(p,t);
  if(stage.width&&stage.height){
  ctx.setTransform(stage.width/1000,0,0,stage.height/480,0,0);sky(ctx);
- if(model===shot)paintShot(ctx,p,s,t,T,opts);else paintOther(ctx,model.id,p,s,t,T,opts)
+ if(analysis)model.paint(ctx,p,s,t,T,opts,analysis);else if(model===shot)paintShot(ctx,p,s,t,T,opts);else paintOther(ctx,model.id,p,s,t,T,opts)
  }
  values.forEach((v,i)=>{let o=model.metrics[i],str=fmt(s[o.key],o.digits);if(v.textContent!==str)v.textContent=str;v.style.fontSize=str.length>7?'1.22rem':''});
  $('#elapsed').textContent=fmt(t);let el=$('#seek');el.value=T?t/T*10000:0;range(el);el.setAttribute('aria-valuetext',fmt(t)+' 秒');
- updateStatus();plotGraph(s)
+ updateStatus();if(analysis)inquire.render(s);plotGraph(s)
 }
 function refit(){if(!model||!samples.length)return;resize(stage,true);resize(plot);draw()}
 function display(){for(let name of ['path','vector','guide'])opts[name]=byId(name).checked}
+function legend(){
+ const o=model.graphs[+$('#variable').value||0],row=$('#comparison');
+ row.hidden=!o.extraKey;row.innerHTML=o.extraKey?'<span>'+o.label+'</span><span>'+o.extraLabel+'</span>':''
+}
 function plotGraph(s){
  const o=model.graphs[+$('#variable').value||0],k=o.key,c=graph,w=plot.clientWidth,h=plot.clientHeight;
  if(!w||!h)return;c.setTransform(plot.width/w,0,0,plot.height/h,0,0);c.clearRect(0,0,w,h);
- let min=0,max=0;for(let a of samples){min=Math.min(min,a.s[k]);max=Math.max(max,a.s[k])}
+ const keys=o.extraKey?[k,o.extraKey]:[k];
+ let min=0,max=0;for(let a of samples)for(const key of keys){min=Math.min(min,a.s[key]);max=Math.max(max,a.s[key])}
  if(min===max){max=1;min=-1}
  const left=49,right=w-18,top=26,bot=h-27,x=a=>left+(right-left)*a/(T||1),y=v=>bot-(bot-top)*(v-min)/(max-min);
  const line=(x0,y0,x1,y1,col,l=1)=>{c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.strokeStyle=col;c.lineWidth=l;c.stroke()};
- c.font='12px "Segoe UI", "Microsoft YaHei", sans-serif';c.fillStyle='#687f99';c.textBaseline='middle';c.textAlign='left';c.fillText(o.label+' ('+o.unit+')',left,9);
+ c.font='12px "Segoe UI", "Microsoft YaHei", sans-serif';c.fillStyle='#687f99';c.textBaseline='middle';c.textAlign='left';c.fillText((o.extraKey?'两者对比':o.label)+' ('+o.unit+')',left,9);
  c.textAlign='right';c.fillText('t (s)',right,9);let nx=w<450?4:6;
  for(let i=0;i<=4;i++){let v=min+i*(max-min)/4,d=y(v);line(left,d,right,d,'#e6ecf4');c.fillText((+v.toPrecision(3)).toString(),left-7,d)}
  c.textAlign='center';
  for(let i=0;i<=nx;i++){let a=i*T/nx,d=x(a);line(d,top,d,bot,'#edf1f6');c.fillText((+a.toFixed(T<.2?3:2)).toString(),d,bot+15)}
  line(left,y(0),right,y(0),'#b4c4d6');line(left,top,left,bot,'#b4c4d6');
- const trace=(full)=>{c.beginPath();c.moveTo(left,y(samples[0].s[k]));for(let a of samples){if(!full&&a.t>t)break;c.lineTo(x(a.t),y(a.s[k]))}if(!full)c.lineTo(x(t),y(s[k]))};
- c.save();c.lineCap='round';c.lineJoin='round';trace(true);c.setLineDash([5,5]);c.strokeStyle='#75a4ff';c.lineWidth=2;c.stroke();c.setLineDash([]);
- trace(false);c.strokeStyle='#2263ef';c.lineWidth=2.6;c.stroke();c.lineTo(x(t),bot);c.lineTo(left,bot);c.closePath();c.fillStyle='#3174ff13';c.fill();
- c.setLineDash([3,3]);line(x(t),top,x(t),bot,'#8aade8',1.2);c.setLineDash([]);c.beginPath();c.arc(x(t),y(s[k]),5.5,0,Math.PI*2);c.fillStyle='#2362ed';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.restore();
+ if(analysis){
+   c.save();
+   for(let i=0;i<analysis.phases.length;i++){
+     const q=analysis.phases[i];
+     if(s.phase===i){c.fillStyle='#3375ff0b';c.fillRect(x(q.start),top,x(q.end)-x(q.start),bot-top)}
+     if(i>0){c.setLineDash([4,4]);line(x(q.start),top,x(q.start),bot,'#e29d56',1.25)}
+   }c.restore();
+ }
+ c.save();c.lineCap='round';c.lineJoin='round';
+ for(let j=0;j<keys.length;j++){
+   const key=keys[j],hue=j?'#e56622':'#2263ef';
+   const trace=(full)=>{c.beginPath();c.moveTo(left,y(samples[0].s[key]));for(let a of samples){if(!full&&a.t>t)break;c.lineTo(x(a.t),y(a.s[key]))}if(!full)c.lineTo(x(t),y(s[key]))};
+   trace(true);c.setLineDash(j?[2,6]:[6,5]);c.strokeStyle=j?'#ec925d':'#75a4ff';c.lineWidth=2;c.stroke();c.setLineDash([]);
+   trace(false);c.strokeStyle=hue;c.lineWidth=j?2.1:3;c.stroke();
+   if(keys.length===1){c.lineTo(x(t),y(0));c.lineTo(left,y(0));c.closePath();c.fillStyle='#3174ff13';c.fill()}
+ }
+ c.setLineDash([3,3]);line(x(t),top,x(t),bot,'#8aade8',1.2);c.setLineDash([]);
+ keys.forEach((key,j)=>{c.beginPath();c.arc(x(t),y(s[key]),j?4:6,0,Math.PI*2);c.fillStyle=j?'#e56622':'#2362ed';c.fill();c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke()});c.restore();
 }
 function pause(){cancelAnimationFrame(frame);play=false;if(samples.length)updateStatus()}
-function tick(now){if(!play)return;t=Math.min(T,t+Math.max(0,Math.min(.125,(now-last)/1000))*+$('#rate').value);last=now;if(t>=T)play=false;draw();if(play)frame=requestAnimationFrame(tick)}
+function tick(now){if(!play)return;let end=Math.min(T,t+Math.max(0,Math.min(.125,(now-last)/1000))*+$('#rate').value);
+ if(analysis&&$('#autopause').checked){const q=analysis.phases.find(q=>q.start>t&&q.start<=end);if(q){end=q.start;play=false}}
+ t=end;last=now;if(t>=T)play=false;draw();if(play)frame=requestAnimationFrame(tick)}
 function toggle(){if(!T)return;if(play){pause();return}if(t>=T)t=0;play=true;last=performance.now();draw();frame=requestAnimationFrame(tick)}
 function jump(tm){pause();t=clamp(tm,0,T);draw()}
 function seekPlot(e){let r=plot.getBoundingClientRect();jump(T*(e.clientX-r.left-49)/Math.max(r.width-67,1))}
 plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);pointer=true;seekPlot(e)};plot.onpointermove=e=>{if(pointer)seekPlot(e)};plot.onlostpointercapture=()=>pointer=false;
-$('#seek').oninput=e=>jump(+e.target.value/10000*T);$('#variable').onchange=draw;$('#opts').onchange=()=>{display();draw()};
+$('#seek').oninput=e=>jump(+e.target.value/10000*T);$('#variable').onchange=()=>{legend();draw()};$('#opts').onchange=()=>{display();draw()};
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='力学实验室-'+model.name+'-'+name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function series(){let fields=[...model.graphs];for(let m of model.metrics)if(!fields.some(q=>q.key===m.key))fields.push(m);
- let data=['时间(s),'+fields.map(m=>m.label+'('+m.unit+')').join(',')];for(let a of samples)data.push([round(a.t),...fields.map(m=>round(a.s[m.key]))].join(','));download(new Blob(['\uFEFF'+data.join('\r\n')],{type:'text/csv;charset=utf-8'}),'运动数据.csv')}
+ let data=['时间(s),阶段,采样位置,'+fields.map(m=>m.label+'('+m.unit+')').join(',')];for(let a of samples)data.push([round(a.t),analysis?.phases[a.s.phase]?.title||model.name,a.side||'',...fields.map(m=>round(a.s[m.key]))].join(','));download(new Blob(['\uFEFF'+data.join('\r\n')],{type:'text/csv;charset=utf-8'}),'运动数据.csv')}
 function photo(){
  let copy=document.createElement('canvas');copy.width=1800;copy.height=1066;let c=copy.getContext('2d');c.fillStyle='white';c.fillRect(0,0,1800,1066);c.drawImage(stage,0,0,1800,864);c.fillStyle='#18314e';c.font='bold 36px "Microsoft YaHei",sans-serif';c.fillText('力学实验室   /   '+model.name+'     t = '+fmt(t)+' s',48,920);c.font='28px "Microsoft YaHei",sans-serif';c.fillStyle='#425674';c.fillText(model.params.map(o=>o.label+' '+p[o.key]+' '+o.unit).join('      '),48,978);let s=model.sample(p,t);c.fillText(model.metrics.map(o=>o.label+' '+fmt(s[o.key],o.digits)+' '+o.unit).join('      '),48,1030);let title=fmt(t)+'s.png';copy.toBlob(b=>b&&download(b,title))
 }
-function zoom(){let on=document.body.classList.toggle('focus');$('#expand').innerHTML=icon(on?'minimize':'maximize');$('#expand').title=on?'退出放大 (Esc)':'放大实验';$('#expand').setAttribute('aria-label',$('#expand').title);for(const el of $$('header,nav,.settings,.results,.teaching'))el.inert=on;refit()}
+function zoom(){let on=document.body.classList.toggle('focus');$('#expand').innerHTML=icon(on?'minimize':'maximize');$('#expand').title=on?'退出放大 (Esc)':'放大实验';$('#expand').setAttribute('aria-label',$('#expand').title);for(const el of $$('header,.catalog,#problem,.settings,.results,.teaching'))el.inert=on;refit()}
 function teach(){const on=document.body.classList.toggle('classroom');$('#teach').setAttribute('aria-pressed',on);$('#teach').innerHTML=icon(on?'shrink':'presentation')+'<span>'+(on?'退出课堂':'课堂模式')+'</span>';if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});refit()}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('classroom'))teach()});
-function help(){openModal('使用帮助','<div class="help"><p><b>从一个实验开始</b>选择上方实验和一组预设。拖动滑杆，或点数值直接输入。更改物理参数会回到起点。抛体运动可用“轨迹对比”固定一条紫色参考线，改变条件后两条轨迹使用相同的比例尺。小屏上可左右滑动实验栏。</p><p><b>观察运动</b>空格键播放或暂停，R 回到起点，左右方向键每次移动 0.05 秒。拖动时间轴或图像可以跳到任意时刻。曲线的虚线段表示预测结果。</p><p><b>控制变量</b>在实时数据旁点击“记录数据”，改变一个参数再做一次。打开实验记录，比较读数、恢复现场或导出表格。记录仅保存在当前浏览器中。</p><p><b>投屏与讲解</b>课堂模式会放大文字并尝试全屏，场景右上角可单独放大画面或保存截图。按 Esc 退出放大。图中物体大小及矢量长度仅供示意，请以实时数据为准。</p></div>')}
-const actions={pin,book:reader.book,records:reader.records,save:reader.save,play:toggle,reset:()=>jump(0),step:()=>jump(t+.05),defaults:()=>{setPin(null);p=defaults();restart()},series,photo,teach,expand:zoom,close:closeModal,help};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.act)actions[d.act]?.();if(d.time!=null){jump(+d.time);if($("#sim").getBoundingClientRect().top < -50)$("#sim").scrollIntoView({block:"start"})}if(d.tab!=null)select(+d.tab);if(d.preset!=null){p={...model.presets[+d.preset].values};restart()}if(d.choice!=null)answer(+d.choice)});
+function help(){openModal('使用帮助','<div class="help"><p><b>进阶模型</b>点击“先预测”，根据当前参数作答。勾选“分段暂停”后，动画会在撤力、共速、反向等阶段切换时自动暂停。此时显示切换后的受力状态。橙色竖虚线标出运动阶段的分界。点击“分步解析”可检查计算过程。</p><p><b>从一个实验开始</b>选择上方实验和一组预设。拖动滑杆，或点数值直接输入。更改物理参数会回到起点。抛体运动可用“轨迹对比”固定一条紫色参考线，改变条件后两条轨迹使用相同的比例尺。小屏上可左右滑动实验栏。</p><p><b>观察运动</b>空格键播放或暂停，R 回到起点，左右方向键每次移动 0.05 秒。拖动时间轴或图像可以跳到任意时刻。曲线的虚线段表示预测结果。</p><p><b>控制变量</b>在实时数据旁点击“记录数据”，改变一个参数再做一次。打开实验记录，比较读数、恢复现场或导出表格。记录仅保存在当前浏览器中。</p><p><b>投屏与讲解</b>课堂模式会放大文字并尝试全屏，场景右上角可单独放大画面或保存截图。按 Esc 退出放大。图中物体大小及矢量长度仅供示意，请以实时数据为准。</p></div>')}
+const actions={predict:inquire.predict,solution:inquire.solution,next:inquire.advance,pin,book:reader.book,records:reader.records,save:reader.save,play:toggle,reset:()=>jump(0),step:()=>jump(t+.05),defaults:()=>{setPin(null);p=defaults();restart()},series,photo,teach,expand:zoom,close:closeModal,help};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.tier){if(d.tier!==document.body.dataset.tier)select(remembered[d.tier]);return}if(d.act)actions[d.act]?.();if(d.time!=null){jump(+d.time);if($("#sim").getBoundingClientRect().top < -50)$("#sim").scrollIntoView({block:"start"})}if(d.tab!=null)select(+d.tab);if(d.preset!=null){p={...model.presets[+d.preset].values};restart()}if(d.choice!=null)answer(+d.choice)});
 document.addEventListener('keydown',e=>{if(modal.open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='Escape'){if(document.body.classList.contains('focus'))zoom();else if(document.body.classList.contains('classroom'))teach();return}
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
  if(e.code==='Space'){if(e.target.tagName==='BUTTON'&&e.target!==$('#play')&&e.target.matches(':focus-visible'))return;e.preventDefault();if(!e.repeat)toggle()}
@@ -1472,7 +2795,10 @@ document.addEventListener('keydown',e=>{if(modal.open||e.metaKey||e.ctrlKey||e.a
  if(e.key.toLowerCase()==='r')jump(0)
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-display();select(0);refit();let ro=new ResizeObserver(refit);ro.observe(stage);ro.observe(plot)
+function route(){let i=models.findIndex(m=>m.id===location.hash.slice(1));select(i<0?7:i)}
+window.addEventListener('hashchange',route);display();route();refit();let ro=new ResizeObserver(refit);ro.observe(stage);ro.observe(plot)
 })();
+
 </script>
 </body></html>
+
