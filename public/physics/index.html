@@ -1,0 +1,1478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fc">
+<meta name="description" content="高中物理力学仿真实验。通过七个交互实验调节运动参数，观察轨迹，分析图像，记录并比较实验数据。">
+<title>力学实验室 · 高中物理仿真实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%232267ee'/%3E%3Cellipse cx='20' cy='20' rx='17' ry='7' fill='none' stroke='white' stroke-width='2' transform='rotate(-35 20 20)'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%23ffbc53'/%3E%3C/svg%3E">
+<style>:root{font-size:16px;--ink:#14263f;--text:#294059;--muted:#63758c;--primary:#2362ed;--line:#e4eaf2;--bluewash:#edf4ff;--track:#e7edf5;--shadow:0 2px 5px #1c3b6505,0 4px 16px #30496905;--pad:clamp(19px,1.72vw,28px)}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:400 1rem/1.55 "Inter","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}button,select,input{font:inherit;color:inherit}button,select,label,input[type=range],input[type=checkbox]{cursor:pointer;-webkit-tap-highlight-color:transparent}button{border:0;background:transparent;padding:0;display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:9px;white-space:nowrap;font-weight:500;transition:.15s ease}button:enabled:hover{color:var(--primary);background:#eef4ff}button:enabled:active{transform:translateY(1px)}button:disabled{opacity:.38;cursor:default}input,select{margin:0}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4386f6a6;outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.35}h1{font-size:1.38rem;letter-spacing:.035em}h2{font-size:1.13rem;display:flex;align-items:center;gap:9px}h2 svg{color:var(--primary);width:21px;height:21px}h3{font-size:1rem}svg{display:block;flex-shrink:0}.ico{width:1.22em;height:1.22em;display:inline-block;vertical-align:middle;flex:none}.wrap{width:min(92.2%,1432px);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}.head,.brand,.headlinks,.panelhead,.transport,.transportBtns,.progress,.graphswitch,#opts,.modalHead{display:flex;align-items:center}.head{height:74px;justify-content:space-between}.brand{gap:10px;white-space:nowrap}.course{color:#5a7090;font-size:.91rem;font-weight:500;padding:0 0 0 15px;margin-left:5px;border-left:1px solid #ced7e5;line-height:18px}.headlinks{gap:clamp(12px,1.65vw,26px)}.headlinks button{height:38px;color:#364961;font-size:.95rem;position:relative;padding:0 4px}.headlinks button:last-child{font-size:1.1rem;color:#56708b}.headlinks .outline{border:1px solid #dbe3ef;padding:0 15px;background:white}.vr{height:22px;width:1px;background:#e0e6ef}#dot{background:#fd8336;width:7px;height:7px;border-radius:10px;position:absolute;top:6px;right:-5px}
+nav{display:flex;align-items:center;gap:clamp(5px,1.1vw,18px);margin:22px 0;overflow:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 auto;gap:10px;padding:0 15px;color:#42536b;height:48px;font-size:1rem;border-radius:12px;font-weight:550}nav button svg{width:27px;height:27px}nav button:enabled:hover{background:#e3ecfc}nav button.on,nav button.on:enabled:hover,.primary,.primary:enabled:hover{background:var(--primary);color:white;font-weight:600}.primary:enabled:hover{background:#1654df}.primary{padding:0 18px;height:42px}nav button.on{background:linear-gradient(115deg,#3374fc,#215bea);box-shadow:inset 0 0 0 1px #245bea19}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,26.6vw,403px);gap:20px;padding-bottom:40px;align-items:stretch}.panel{background:white;border:1px solid #e3eaf1;box-shadow:var(--shadow);border-radius:18px;min-width:0;overflow:hidden}.settings,.results,.teaching{padding:var(--pad)}.panelhead,.modalHead{justify-content:space-between}h2 .ico{width:22px;height:22px}.smallLink{font-size:.88rem;color:var(--muted);gap:5px;min-height:26px}.smallLink:enabled:hover{background:none}.smallLink .ico{width:16px;height:16px}.blue{color:var(--primary)}.simulator{display:flex;flex-direction:column}.scene{background:#b1e3fc;position:relative;isolation:isolate;flex:1;aspect-ratio:1000/480;width:100%;min-height:390px;overflow:hidden}#stage{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}.status,.sceneTools{display:flex;align-items:center;position:absolute;top:17px;z-index:1;gap:8px}.status,.sceneTools button{background:#ffffffed;border:1px solid #fff9;box-shadow:0 2px 6px #29436e0b;color:#264057}.status{left:18px;border-radius:100px;padding:6px 13px;font-size:.86rem;pointer-events:none;gap:8px}.status b{font-weight:550}.status span{background:#14b87b;width:8px;height:8px;border-radius:50%}.status[data-state=paused] span{background:#ff932c}.status[data-state=finished] span{background:var(--primary)}.status[data-state=playing] span{box-shadow:0 0 0 4px #2adb9229}.sceneTools{right:17px}.sceneTools button,.square{width:36px;height:36px;border-radius:10px}.sceneTools .ico{width:19px;height:19px}.transport{height:80px;gap:18px;padding:0 var(--pad);flex:none}.transportBtns{gap:10px}.transportBtns button{height:42px}.transportBtns .primary{min-width:106px;box-shadow:0 3px 8px #2061f324;border-radius:11px;gap:8px}.transportBtns .primary .ico{width:17px;height:17px;fill:white}.transportBtns .square,.graphswitch .square{border:1px solid #dce4f0;color:#364e68;width:42px}.transportBtns .square .ico{width:18px;height:18px}.progress{gap:14px;flex:1;min-width:90px}.time,.number b,.num,.coord{font-variant-numeric:tabular-nums}.time{font-size:.92rem;color:#61738b;white-space:nowrap}.time b{color:var(--ink);font-weight:600}.time span:first-of-type{margin:0 5px;color:#a5b1c1}.speed{position:relative;flex:none}.speed select{width:100%;height:38px;appearance:none;background:white;border:1px solid #dce4f0;border-radius:9px;padding:0 32px 0 13px;font-weight:550;font-size:.92rem;color:#283b58}.speed .ico{width:15px;height:15px;position:absolute;right:10px;top:calc(50% - 7px);pointer-events:none}
+input[type=range]{--pct:0%;--h:6px;--thumb:17px;display:block;appearance:none;width:100%;min-width:10px;height:24px;background:linear-gradient(90deg,var(--primary) 0 var(--pct),var(--track) var(--pct) 100%) center/100% var(--h) no-repeat;clip-path:inset(0 0 round 4px);overflow:visible;cursor:pointer}input[type=range]::-webkit-slider-thumb{appearance:none;width:var(--thumb);height:var(--thumb);border-radius:100%;border:2px solid var(--primary);background:white;box-shadow:0 2px 5px #09449b25}input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:100%;border:2px solid var(--primary);background:white}input[type=range]:active::-webkit-slider-thumb{border-width:4px}input#seek{--thumb:15px;--h:5px}#seek::-webkit-slider-thumb{background:var(--primary);border-color:white;box-shadow:0 0 0 1px #2462f218,0 1px 4px #205bed50}
+.settings{display:flex;flex-direction:column}.segments{display:flex;gap:3px;padding:4px;background:#f0f4f9;border-radius:10px;margin:18px 0 14px}.segments button{flex:1;height:31px;color:#53667e;border-radius:7px;font-size:.88rem;padding:0 4px;white-space:normal}.segments .on,.segments .on:enabled:hover{background:#fff;color:var(--primary);box-shadow:0 1px 4px #1b36541a;font-weight:650}#inputs{display:flex;flex-direction:column;justify-content:space-evenly;gap:9px;flex:1}.row{display:flex;align-items:center;justify-content:space-between;color:#233956;margin-bottom:5px;font-weight:550;font-size:.96rem}.sym{font:italic 1.02rem Georgia,serif;color:#65778e;margin-left:4px}.num{width:87px;padding:2px 5px;border:1px solid #e0e8fa;display:flex;height:30px;align-items:center;justify-content:center;gap:5px;font-size:.9rem;color:#4d6382;background:#f5f8ff;border-radius:7px;font-weight:500}.num input{min-width:0;width:38px;max-width:56px;padding:0;border:0;text-align:right;color:#1b59e0;background:none;font-weight:650;appearance:textfield}.num input::-webkit-inner-spin-button,.num input::-webkit-outer-spin-button{appearance:none;margin:0}.num:focus-within{outline:2px solid #347aff80}.num input:focus{outline:none}.num span{font-size:.79rem;white-space:nowrap}.displayopts{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}.displayopts h3{font-size:.94rem;margin-bottom:12px}#opts{justify-content:space-between;gap:5px}#opts label{font-size:.87rem;color:#3e5370;display:flex;align-items:center;gap:6px;white-space:nowrap}input[type=checkbox]{accent-color:var(--primary);width:16px;height:16px}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:22px 0 24px}.metric{padding-left:clamp(15px,2vw,36px);border-left:1px solid var(--line)}.metric:first-child{padding-left:0;border:0}.metric label{display:flex;align-items:center;color:#576a83;gap:7px;cursor:auto;font-size:.91rem}.metric label .ico{color:var(--hue)}.number{margin-top:4px;line-height:1.3;white-space:nowrap}.number b{font-size:clamp(1.32rem,1.9vw,1.85rem);letter-spacing:-.03em;font-weight:650}.number small{color:#6b7e95;font-size:.85rem;margin-left:6px}.graphtop{border-top:1px solid var(--line);padding-top:18px}.graphswitch{gap:10px}.graphswitch .square{width:36px;height:36px}.graphswitch .speed select{height:36px}#plot{width:100%;height:210px;display:block;touch-action:none;cursor:crosshair;margin-top:15px}.plotinfo{display:flex;color:#647791;align-items:center;gap:16px;font-size:.81rem;margin-top:6px}.plotinfo span{display:flex;align-items:center;gap:5px}.plotinfo b{border-top:2px solid var(--primary);width:18px}.plotinfo span:nth-child(2) b{border-top-style:dashed;opacity:.7}.plotinfo span:last-child{margin-left:auto}.teaching h2 .ico{color:#f79418}#lesson{padding-top:16px;line-height:1.72}#lesson>p{font-size:1rem;font-weight:550}.steps{margin:12px 0 18px;padding:0;list-style:none}.steps li{font-size:.93rem;display:flex;align-items:baseline;gap:10px;color:#465d78;margin:9px 0}.steps b{font-size:.8rem;background:#ecf3ff;border-radius:50%;color:var(--primary);width:22px;line-height:22px;text-align:center;flex:none}.quiz{border-top:1px solid var(--line);padding-top:16px}.quiz>p{color:var(--primary);font-size:.89rem;font-weight:600}.quiz h3{font-size:.97rem;line-height:1.6;margin:5px 0 10px}.choice{font-size:.9rem;border:1px solid #dee6f1;color:#415573;white-space:normal;padding:9px 12px;width:100%;text-align:left;justify-content:flex-start;margin:3px 0}.choice.right{background:#e4faf0;border-color:#9ee3cf;color:#04755e}.choice.wrong{background:#fff0eb;border-color:#ffd0c1;color:#c64b24}.explain{font-size:.9rem;color:#355782;background:#edf5ff;border-radius:9px;padding:12px;margin-top:8px}
+
+dialog{width:min(720px,94vw);padding:0;max-height:86dvh;border:0;border-radius:18px;color:var(--ink);box-shadow:0 20px 75px #0b20433b}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#11274555;backdrop-filter:blur(4px)}.modalHead{padding:16px 22px;border-bottom:1px solid var(--line)}#modalBody{padding:24px;overflow:auto;overscroll-behavior:contain}.help p{margin-bottom:15px;color:#455973}.help b{display:block;color:var(--ink);margin-bottom:4px}#toast{position:fixed;z-index:40;pointer-events:none;bottom:28px;left:50%;width:max-content;max-width:90%;padding:10px 18px;color:white;background:#14263fef;border-radius:12px;box-shadow:0 5px 20px #13264518;transform:translate(-50%,18px);transition:all .2s;opacity:0;font-size:.92rem}#toast.show{transform:translate(-50%,0);opacity:1}body:has(dialog[open]),body.focus{overflow:hidden}
+body.focus #sim{position:fixed;z-index:7;inset:0;border:0;border-radius:0;background:#102439;justify-content:center;align-items:center}body.focus .scene{width:min(100vw,calc((100dvh - 80px) * 2.08333));min-height:0;flex:0 0 auto;aspect-ratio:1000/480}body.focus .transport{width:100%;background:white;position:absolute;bottom:0;max-width:none;justify-content:center;padding-inline:max(20px,calc((100vw - 1300px)/2))}body.focus #sim{padding-bottom:80px}
+body.classroom{--pad:22px;background:#eaf1fb}body.classroom .wrap{width:96%;max-width:1740px}body.classroom .layout{grid-template-columns:minmax(0,1fr) clamp(330px,25vw,450px);gap:16px}body.classroom .head{height:56px}body.classroom nav{margin:12px 0}body.classroom #teach{color:white;background:var(--primary);border:0}body.classroom .headlinks>button:not(#teach),body.classroom .vr{display:none}body.classroom .row,body.classroom .steps li,body.classroom .metric label{font-size:1.12rem}body.classroom .number b{font-size:clamp(1.55rem,2.25vw,2.4rem)}
+@media(min-width:1500px){.row{margin-bottom:8px}.segments{margin-block:20px 15px}.segments button{height:34px}.displayopts{padding-top:19px;margin-top:18px}#inputs{gap:12px}}
+@media(max-width:1200px){.wrap{width:94%}.layout,body.classroom .layout{gap:15px;grid-template-columns:minmax(0,1fr) 330px}nav button{padding:0 9px;gap:8px}nav{gap:6px;margin:17px 0}.transport{padding:0 17px;gap:12px;height:74px}.transportBtns{gap:8px}.progress{gap:10px}.transportBtns .primary{min-width:84px;padding:0 12px}.time{font-size:.84rem}.metric label{font-size:.87rem}.scene{min-height:365px}.settings{padding:17px 19px}.segments{margin:13px 0 9px}.displayopts{margin-top:10px;padding-top:12px}.displayopts h3{margin-bottom:8px}#inputs{gap:6px}.row{margin-bottom:1px}.number small{margin-left:4px}.metric{padding-left:13px}}
+@media(max-width:1000px){.layout,body.classroom .layout{grid-template-columns:minmax(0,1fr) 298px}.settings{padding:16px 14px}.scene{min-height:315px}.transport{flex-wrap:wrap;justify-content:space-between;padding:10px 16px;gap:5px;height:96px}.progress{order:-1;flex:0 0 100%}.transportBtns button{height:40px}.transportBtns .primary{min-width:94px}.course{display:none}.head{height:64px}#opts label{font-size:.8rem}.segments button{font-size:.83rem}.panelhead h2{font-size:1.02rem}#metrics{grid-template-columns:1fr 1fr;gap:18px 0}.metric:nth-child(3){border:0;padding-left:0}.metric:nth-child(even){padding-left:23px}.time{font-size:.87rem}.metric label{font-size:.92rem}body.focus #sim{padding-bottom:96px}body.focus .scene{width:min(100vw,calc((100dvh - 96px) * 2.08333))}}
+@media(max-width:860px){.layout,body.classroom .layout{grid-template-columns:1fr;gap:14px}.settings{padding:20px}.scene{min-height:0;aspect-ratio:1000/480;flex:0 0 auto}.transport{flex-wrap:nowrap;gap:12px;height:72px}.progress{order:0;flex:1}.segments button{height:33px;font-size:.95rem}#inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 30px;margin:8px 0}.displayopts{display:flex;align-items:center;gap:24px}.displayopts h3{margin:0}#opts{gap:24px;justify-content:flex-start}#opts label{font-size:.9rem}.headlinks{gap:14px}.headlinks button{font-size:.91rem}.headlinks .outline{padding:0 11px}.vr{display:none}nav{margin:14px 0}nav button{padding:0 15px;height:44px;font-size:.95rem}.metric label{font-size:.9rem}.simulator{min-height:0}.settings{order:0}#metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metric:nth-child(3){border-left:1px solid var(--line);padding-left:14px}.metric:nth-child(even){padding-left:14px}.headlinks button:last-child{display:none}body.focus #sim{padding-bottom:72px}body.focus .scene{width:min(100vw,calc((100dvh - 72px) * 2.08333))}}
+@media(max-width:650px){:root{--pad:16px}.wrap,body.classroom .wrap{width:94%}.headlinks{gap:7px}.headlinks button:not(.outline) span{display:none}.headlinks button{height:34px;width:34px}.headlinks .ico{font-size:1rem}.headlinks .outline{width:auto;padding:0 9px;gap:5px;font-size:.8rem}.brand svg{width:34px;height:34px}.brand{gap:5px}h1{font-size:1.13rem}.head{height:59px}#dot{top:4px;right:1px}.layout,body.classroom .layout{gap:12px}nav{margin:12px 0;gap:4px;width:103%;padding-right:12px;scroll-snap-type:x proximity}nav button{height:38px;font-size:.9rem;padding:0 11px;gap:6px;border-radius:9px;scroll-snap-align:start}nav button svg{width:21px;height:21px}.transport,body.focus .transport{flex-wrap:wrap;justify-content:space-between;gap:4px;padding:7px 14px 12px;height:92px}.progress{order:-1;flex:0 0 100%}.transportBtns{gap:8px}.transportBtns button{height:39px}.sceneTools,.status{top:8px;gap:5px}.sceneTools{right:9px}.sceneTools button{width:29px;height:29px;border-radius:8px}.sceneTools .ico{width:16px;height:16px}.status{left:9px;font-size:.75rem;padding:3px 9px}.status span{width:6px;height:6px}.panel{border-radius:14px}body.focus #sim{padding-bottom:92px}body.focus .scene{width:min(100vw,calc((100dvh - 92px) * 2.08333))}.settings{padding:16px}.segments{margin:13px 0}.segments button{height:30px;font-size:.86rem}#inputs{display:flex;gap:10px;margin:0}.row{font-size:.91rem}.settings input[type=range]{--h:5px;--thumb:17px}.displayopts{margin-top:12px;padding-top:12px;gap:7px}.displayopts h3{display:none}#opts{gap:8px;justify-content:space-between;width:100%}#opts label{font-size:.86rem}.num input{font-size:16px}.number b{font-size:1.35rem}#metrics{grid-template-columns:1fr 1fr;padding:16px 0 19px}.metric:nth-child(3){border:0;padding-left:0}.metric:nth-child(even){padding-left:20px}#plot{height:190px}.plotinfo{font-size:.76rem;gap:10px}.graphtop .speed select{font-size:.84rem;max-width:41vw;padding-left:7px}.graphswitch{gap:6px}.modalHead{padding:12px 14px}#modalBody{padding:16px}body.classroom .row{font-size:.98rem}}
+@media(max-width:380px){.headlinks{gap:3px}.headlinks .outline .ico{display:none}.headlinks .outline{padding:0 7px}.transportBtns button.primary{min-width:76px}.transportBtns{gap:6px}.time{font-size:.8rem}.transportBtns button.square{width:36px}.displayopts #opts label{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+nav button .ico{width:25px;height:25px}.headlinks button .ico{width:19px;height:19px}.sceneTools #pin{width:auto;padding:0 11px;font-size:.85rem;gap:5px}.sceneTools #pin[aria-pressed=true]{background:#f5edff;color:#7340ba}body:not([data-model=projectile]) #pin{display:none}
+@media(max-width:1100px) and (min-width:1001px){.scene{min-height:0}.settings{padding:13px 17px}.settings .segments{margin:7px 0 6px}.settings .segments button{height:28px}.row{margin:0}.num{height:27px}#inputs{gap:3px}.displayopts{display:flex}.displayopts h3{display:none}#opts{width:100%}}
+@media(max-width:1000px) and (min-width:861px){.scene{min-height:0}.settings{padding:14px}.displayopts h3{display:none}.settings .segments{margin:8px 0 6px}.settings .segments button{height:28px}.row{margin:0}.num{height:26px}#inputs{gap:4px}}
+@media(max-width:650px){nav button .ico{width:20px;height:20px}.sceneTools #pin{font-size:.76rem;padding:0 8px}.sceneTools #pin svg{display:none}.sceneTools{gap:5px}.sceneTools button{width:28px;height:28px}.headlinks button .ico{width:18px;height:18px}}
+
+#keys{display:flex;align-items:center;gap:18px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:.9rem;color:#51677e}#keys strong{display:flex;align-items:center;gap:6px;flex:none;font-weight:550}#keys strong svg{color:var(--primary)}#keys div{display:flex;flex:1;gap:9px}#keys button{background:#f3f7ff;border:1px solid #e2ecfe;color:#2154a3;flex:1;font-size:.87rem;min-height:39px;padding:6px 9px;flex-wrap:wrap;gap:4px 9px}#keys button:hover{background:#e6f0ff;border-color:#97b8f7}#keys span{font-variant-numeric:tabular-nums;color:#5e718d;font-size:.85rem}#sim{scroll-margin-top:10px}
+@media(min-width:861px){body:not(.focus) .scene{min-height:0;flex:0 0 auto}body:not(.focus) .transport{flex:1 0 auto;min-height:74px}}
+@media(max-width:920px){#keys{display:block}#keys div{margin-top:10px}}
+@media(max-width:600px){#keys{margin-top:17px;padding-top:12px}#keys button{flex-direction:column;gap:1px;font-size:.82rem;padding-inline:3px}#keys div{gap:6px}}
+@media(max-width:430px){#pin span{display:none}.sceneTools #pin{padding:0;width:28px}.sceneTools #pin svg{display:block}}
+
+
+.rd-book,.rd-log{font-variant-numeric:tabular-nums;line-height:1.6}
+.rd-bar,.rd-title,.rd-actions,.rd-note h3,.rd-title b{display:flex;align-items:center;gap:10px}
+.rd-bar,.rd-actions{justify-content:space-between}
+.rd-bar{flex-wrap:wrap}
+.rd-menu{position:relative;display:inline-block}
+.rd-menu select{height:40px;padding:0 42px 0 14px;background:#fff;appearance:none;border:1px solid #d6e1ef;border-radius:10px;font-weight:600}
+.rd-menu svg{position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.rd-active,.rd-csv{font-size:.88rem;color:var(--primary);font-weight:600;background:#edf4ff;border-radius:9px;padding:5px 12px}
+.rd-csv{height:40px;gap:6px}
+.rd-log .rd-csv:enabled:hover{background:#dfeaff}
+.rd-intro{margin:17px 0;color:#344c65}
+.rd-book dl,.rd-card dl{margin:0}
+.rd-book dl{border-top:1px solid var(--line)}
+.rd-book dl div{padding:16px 0}
+.rd-book dl div+div{border-top:1px solid var(--line)}
+.rd-book dt{font:600 1.35rem/1.45 "Cambria Math",Cambria,Georgia,serif;color:#1d55cc;overflow-wrap:anywhere}
+.rd-book dd{margin:5px 0 0;color:#354e69}
+.rd-note{background:#fff8e8;border-radius:12px;padding:16px 18px;margin-top:5px;color:#725025}
+.rd-note h3{gap:6px;color:#9e600a}
+.rd-note p{margin-top:6px;font-size:.95rem}
+.rd-empty{display:grid;justify-items:center;gap:14px;text-align:center;padding:35px 12px 45px}
+.rd-empty>svg{width:52px;height:52px;color:var(--primary);background:#edf4ff;border-radius:15px;padding:11px}
+.rd-empty p{max-width:23em;color:var(--muted);margin-bottom:8px}
+.rd-info{font-size:.88rem;color:var(--muted);margin:14px 0}
+.rd-card{padding:16px 18px 12px;border:1px solid #dbe4f1;border-radius:14px}
+.rd-card+.rd-card{margin-top:14px}
+.rd-title{flex-wrap:wrap}
+.rd-title time{font-size:.82rem;color:var(--muted);margin-left:auto}
+.rd-title b{font-size:.9rem;color:var(--primary);gap:4px}
+.rd-title svg{width:16px;height:16px}
+.rd-card>p{color:#526984;margin:9px 0 12px;overflow-wrap:anywhere;font-size:.9rem;word-break:normal}
+.rd-card dl{background:#f4f7fc;display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:10px;padding:12px}
+.rd-card dt{font-size:.875rem;color:#536982}
+.rd-card dd{margin:0;font-size:1.1rem;font-weight:650;overflow-wrap:anywhere}
+.rd-card dd span{font-weight:450;color:var(--muted);font-size:.82rem}
+.rd-actions{margin-top:8px;font-size:.9rem;flex-wrap:wrap}
+.rd-actions button{min-height:32px}
+.rd-actions .rd-danger,.rd-actions .rd-danger:hover{color:#c63229}
+.rd-actions span{margin-right:auto}
+@media(max-width:580px){
+  .rd-card{padding:14px 12px 8px}
+  .rd-card dl{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 12px}
+  .rd-title{gap:6px}
+  .rd-title time{font-size:.78rem}
+  .rd-note{padding:13px}
+  .rd-menu select,.rd-csv{height:38px}
+  .rd-menu select{padding:0 32px 0 10px;font-size:.92rem}
+  .rd-csv{padding:0 10px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+<div class="brand"><svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true">
+<g stroke="#245ef1" stroke-width="3.1"><ellipse cx="24" cy="24" rx="21" ry="8.5" transform="rotate(35 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="8.5" transform="rotate(-35 24 24)"/></g><circle cx="24" cy="24" r="4" fill="#2460f0"/><circle cx="38.4" cy="11" r="4.9" fill="#ff912f" stroke="white" stroke-width="1.6"/></svg>
+<h1>力学实验室</h1><span class="course">高中物理</span></div>
+<div class="headlinks">
+<button data-act="book" title="公式手册"><i data-ic="book-open"></i><span>公式手册</span></button>
+<button data-act="records" title="实验记录"><i data-ic="notebook-tabs"></i><span>实验记录</span><b id="dot" hidden></b></button>
+<div class="vr"></div><button data-act="teach" id="teach" class="outline" aria-pressed="false"><i data-ic="presentation"></i><span>课堂模式</span></button>
+<button data-act="help" title="使用帮助" aria-label="使用帮助"><i data-ic="circle-help"></i></button>
+</div>
+</div></header>
+<main class="wrap">
+<nav id="nav" aria-label="力学实验"></nav>
+<div class="layout">
+<section class="panel simulator" aria-label="仿真区域" id="sim">
+<div class="scene">
+<canvas width="1000" height="480" id="stage">请使用支持 Canvas 的浏览器。</canvas>
+<div class="status"><span></span><b id="state">准备就绪</b></div>
+<div class="sceneTools"><button id="pin" data-act="pin" aria-pressed="false" title="固定当前轨迹，再改变参数进行对比"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"><path d="M2 19h20M3 16Q12 -9 21 16M3 16Q12 3 21 16" /></svg><span>轨迹对比</span></button><button data-act="photo" aria-label="保存实验截图" title="保存实验截图"><i data-ic="camera"></i></button><button data-act="expand" aria-label="放大实验" title="放大实验" id="expand"><i data-ic="maximize"></i></button></div>
+</div>
+<div class="transport">
+<div class="transportBtns"><button class="primary" id="play" data-act="play"></button>
+<button data-act="reset" title="回到起点 (R)" aria-label="回到起点" class="square"><i data-ic="rotate-ccw"></i></button>
+<button data-act="step" title="单步前进 0.05 秒" aria-label="单步前进" class="square"><i data-ic="step-forward"></i></button></div>
+<div class="progress"><input type="range" min="0" max="10000" value="0" id="seek" aria-label="实验时间轴">
+<div class="time"><b id="elapsed">0.00</b><span>/</span><span id="total"></span> s</div></div>
+<label class="speed"><select aria-label="播放速度" id="rate"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option></select><i data-ic="chevron-down"></i></label>
+</div>
+</section>
+<section class="panel settings" aria-label="实验设置">
+<div class="panelhead"><h2><i data-ic="sliders-horizontal"></i>参数设置</h2><button class="smallLink" data-act="defaults" title="重置本实验参数"><i data-ic="rotate-ccw"></i>恢复默认</button></div>
+<div class="segments" id="presets"></div>
+<div id="inputs"></div>
+<div class="displayopts"><h3>显示选项</h3><div id="opts">
+<label><input type="checkbox" id="path" checked>运动轨迹</label>
+<label><input type="checkbox" id="vector" checked>矢量</label>
+<label><input type="checkbox" id="guide" checked>辅助标注</label>
+</div></div>
+</section>
+<section class="panel results">
+<div class="panelhead"><h2><i data-ic="activity"></i>实时数据</h2><button class="smallLink blue" data-act="save"><i data-ic="bookmark-plus"></i>记录数据</button></div>
+<div id="metrics"></div>
+<div class="panelhead graphtop"><h2><i data-ic="chart-spline"></i>运动图像</h2><div class="graphswitch"><label class="speed"><select id="variable" aria-label="图像纵轴"></select><i data-ic="chevron-down"></i></label><button class="square" data-act="series" aria-label="下载图像数据" title="下载整段运动数据 CSV"><i data-ic="download"></i></button></div></div>
+<canvas id="plot" aria-label="运动随时间的图像，可拖动定位实验时刻"></canvas>
+<div class="plotinfo"><span><b></b>已运动</span><span><b></b>预测</span><span>拖动图线可定位时刻</span></div><div id="keys"></div>
+</section>
+<section class="panel teaching"><div class="panelhead"><h2><i data-ic="lightbulb"></i>实验探究</h2><button class="smallLink blue" data-act="book">查看公式</button></div>
+<div id="lesson"></div></section>
+</div>
+</main>
+<dialog id="modal"><div class="modalHead"><h2 id="modalTitle"></h2><button data-act="close" aria-label="关闭" class="square"><i data-ic="x"></i></button></div><div id="modalBody"></div></dialog>
+<div id="toast" role="status"></div>
+<script>/*
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+window.icons={"book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","notebook-tabs":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M15 2v20\"/><path d=\"M15 7h5\"/><path d=\"M15 12h5\"/><path d=\"M15 17h5\"/>","presentation":"<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","sliders-horizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","maximize":"<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>","minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","step-forward":"<path d=\"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z\"/><path d=\"M3 4v16\"/>","chevron-down":"<path d=\"m6 9 6 6 6-6\"/>","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","bookmark-plus":"<path d=\"M12 7v6\"/><path d=\"M15 10H9\"/><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>","chart-spline":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","refresh-ccw":"<path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\"/><path d=\"M16 16h5v5\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","fullscreen":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><rect width=\"10\" height=\"8\" x=\"7\" y=\"8\" rx=\"1\"/>","shrink":"<path d=\"m15 15 6 6m-6-6v4.8m0-4.8h4.8\"/><path d=\"M9 19.8V15m0 0H4.2M9 15l-6 6\"/><path d=\"M15 4.2V9m0 0h4.8M15 9l6-6\"/><path d=\"M9 4.2V9m0 0H4.2M9 9 3 3\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","flask-conical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","square-function":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><path d=\"M9 17c2 0 2.8-1 2.8-2.8V10c0-2 1-3.3 3.2-3\"/><path d=\"M9 11.2h5.7\"/>","scan-line":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","focus":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","move-horizontal":"<path d=\"m18 8 4 4-4 4\"/><path d=\"M2 12h20\"/><path d=\"m6 8-4 4 4 4\"/>","move-vertical":"<path d=\"M12 2v20\"/><path d=\"m8 18 4 4 4-4\"/><path d=\"m8 6 4-4 4 4\"/>","clock-3":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>","ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>","orbit":"<path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/>","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>","mountain":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"/>","mail-check":"<path d=\"M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/><path d=\"m16 19 2 2 4-4\"/>","weight":"<circle cx=\"12\" cy=\"5\" r=\"3\"/><path d=\"M6.5 8a2 2 0 0 0-1.905 1.46L2.1 18.5A2 2 0 0 0 4 21h16a2 2 0 0 0 1.925-2.54L19.4 9.5A2 2 0 0 0 17.48 8Z\"/>","magnet":"<path d=\"m12 15 4 4\"/><path d=\"M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z\"/><path d=\"m5 8 4 4\"/>","wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\"/><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\"/><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\"/>","arrow-up-right":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","waves":"<path d=\"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/>","sigma":"<path d=\"M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>","circle-dot":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>","badge-check":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","expand":"<path d=\"m15 15 6 6\"/><path d=\"m15 9 6-6\"/><path d=\"M21 16v5h-5\"/><path d=\"M21 8V3h-5\"/><path d=\"M3 16v5h5\"/><path d=\"m3 21 6-6\"/><path d=\"M3 8V3h5\"/><path d=\"M9 9 3 3\"/>","atom":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><path d=\"M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z\"/><path d=\"M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z\"/>","book-marked":"<path d=\"M10 2v8l3-3 3 3V2\"/><path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","list-restart":"<path d=\"M21 5H3\"/><path d=\"M7 12H3\"/><path d=\"M7 19H3\"/><path d=\"M12 18a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L11 14\"/><path d=\"M11 10v4h4\"/>"};
+;
+window.makeReader = ({models, openModal, closeModal, toast, getCurrent, restore, icon}) => {
+  const host = document.getElementById('modalBody'), dot = document.getElementById('dot');
+  const key = 'motionLab.v1.samples';
+  const catalog = new Map(models.map(m => [m.id, m]));
+  let persistent = true, filter = '', list = [];
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const unit = col => col.unit ? ' ('+col.unit+')' : '';
+  const round = (v, n=2) => (+v.toFixed(n) || 0).toFixed(n);
+  const stamp = (ms, full=false) => {
+    const date = new Date(ms), pad = n => String(n).padStart(2, '0');
+    const part = pad(date.getMonth()+1)+'-'+pad(date.getDate())+' '+pad(date.getHours())+':'+pad(date.getMinutes());
+    return full ? date.getFullYear()+'-'+part+':'+pad(date.getSeconds()) : part;
+  };
+  // Only keep validated numbers. Text, units and calculated values always come from the model.
+  function validate(item) {
+    const model = catalog.get(item?.id);
+    if (!model || !Number.isSafeInteger(item.at) || item.at<0 || item.at>253402300799999 ||
+        !Number.isFinite(item.t) || item.t<0 || !item.p) return null;
+    const p = {};
+    for (const col of model.params) {
+      const n = item.p[col.key];
+      if (!Number.isFinite(n) || n<col.min || n>col.max) return null;
+      p[col.key] = n;
+    }
+    const duration = model.duration(p);
+    if (!Number.isFinite(duration) || item.t > duration + 1e-8) return null;
+    const t = Math.min(duration,item.t), state = model.sample(p,t);
+    if (!model.metrics.every(col => Number.isFinite(state[col.key]))) return null;
+    return {id:model.id, at:item.at, p, t};
+  }
+  const mark = () => {dot.hidden = !list.length;};
+  function load() {
+    if (!persistent) return;
+    try {
+      const raw = localStorage.getItem(key);
+      const items = raw ? JSON.parse(raw) : [];
+      list = Array.isArray(items) ? items.map(validate).filter(Boolean) : [];
+    } catch { persistent = false; }
+    mark();
+  }
+  function commit() {
+    if (persistent) {
+      try { localStorage.setItem(key,JSON.stringify(list)); }
+      catch { persistent=false; }
+    }
+    mark();
+  }
+  load();
+  window.addEventListener('storage', e => {
+    if (persistent && (e.key === key || e.key === null)) {
+      load();
+      if (host.querySelector('.rd-log')) renderLog();
+    }
+  });
+  function save() {
+    load();
+    const {model,p,t} = getCurrent();
+    const entry = validate({id:model.id,p,t,at:Date.now()});
+    if (!entry) {toast('当前数据无效，请恢复默认参数后再试');return;}
+    list.unshift(entry);
+    commit();
+    toast(persistent ? '已记录 '+model.name+' · '+round(t)+' s' : '仅本次打开有效，请在关闭网页前导出 CSV');
+  }
+  const menu = (label,action,value,all=false) =>
+    '<label class="rd-menu"><select aria-label="'+label+'" data-reader-select="'+action+'">'+
+      (all?'<option value="">全部实验</option>':'')+
+      models.map(m=>'<option value="'+esc(m.id)+'"'+(value===m.id?' selected':'')+'>'+esc(m.name)+'</option>').join('')+
+      '</select>'+icon('chevron-down')+'</label>';
+  const btn = (action,txt,cls='',idx='') => '<button type="button" class="'+cls+'" data-reader="'+action+'" data-index="'+idx+'">'+txt+'</button>';
+  function renderBook(id, initial=false) {
+    const model = catalog.get(id), lesson=model.lesson, isActive=getCurrent().model.id===id;
+    const html='<section class="rd-book">'+
+      '<div class="rd-bar">'+menu('公式所属实验','book',id)+
+        (isActive ? '<span class="rd-active">当前实验</span>' : btn('self','回到当前实验','smallLink blue'))+'</div>'+
+      '<p class="rd-intro">'+esc(lesson.goal)+'</p>'+
+      '<dl>'+lesson.formulas.map(f=>'<div><dt>'+esc(f.expr)+'</dt><dd>'+esc(f.desc)+'</dd></div>').join('')+'</dl>'+
+      '<div class="rd-note"><h3>'+icon('lightbulb')+'模型说明</h3><p>'+esc(lesson.note)+'</p></div></section>';
+    if (initial) openModal('公式手册',html);
+    else { host.innerHTML = html; host.querySelector('select').focus({preventScroll:true}); }
+    host.scrollTop=0;
+  }
+  const book = () => renderBook(getCurrent().model.id,true);
+  const filtered = () => filter ? list.filter(v => v.id===filter) : list;
+  function card(entry,idx) {
+    const {p,t,at,id}=entry, m=catalog.get(id), data=m.sample(p,t);
+    const settings = m.params.map(c=>esc(c.symbol || c.label)+' = '+p[c.key]+(c.unit?' '+esc(c.unit):'')).join('　');
+    const metrics=m.metrics.map(c=>'<div><dt>'+esc(c.label)+'</dt><dd>'+round(data[c.key],c.digits)+' <span>'+esc(c.unit)+'</span></dd></div>').join('');
+    return '<article class="rd-card"><div class="rd-title"><h3>'+esc(m.name)+'</h3><b>'+icon('timer')+round(t)+' s</b><time>'+stamp(at)+'</time></div>'+
+      '<p>'+settings+'</p><dl>'+metrics+'</dl>'+
+      '<div class="rd-actions">'+btn('ask',icon('trash-2')+'删除','smallLink',idx)+
+      btn('restore',icon('list-restart')+'恢复现场','blue smallLink',idx)+'</div></article>';
+  }
+  function renderLog(initial=false) {
+    const rows=filtered();
+    const top = '<div class="rd-bar">'+menu('按实验筛选记录','filter',filter,true)+
+      '<button type="button" class="rd-csv" data-reader="csv" '+(rows.length?'':'disabled')+'>'+icon('download')+'导出 CSV</button></div>';
+    const info = '<p class="rd-info" role="status">共 '+rows.length+' 条'+(persistent?' · 数据保存在当前浏览器':' · 无法写入本地存储，关闭网页前请先导出')+'</p>';
+    const empty = '<div class="rd-empty">'+icon('clipboard-list')+'<h3>还没有'+(filter?'该实验的':'')+'记录</h3>'+
+      '<p>在「实时数据」中点击「记录数据」，保存当前时刻的实验参数和测量值。</p>'+
+      btn('exit','返回实验','primary')+'</div>';
+    const html = '<section class="rd-log">'+top+info+(rows.length?rows.map(card).join(''):empty)+'</section>';
+    if (initial) openModal('实验记录',html);
+    else host.innerHTML=html;
+  }
+  function records() {
+    load(); filter=''; renderLog(true); host.scrollTop=0;
+  }
+  // One numeric column per physical quantity, so a spreadsheet can plot the observations.
+  function csv() {
+    const rows = filtered();
+    if (!rows.length) return;
+    const columns = new Map();
+    const records = rows.map(v=>{
+      const m=catalog.get(v.id), sample=m.sample(v.p,v.t), cells=new Map();
+      for(const [scope,defs,values] of [['参数',m.params,v.p],['测量',m.metrics,sample]]) {
+        for(const c of defs) {
+          const title=scope+' · '+c.label+unit(c);
+          columns.set(title,true);
+          cells.set(title,+values[c.key].toPrecision(12));
+        }
+      }
+      return {name:m.name,time:v.t,date:stamp(v.at,true),cells};
+    });
+    const header=[...columns.keys()];
+    const lines=[['记录时间','实验','时刻 (s)',...header],...records.map(r=>[r.date,r.name,+r.time.toPrecision(12),...header.map(c=>r.cells.get(c)??'')])];
+    const cell = v => typeof v==='number'? String(v) : '"'+String(v).replace(/^([=+@\-\t\r])/,"'$1").replace(/"/g,'""')+'"';
+    const blob=new Blob(['\ufeff',lines.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=(catalog.get(filter)?.name || '力学')+'实验记录_'+stamp(Date.now(),true).slice(0,10)+'.csv';
+    host.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  host.addEventListener('change',event=>{
+    const select = event.target;
+    if (select.dataset.readerSelect==='book') renderBook(select.value);
+    if (select.dataset.readerSelect==='filter') {
+      filter=select.value; renderLog(); host.scrollTop=0;
+      host.querySelector('select').focus({preventScroll:true});
+    }
+  });
+  host.addEventListener('click',event=>{
+    const b=event.target.closest('button[data-reader]');
+    if (!b) return;
+    const action=b.dataset.reader;
+    if (action==='self') return renderBook(getCurrent().model.id);
+    if (action==='csv') return csv();
+    if (action==='exit') return closeModal();
+    const idx=Number(b.dataset.index), entry=filtered()[idx];
+    if (!entry) return;
+    if (action==='restore') {
+      closeModal(); restore(entry.id,{...entry.p},entry.t);
+      toast('已恢复 '+catalog.get(entry.id).name+' · '+round(entry.t)+' s');
+    }
+    if (action==='ask') {
+      const bar=b.closest('.rd-actions');
+      bar.innerHTML='<span>删除此记录？</span>'+btn('cancel','取消','smallLink',idx)+btn('delete','确认删除','smallLink rd-danger',idx);
+      bar.querySelector('button').focus({preventScroll:true});
+    }
+    if (action==='cancel' || action==='delete') {
+      const pos=host.scrollTop;
+      if (action==='delete') { list.splice(list.indexOf(entry),1); commit(); }
+      renderLog(); host.scrollTop=pos;
+      const next=host.querySelector('[data-reader="ask"][data-index="'+idx+'"]') || host.querySelector('select');
+      next.focus({preventScroll:true});
+    }
+  });
+  return {book,records,save};
+};
+
+;
+// SI units. Angles supplied by sliders are in degrees unless identified as angular velocity.
+(() => {
+  'use strict';
+  const { PI, sin, cos, sqrt, min, max } = Math;
+  const rad = deg => deg * PI / 180;
+  const param = (key, label, symbol, min, max, step, value, unit) =>
+    ({ key, label, symbol, min, max, step, value, unit });
+  const measure = (key, label, unit, digits = 2) => ({ key, label, unit, digits });
+  const preset = (name, values) => ({ name, values });
+  const gravity = () => param('g', '重力加速度', 'g', 1.6, 15, 0.1, 9.8, 'm/s²');
+  const mass = (key = 'mass', label = '物体质量', symbol = 'm', value = 1) =>
+    param(key, label, symbol, 0.5, 5, 0.1, value, 'kg');
+  const durationOfSlide = p => {
+    const a = slideAcceleration(p);
+    return a > 0 ? min(12, sqrt(2 * p.length / a)) : 4;
+  };
+  const slideAcceleration = p => {
+    const angle = rad(p.angle);
+    const net = sin(angle) - p.mu * cos(angle);
+    // Treat equality as static, including round-off at e.g. 45° and mu=1.
+    return net > 1e-12 ? p.g * net : 0;
+  };
+  const pendulumOmega = p => sqrt(p.g / p.length);
+  const springOmega = p => sqrt(p.k / p.mass);
+
+  const linear = {
+    id: 'linear', name: '直线运动', subtitle: '改变初速度和加速度，观察小车如何转向',
+    params: [
+      param('v0', '初速度', 'v₀', -10, 10, 0.5, 2, 'm/s'),
+      param('a', '加速度', 'a', -4, 4, 0.1, 1, 'm/s²'),
+      param('duration', '观察时长', 'T', 4, 12, 1, 6, 's')
+    ],
+    presets: [
+      preset('匀加速运动', { v0: 2, a: 1, duration: 6 }),
+      preset('匀速行驶', { v0: 4, a: 0, duration: 6 }),
+      preset('减速再返回', { v0: 6, a: -2, duration: 6 })
+    ],
+    duration: p => p.duration,
+    sample(p, t) {
+      const { v0, a } = p;
+      const x = v0 * t + 0.5 * a * t * t;
+      const v = v0 + a * t;
+      const turn = a ? -v0 / a : -1;
+      // The distance travelled counts both legs when a reversal occurs.
+      const distance = turn > 0 && t > turn
+        ? Math.abs(v0 * turn / 2) + Math.abs(v * (t - turn) / 2)
+        : Math.abs(x);
+      return { x, v, a, distance };
+    },
+    metrics: [
+      measure('x', '位移', 'm'), measure('v', '速度', 'm/s'),
+      measure('a', '加速度', 'm/s²'), measure('distance', '路程', 'm')
+    ],
+    graphs: [
+      measure('x', '位移', 'm'), measure('v', '速度', 'm/s'),
+      measure('a', '加速度', 'm/s²'), measure('distance', '路程', 'm')
+    ],
+    lesson: {
+      goal: '通过小车的往返运动，区分速度和加速度的方向，比较位移与路程。',
+      steps: [
+        '选择“匀速行驶”，比较前后两个相等时间段内的位移。',
+        '选择“减速再返回”，在第 3 秒暂停，观察此时的速度和加速度。',
+        '继续到第 6 秒，对照位移和路程，解释小车回到起点时两个读数为何不同。'
+      ],
+      formulas: [
+        { expr: 'v = v₀ + at', desc: '速度图像的斜率等于加速度，速度的正负表示运动方向。' },
+        { expr: 'x = v₀t + ½at²', desc: '从原点出发，速度图像与时间轴围成的有向面积等于位移。' }
+      ],
+      note: '规定向右为正。速度与加速度反向时物体减速，同向时物体加速。转向前后两段路程要分别取位移的绝对值再相加。',
+      question: '小车以 6 m/s 向右出发，加速度为 −2 m/s²。第 3 秒末它的状态怎样？',
+      choices: ['速度和加速度都为零', '速度为零，加速度向左', '速度向左，加速度向右'],
+      answer: 1,
+      explanation: '第 3 秒末 v = 6 − 2 × 3 = 0，加速度仍为 −2 m/s²。此后小车向左运动。'
+    }
+  };
+
+  const incline = {
+    id: 'incline', name: '斜面运动', subtitle: '调节倾角和摩擦，找出滑块开始下滑的条件',
+    params: [
+      param('angle', '斜面倾角', 'θ', 5, 60, 1, 30, '°'),
+      param('mu', '摩擦因数', 'μ', 0, 1, 0.01, 0.2, ''),
+      param('length', '斜面长度', 'L', 2, 12, 0.5, 8, 'm'),
+      gravity()
+    ],
+    presets: [
+      preset('粗糙斜面', { angle: 30, mu: 0.2, length: 8, g: 9.8 }),
+      preset('光滑斜面', { angle: 30, mu: 0, length: 8, g: 9.8 }),
+      preset('临界静止', { angle: 45, mu: 1, length: 8, g: 9.8 })
+    ],
+    duration: durationOfSlide,
+    sample(p, t) {
+      const theta = rad(p.angle);
+      const a = slideAcceleration(p);
+      const s = min(p.length, 0.5 * a * t * t);
+      const normal = p.g * cos(theta);
+      const friction = min(p.mu * normal, p.g * sin(theta));
+      return {
+        s, a, v: a * t, x: s * cos(theta), y: (p.length - s) * sin(theta),
+        moving: +(a > 0), normal, friction
+      };
+    },
+    metrics: [
+      measure('s', '沿面位移', 'm'), measure('v', '速度', 'm/s'),
+      measure('a', '加速度', 'm/s²'), measure('friction', '摩擦力', 'N')
+    ],
+    graphs: [
+      measure('s', '沿面位移', 'm'), measure('v', '速度', 'm/s'),
+      measure('y', '离地高度', 'm'), measure('a', '加速度', 'm/s²')
+    ],
+    lesson: {
+      goal: '沿斜面和垂直斜面分解重力，判断滑块能否从静止开始下滑。',
+      steps: [
+        '选择“光滑斜面”，记录 30° 时的加速度，比较它与重力加速度的大小。',
+        '换成“粗糙斜面”，保持倾角不变，观察摩擦力和到达底端的时间。',
+        '选择“临界静止”，把倾角从 45° 调到 46°，看滑块能否开始运动。'
+      ],
+      formulas: [
+        { expr: 'N = mg cosθ', desc: '滑块没有垂直斜面的加速度，支持力与重力的垂直分量平衡。' },
+        { expr: 'tanθ ≤ μ', desc: '重力沿斜面的分量未超过最大静摩擦力，滑块保持静止。' },
+        { expr: 'a = g(sinθ − μ cosθ)', desc: '开始下滑后，沿斜面向下取正，滑动摩擦力大小为 μN。' }
+      ],
+      note: '滑块质量为 1 kg，从斜面顶端静止释放。模型取最大静摩擦因数与动摩擦因数相同。滑动至底端即停止演示，最长观察 12 秒，静止时观察 4 秒。',
+      question: '斜面倾角为 30°，摩擦因数为 0.8，从静止释放后会怎样？',
+      choices: ['保持静止', '沿斜面向下加速', '沿斜面向上加速'],
+      answer: 0,
+      explanation: 'tan 30° 约为 0.577，小于 0.8。静摩擦力恰好抵消沿斜面向下的重力分量。'
+    }
+  };
+
+  const circle = {
+    id: 'circle', name: '圆周运动', subtitle: '比较速度和向心力的方向，探索半径的影响',
+    params: [
+      param('r', '轨道半径', 'r', 1, 6, 0.1, 3, 'm'),
+      param('omega', '角速度', 'ω', 0.5, 4, 0.1, 1.5, 'rad/s'),
+      mass()
+    ],
+    presets: [
+      preset('匀速绕行', { r: 3, omega: 1.5, mass: 1 }),
+      preset('半径加倍', { r: 6, omega: 1.5, mass: 1 }),
+      preset('角速度加倍', { r: 3, omega: 3, mass: 1 })
+    ],
+    duration: p => 4 * PI / p.omega,
+    sample(p, t) {
+      const angle = p.omega * t;
+      const x = p.r * cos(angle), y = p.r * sin(angle);
+      const speed = p.r * p.omega, ac = speed * p.omega;
+      return {
+        x, y, angle, speed, ac, force: p.mass * ac, period: 2 * PI / p.omega,
+        vx: -p.omega * y, vy: p.omega * x,
+        ax: -(p.omega ** 2) * x, ay: -(p.omega ** 2) * y
+      };
+    },
+    metrics: [
+      measure('angle', '转过角度', 'rad'), measure('speed', '线速度大小', 'm/s'),
+      measure('ac', '向心加速度', 'm/s²'), measure('force', '向心力', 'N')
+    ],
+    graphs: [
+      measure('x', '横坐标', 'm'), measure('y', '纵坐标', 'm'),
+      measure('vx', '水平速度', 'm/s'), measure('vy', '竖直速度', 'm/s')
+    ],
+    lesson: {
+      goal: '观察速度方向的连续变化，用控制变量法研究向心加速度和半径、角速度的关系。',
+      steps: [
+        '选择“匀速绕行”，分别在圆的右端和最高点暂停，比较速度方向。',
+        '选择“半径加倍”，与第一次比较，记录线速度大小和向心加速度的变化。',
+        '选择“角速度加倍”，与第一次比较，检验向心力是否变成原来的四倍。'
+      ],
+      formulas: [
+        { expr: 'v = ωr', desc: '速度沿圆周切线方向，线速度大小等于角速度乘以半径。' },
+        { expr: 'a = v²/r = ω²r', desc: '向心加速度指向圆心，速度方向不断改变。' },
+        { expr: 'F = mω²r', desc: '匀速圆周运动的合力提供向心力，始终与瞬时速度垂直。' }
+      ],
+      note: '从最右端逆时针运动两周。坐标原点是圆心，横轴向右、纵轴向上。比较不同半径时要说明保持角速度还是线速度大小不变。',
+      question: '保持质量和半径不变，角速度加倍，向心力变为原来的多少倍？',
+      choices: ['2 倍', '8 倍', '4 倍'],
+      answer: 2,
+      explanation: '向心力 F = mω²r。角速度乘以 2，平方后向心力就乘以 4。'
+    }
+  };
+
+  const pendulum = {
+    id: 'pendulum', name: '单摆运动', subtitle: '比较不同摆长和重力环境中的单摆周期',
+    params: [
+      param('length', '摆长', 'L', 0.5, 3, 0.1, 1, 'm'),
+      param('angle', '初始摆角', 'θ₀', 2, 10, 1, 8, '°'),
+      gravity()
+    ],
+    presets: [
+      preset('地球单摆', { length: 1, angle: 8, g: 9.8 }),
+      preset('长摆实验', { length: 2, angle: 8, g: 9.8 }),
+      preset('月球单摆', { length: 1, angle: 8, g: 1.6 })
+    ],
+    duration: p => 4 * PI / pendulumOmega(p),
+    sample(p, t) {
+      const omega = pendulumOmega(p), phase = omega * t;
+      const angle = p.angle * cos(phase), theta = rad(angle);
+      const v = -p.length * omega * rad(p.angle) * sin(phase);
+      return {
+        angle, theta, period: 2 * PI / omega, v, a: -p.g * theta,
+        x: p.length * sin(theta), y: p.length * (1 - cos(theta)),
+        vx: v * cos(theta), vy: v * sin(theta)
+      };
+    },
+    metrics: [
+      measure('angle', '摆角', '°'), measure('v', '切向速度', 'm/s'),
+      measure('a', '切向加速度', 'm/s²'), measure('period', '周期', 's')
+    ],
+    graphs: [
+      measure('angle', '摆角', '°'), measure('v', '切向速度', 'm/s'),
+      measure('a', '切向加速度', 'm/s²'), measure('y', '上升高度', 'm', 4)
+    ],
+    lesson: {
+      goal: '在小角度近似下观察单摆运动，辨别摆长、重力加速度和初始摆角对周期的影响。',
+      steps: [
+        '选择“地球单摆”，从最右侧静止释放，记录相邻两次回到最右侧的时间间隔。',
+        '选择“长摆实验”，比较摆长加倍前后的周期，计算两者的比值。',
+        '选择“月球单摆”，对比相同摆长在地球和月球上的周期，再单独改变初始摆角。'
+      ],
+      formulas: [
+        { expr: 'T ≈ 2π√(L/g)', desc: '在小角度近似下，周期随摆长的平方根增大，随重力加速度的平方根减小。' },
+        { expr: 'θ ≈ θ₀ cos(2πt/T)', desc: '以竖直向下为零摆角，向右为正，从右侧最高点静止释放。' },
+        { expr: 'aₜ = −g sinθ ≈ −gθ', desc: '近似式中的摆角须用弧度。切向加速度总是指向平衡位置。' }
+      ],
+      note: '摆长取悬点到摆球质心的距离。采用小角度近似，初始摆角限制在 2° 到 10°，忽略空气阻力和悬线质量。最低点切向加速度为零，向心加速度仍存在。',
+      question: '在同一地点，若要把小角度单摆的周期变为原来的两倍，应怎样改变摆长？',
+      choices: ['变为原来的两倍', '变为原来的四倍', '减为原来的一半'],
+      answer: 1,
+      explanation: '由 T ≈ 2π√(L/g) 可知，周期与摆长的平方根成正比，摆长应变为原来的四倍。'
+    }
+  };
+
+  const spring = {
+    id: 'spring', name: '弹簧振子', subtitle: '观察简谐运动中动能与弹性势能的转化',
+    params: [
+      mass(), param('k', '劲度系数', 'k', 5, 50, 1, 10, 'N/m'),
+      param('amp', '振幅', 'A', 0.1, 1, 0.05, 0.5, 'm')
+    ],
+    presets: [
+      preset('简谐振动', { mass: 1, k: 10, amp: 0.5 }),
+      preset('振幅加倍', { mass: 1, k: 10, amp: 1 }),
+      preset('更硬的弹簧', { mass: 1, k: 40, amp: 0.5 })
+    ],
+    duration: p => 4 * PI / springOmega(p),
+    sample(p, t) {
+      const omega = springOmega(p);
+      const x = p.amp * cos(omega * t), v = -p.amp * omega * sin(omega * t);
+      const force = -p.k * x;
+      const kinetic = 0.5 * p.mass * v * v, potential = 0.5 * p.k * x * x;
+      return { x, v, force, a: force / p.mass, period: 2 * PI / omega, kinetic, potential,
+        energy: 0.5 * p.k * p.amp * p.amp };
+    },
+    metrics: [
+      measure('x', '位移', 'm'), measure('v', '速度', 'm/s'),
+      measure('kinetic', '动能', 'J', 3), measure('potential', '弹性势能', 'J', 3)
+    ],
+    graphs: [
+      measure('x', '位移', 'm'), measure('v', '速度', 'm/s'),
+      measure('kinetic', '动能', 'J', 3), measure('potential', '弹性势能', 'J', 3)
+    ],
+    lesson: {
+      goal: '观察水平弹簧振子的位移和速度，验证动能与弹性势能之和保持不变。',
+      steps: [
+        '选择“简谐振动”，记录最右端的动能和弹性势能。',
+        '在第一次经过平衡位置时暂停，再次把两种能量相加，与起始值比较。',
+        '选择“振幅加倍”，保持质量和劲度系数不变，比较周期和总机械能。'
+      ],
+      formulas: [
+        { expr: 'F = −kx', desc: '以平衡位置为原点，向右为正。回复力方向始终与位移方向相反。' },
+        { expr: 'T = 2π√(m/k)', desc: '理想弹簧振子的周期取决于质量和劲度系数，与振幅无关。' },
+        { expr: '½mv² + ½kx² = ½kA²', desc: '动能与弹性势能相互转化。平衡位置动能最大，两端弹性势能最大。' }
+      ],
+      note: '弹簧质量忽略不计，振子沿光滑水平面运动。弹簧在整个变形范围内满足胡克定律，振子从右侧最大位移处静止释放。',
+      question: '保持质量和劲度系数不变，将振幅加倍，振子的总机械能怎样变化？',
+      choices: ['变为原来的四倍', '变为原来的两倍', '保持不变'],
+      answer: 0,
+      explanation: '从最大位移处静止释放时，机械能为 ½kA²。振幅加倍，机械能变为原来的四倍。'
+    }
+  };
+
+  const collision = {
+    id: 'collision', name: '动量碰撞', subtitle: '改变质量与碰撞弹性，检验系统动量守恒',
+    params: [
+      mass('m1', '甲球质量', 'm₁'), mass('m2', '乙球质量', 'm₂'),
+      param('u1', '甲球初速度', 'u₁', 1, 6, 0.5, 3, 'm/s'),
+      param('e', '恢复系数', 'e', 0, 1, 0.05, 1, '')
+    ],
+    presets: [
+      preset('等质量弹碰', { m1: 1, m2: 1, u1: 3, e: 1 }),
+      preset('轻球撞重球', { m1: 1, m2: 3, u1: 3, e: 1 }),
+      preset('碰后同速', { m1: 1, m2: 1, u1: 3, e: 0 })
+    ],
+    duration: p => 7 / p.u1,
+    sample(p, t) {
+      const { m1, m2, u1, e } = p;
+      const tc = 4 / u1;
+      const hit = +(t >= tc);
+      const v1 = hit ? (m1 - e * m2) * u1 / (m1 + m2) : u1;
+      const v2 = hit ? (1 + e) * m1 * u1 / (m1 + m2) : 0;
+      const x1 = hit ? 4 + v1 * (t - tc) : u1 * t;
+      const x2 = hit ? 5 + v2 * (t - tc) : 5;
+      return {
+        tc, hit, x1, x2, v1, v2, momentum: m1 * u1,
+        kinetic: 0.5 * (m1 * v1 * v1 + m2 * v2 * v2)
+      };
+    },
+    metrics: [
+      measure('v1', '甲球速度', 'm/s'), measure('v2', '乙球速度', 'm/s'),
+      measure('momentum', '总动量', 'kg·m/s'), measure('kinetic', '总动能', 'J')
+    ],
+    graphs: [
+      measure('v1', '甲球速度', 'm/s'), measure('v2', '乙球速度', 'm/s'),
+      measure('momentum', '总动量', 'kg·m/s'), measure('kinetic', '总动能', 'J')
+    ],
+    lesson: {
+      goal: '比较一维正碰前后两球的总动量和总动能，辨别弹性碰撞与非弹性碰撞。',
+      steps: [
+        '选择“等质量弹碰”，记录碰撞前后两球的速度，观察甲球是否停下。',
+        '换为“轻球撞重球”，观察甲球速度的正负变化，并比较碰撞前后的总动量。',
+        '选择“碰后同速”，将总动能的变化与第一次实验比较。'
+      ],
+      formulas: [
+        { expr: 'm₁u₁ = m₁v₁ + m₂v₂', desc: '乙球初始静止。取向右为正，u₁ 是甲球初速度，v₁ 和 v₂ 是两球碰后速度。' },
+        { expr: 'e = (v₂ − v₁)/u₁', desc: '恢复系数是分离速率与接近速率的比值。e = 1 为弹性碰撞，e = 0 时两球碰后同速。' },
+        { expr: 'Eₖ = ½m₁v₁² + ½m₂v₂²', desc: '计算碰后总动能。非弹性碰撞中，部分动能转化为内能等其他形式的能量。' }
+      ],
+      note: '两球表面的初始间距为 4 m，沿光滑直线正碰。忽略碰撞持续时间，接触瞬间显示碰后状态。碰撞前后系统所受水平合外力为零。',
+      question: '甲球质量为 1 kg，以 3 m/s 撞上静止的 2 kg 乙球。若两球碰后同速，共同速度是多少？',
+      choices: ['3 m/s', '1.5 m/s', '1 m/s'],
+      answer: 2,
+      explanation: '两球总动量为 3 kg·m/s，碰后总质量为 3 kg，共同速度为 1 m/s，方向向右。'
+    }
+  };
+
+  window.otherModels = [linear, incline, circle, pendulum, spring, collision];
+})();
+
+
+;
+/* Analytic sample -> world projection -> canvas. Units for p, state, time are SI. */
+(() => {
+'use strict';
+const TAU = Math.PI * 2, rad = Math.PI / 180;
+const {min, max, abs, cos, sin, round, sqrt, hypot} = Math;
+const clamp=(n,a,b)=>max(a,min(n,b));
+const fmt=(v,n=1)=> (abs(v) < .5*10**-n ? 0 : v).toFixed(n).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1').replace('-','−');
+const ink='#153758', navy='#325578', teal='#007f7b', orange='#de5518', white='#fff';
+const amber=['#fff59f','#ffad40','#ff7325','#ce4010','#773227'], aqua=['#e6fff5','#58e9de','#12b6b3','#087584','#0e465f'];
+const steel=['#e2f3fa','#99bacc','#688fa9','#3b607c'];
+const font='"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif';
+window.paintOther = (c,id,p,s,t,duration,opts) => {
+ const {path, vector, guide}=opts;
+ c.save();
+ c.lineJoin=c.lineCap='round';
+ c.setLineDash([]);
+ const group=(x,y,theta,render)=>{c.save(); c.translate(x,y); if(theta)c.rotate(theta);render();c.restore();};
+ const stops=(g,colors)=>{colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g;};
+ const vertical=(y0,y1,colors)=>stops(c.createLinearGradient(0,y0,0,y1),colors);
+ const horizontal=(x0,x1,colors)=>stops(c.createLinearGradient(x0,0,x1,0),colors);
+ const paint=(fill,edge,w=1)=>{if(fill){c.fillStyle=fill;c.fill();}if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke();}};
+ const stroke=(points,col,w=2,dash=[])=>{
+  c.beginPath();c.moveTo(points[0],points[1]);for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+  if(dash.length)c.setLineDash(dash); paint(null,col,w); if(dash.length)c.setLineDash([]);
+ };
+ const polygon=(a,col,edge,w)=>{c.beginPath();c.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.closePath();paint(col,edge,w);};
+ const ring=(x,y,r,col,edge,w)=>{c.beginPath(); c.arc(x,y,r,0,TAU);paint(col,edge,w);};
+ const ellipse=(x,y,rx,ry,col,angle=0)=>{c.beginPath(); c.ellipse(x,y,rx,ry,angle,0,TAU);paint(col);};
+ const arc=(x,y,r,a,b,col,w,dash=[])=>{c.beginPath(); c.arc(x,y,r,a,b); if(dash.length)c.setLineDash(dash);paint(null,col,w);if(dash.length)c.setLineDash([]);};
+ const rect=(x,y,w,h,r,col,edge,lw)=>{r=min(w/2,h/2,r); c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();paint(col,edge,lw);};
+ const label=(str,x,y,color=ink,sz=18,weight=600,halo=false)=>{
+   c.font=weight+' '+sz+'px '+font;c.textAlign='center'; c.textBaseline='middle';
+   if(halo){c.lineWidth=4;c.strokeStyle='#f6fdffed';c.strokeText(str,x,y);}
+   c.fillStyle=color; c.fillText(str,x,y);
+ };
+ const tag=(str,x,y,color=ink,sz=18,bg='#ffffffea')=>{
+   c.font='600 '+sz+'px '+font; const w=c.measureText(str).width+23,h=sz+13; x=clamp(x,w/2+9,991-w/2);
+   rect(x-w/2,y-h/2+2,w,h,8,'#174c7018');rect(x-w/2,y-h/2,w,h,8,bg,'#ffffffcd',1);label(str,x,y+.5,color,sz);
+ };
+ const arrow=(x0,y0,x1,y1,color,w=4)=>{
+   const d=hypot(x1-x0,y1-y0);
+   if(d<4){ring(x0,y0,4,color,white,1.5);return;}
+   group(x0,y0,Math.atan2(y1-y0,x1-x0),()=>{
+    const h=min(d*.4,w*3.7),b=h*.53;
+    stroke([0,0,d-h*.75,0],'#ffffffd9',w+3);
+    polygon([d+2,0,d-h-1,-b-1.6,d-h-1,b+1.6],'#ffffffd9');
+    stroke([0,0,d-h*.75,0],color,w);
+    polygon([d,0,d-h,-b,d-h*.8,0,d-h,b],color,color,1);
+   });
+ };
+ const hVector=(x,y,val,scale,str,col)=>{
+   const delta=clamp(val*scale,-x+22,978-x);
+   arrow(x,y,x+delta,y,col,5);ring(x,y,5,col,white,1.7);
+   tag(str,x+delta/2,y-23,col,19);
+ };
+ const rivet=(x,y,r=5)=>{
+   ring(x,y,r,vertical(y-r,y+r,['#fff','#a0bdce','#6686a3']),ink,1.5);
+   stroke([x-r*.44,y+r*.32,x+r*.44,y-r*.32],navy,1.4);
+ };
+ const sphere=(x,y,r,colors=amber)=>{
+   const g=stops(c.createRadialGradient(x-r*.32,y-r*.45,0,x-r*.15,y-r*.29,r*1.38),colors);
+   ring(x,y,r,g,colors[4],1.8);
+   arc(x,y,r-2.4,3.5,5.54,'#fffac9b3',2.6);
+   arc(x,y,r*.9,.5,2.4,'#ffffff44',1.7);
+   ellipse(x-r*.39,y-r*.55,r*.23,r*.092,'#ffffffbb',-.65);
+ };
+ // Nondistracting foreground shared by the three table-top experiments.
+ const grass=(y=398)=>{
+   rect(0,y,1000,480-y,0,vertical(y,478,['#b7dc80','#8bcc78','#74c080']));
+   stroke([0,y+2,1000,y+2],'#daec9d',5);
+   for(let i=0;i<65;i++){
+    const x=(i*83.416)%1000,yy=y+10+(i*21.127)%(470-y);
+    stroke([x,yy,x+8+i%16,yy],i%2?'#e4f6b465':'#3588652a',2+i%2);
+   }
+ };
+ const bench=(atZero,pixels)=>{
+   grass(388);
+   ellipse(500,449,475,15,'#28655a35');
+   for(const x of [89,851]){
+    rect(x,410,60,38,6,vertical(410,448,['#1b3652','#486481']),ink,2);
+    rect(x-9,441,78,11,5,'#253f58',ink,2);
+   }
+   rect(26,357,948,77,10,vertical(356,434,['#739bb7','#517998','#355772']),ink,2.5);
+   rect(31,364,938,61,6,vertical(364,427,['#bddbe6','#e7f6f9','#e5eff5']),'#294963',1.6);
+   rect(19,354,962,14,6,vertical(354,368,['#e5fcff','#b6d1df','#77a3bd']),ink,2.4);
+   stroke([29,357,970,357],'#fff',2.1);
+   for(const x of [47,953])rivet(x,400);
+   if(!guide){
+    stroke([69,396,931,396],'#9ebfce',3);stroke([69,399,931,399],'#f5ffff',1.8);
+    return;
+   }
+   // Select readable major ticks (1, 2 or 5 times a power of ten).
+   const raw=78/pixels,base=10**Math.floor(Math.log10(raw));
+   const major=[1,2,5,10].find(k=>k*base>=raw)*base;
+   const d=pixels*major/5;
+   for(let i=Math.ceil((64-atZero)/d);i<=(912-atZero)/d;i++){
+    const x=atZero+i*d, big=i%5===0;
+    stroke([x,371,x,big?390:381],i===0?orange:big?'#365b75':'#6e92a7',i===0?3:big?2.2:1.5);
+    if(big && x>=74 && x<=895)label(fmt(i*major/5,3),x,406,i?ink:orange,18);
+   }
+   label('m',923,406,navy,18);
+ };
+ const ticksPath=(l,r,y,col=teal)=>{
+   if(!path || abs(r-l)<1)return;
+   stroke([l,y,r,y],'#ffffffe0',6,[6,10]);stroke([l,y,r,y],col,3.3,[6,10]);
+   for(const x of [l,r])ring(x,y,5,col,white,2);
+ };
+ // Two offset arrows keep their values legible at turning points.
+ const field=(x,v,a,maxV,maxA,force=false)=>{
+   if(!vector)return;
+   stroke([x,118,x,271],'#294d6c66',1.8,[4,6]);
+   hVector(x,117,a,161/max(.1,maxA),(force?'F = ':'a = ')+fmt(a,2)+(force?' N':' m/s²'),orange);
+   hVector(x,204,v,196/max(.1,maxV),'v = '+fmt(v,2)+' m/s',teal);
+ };
+ const wheel=(x,y,r,rotation)=>{
+   group(x,y,rotation,()=>{
+    ring(0,0,r,'#243950','#112c49',2.5);
+    ring(0,0,r*.68,'#d5eef3','#456179',2);
+    ring(0,0,r*.5,'#466681');
+    for(let i=0;i<6;i++)group(0,0,i*TAU/6,()=>stroke([0,0,r*.52,0],'#c0dce5',3.2));
+    ring(0,0,r*.21,'#ffd369','#4c5063',1.6);
+   });
+ };
+ const linear=()=>{
+   const end=p.v0*duration+p.a*duration**2/2, turn=p.a?clamp(-p.v0/p.a,0,duration):0,ext=p.v0*turn+p.a*turn**2/2;
+   const lo=min(0,end,ext),hi=max(0,end,ext),k=744/max(hi-lo,2);
+   const zero=500-(lo+hi)/2*k,x=zero+s.x*k;
+   bench(zero,k);
+   ticksPath(zero+k*lo,zero+k*hi,318);
+   if(path){
+     for(let i=0;i<=duration;i++){
+       const x1=zero+(p.v0*i+p.a*i*i/2)*k;
+       ring(x1,318,5.5,i<=t?teal:white,teal,2);
+     }
+   }
+   field(x,s.v,p.a,max(abs(p.v0),abs(p.v0+p.a*duration)),max(abs(p.a),2));
+   if(guide)tag('x = '+fmt(s.x,2)+' m',x,242,ink,18);
+   ellipse(x,355,98,8,'#284b634a');
+   group(x,355,0,()=>{
+    if((p.v0||p.a)<0)c.scale(-1,1);
+    // Streamlined laboratory cart, clear windshield and turning wheels.
+    rect(-78,-39,158,25,8,'#183c58',ink,2);
+    polygon([-72,-46,-45,-73,7,-73,46,-44,48,-38,-72,-38],vertical(-73,-37,['#fff6b2','#ffa133','#f25723']),ink,3);
+    polygon([-59,-46,-41,-67,-24,-67,-24,-46],vertical(-67,-46,['#cbf3ff','#4f98ba']),ink,2);
+    polygon([-16,-67,5,-67,32,-46,-16,-46],vertical(-67,-46,['#c5f3ff','#498faf']),ink,2);
+    polygon([-11,-65,0,-65,12,-48,2,-48],'#f3ffff70');
+    rect(-49,-77,56,6,3,'#ff9f36',ink,2);
+    c.beginPath();c.moveTo(-82,-43);c.lineTo(-75,-50);c.lineTo(39,-50);c.quadraticCurveTo(69,-49,84,-39);c.lineTo(87,-24);c.lineTo(79,-19);c.lineTo(-79,-19);c.lineTo(-87,-25);c.closePath();paint(vertical(-50,-19,['#ffc64d','#ff812f','#eb4b19']),ink,2.8);
+    stroke([-74,-46,38,-46,62,-42],'#ffe08e',3.3);
+    polygon([-30,-39,30,-39,21,-28,-38,-28],'#fff7cc');
+    rect(-91,-27,18,9,3,'#8097ad',ink,2);rect(72,-27,20,9,3,'#8097ad',ink,2);
+    rect(69,-40,14,8,3,'#fffadc',ink,1.4);
+    rect(-86,-39,10,10,3,'#c53328',ink,1.5);
+    for(const a of [-52,52])wheel(a,-18,17.5,s.x*k/17.5*((p.v0||p.a)<0?-1:1));
+   });
+   if(guide)polygon([x-7,350,x+7,350,x,366],orange,white,1.6);
+ };
+ const incline=()=>{
+   const a=p.angle*rad,dx=cos(a),dy=sin(a),L=min(806/dx,(199+37*clamp((p.angle-16)/13,0,1))/dy);
+   const start=500-L*dx/2,foot=start+L*dx,base=390,top=base-L*dy;
+   const u=42+(L-84)*clamp(s.s/p.length,0,1);
+   const posX=start+dx*u+dy*29,posY=top+dy*u-dx*29;
+   grass(393);ellipse(500,415,113+L*dx/2,18,'#246c5840');
+   // Open steel frame and inclined measuring rail.
+   const legWidth=18;
+   rect(start-35,base-1,L*dx+70,22,6,vertical(base,base+24,steel),ink,2.7);
+   rect(start-legWidth/2,top,legWidth,base-top,4,horizontal(start-10,start+10,steel),ink,2.5);
+   for(const x of [start-7,foot+7])rivet(x,base+10);
+   if(base-top>114){
+    const right=start+L*dx*.45;
+    stroke([start,base-4,right,top+(base-top)*.45+10],ink,15);
+    stroke([start,base-4,right,top+(base-top)*.45+10],'#8eaec4',10);
+    rivet(start,base-10,5);
+   }
+   group(start,top,a,()=>{
+    rect(-10,0,L+20,22,5,vertical(0,22,['#ffe6a0','#df994c','#b77139']),ink,2.5);
+    rect(-11,-5,L+22,10,4,vertical(-5,5,steel),ink,2.4);
+    stroke([-7,-3,L+7,-3],white,1.5);
+    for(const i of [0,L])rivet(i,13,4);
+    if(guide)for(let i=0;i<=40;i++){
+      const x=42+(L-84)*i/40;
+      stroke([x,6,x,i%10===0?19:i%5===0?16:11],i%10===0?ink:'#835935',i%10===0?2:1.3);
+    }
+    ticksPath(42,L-42,-29);
+    if(path && u>42)stroke([42,-29,u,-29],teal,3);
+    group(u,-29,0,()=>{
+     rect(-35,-24,70,47,6,vertical(-24,23,['#ffcb5a','#ff9029','#f05b22']),ink,2.7);
+     stroke([-30,-19,30,-19],'#ffe7a3',3);
+     rect(-31,15,62,7,2,'#a34521');
+     for(const i of [-27,27])rivet(i,-2,3.5);
+     if(!vector)label('1 kg',0,-1,ink,16,700);
+    });
+   });
+   if(guide){
+     const rr=min(108,L*.32);
+     arc(foot,base,rr,Math.PI,Math.PI+a,teal,3);
+     tag('θ = '+fmt(p.angle)+'°      L = '+fmt(p.length,2)+' m',500,40,ink,19);
+   }
+   if(vector){
+     // Gravity, support and friction are drawn to a common force scale.
+     const len=81,n=len*dx,f=s.moving?p.mu*n:len*dy;
+     const vec=(ux,uy,l,col,str)=>{
+       if(l<1e-5)return;
+       arrow(posX,posY,posX+l*ux,posY+l*uy,col,4.6);
+       const dst=max(l+18,51);
+       label(str,posX+dst*ux,posY+dst*uy,col,19,800,true);
+     };
+     vec(0,1,len,'#b04b18','G');
+     vec(dy,-dx,n,'#24589e','N');
+     vec(-dx,-dy,f,'#9b4991','f');
+     const x=posX,y=posY;
+     if(s.v>.001){
+       const xEnd=foot-42*dx+29*dy,yEnd=base-42*dy-29*dx;
+       const vlim=sqrt(2*max(s.a,0)*p.length),vl=min(135,(970-xEnd)/dx,(445-yEnd)/dy)*s.v/max(vlim,.01);
+       arrow(x,y,x+vl*dx,y+vl*dy,teal,5);
+       label('v',x+max(47,vl)*dx+12,y+max(47,vl)*dy-12,teal,22,800,true);
+     }
+     ring(posX,posY,4.8,ink,white,2);
+   }
+ };
+ const circle=()=>{
+   const R=91+10*p.r, ox=500,oy=232,ux=cos(s.angle),uy=-sin(s.angle);
+   const x=ox+R*ux,y=oy+R*uy;
+   grass(412);
+   ellipse(500,437,203,16,'#29596430');
+   // A circular measuring plate depicts the horizontal plane, seen from above.
+   ring(500,oy,186,'#426b8f44');ring(500,oy-4,183,'#d8f3fa70');
+   ring(ox,oy,180,vertical(oy-180,oy+180,['#ffffffff','#e5f9ffed','#caf0f5e6']),navy,3);
+   ring(ox,oy,172,null,'#779ebb',1.5);
+   if(guide){
+      for(let i=0;i<72;i++){
+       const a=i*TAU/72,dx=cos(a),dy=sin(a),r=i%9===0?154:i%3===0?159:165;
+       stroke([ox+dx*r,oy+dy*r,ox+dx*171,oy+dy*171],i%9===0?navy:'#84acbe',i%9===0?2.6:1.5);
+      }
+      for(let i=1;i<=3;i++)ring(ox,oy,i*38,null,'#8eb5ca6c',1.1);
+      stroke([ox-160,oy,ox+160,oy],'#5476929e',1.7,[5,6]);
+      stroke([ox,oy-160,ox,oy+160],'#5476929e',1.7,[5,6]);
+      tag('水平面俯视     r = '+fmt(p.r,2)+' m',500,453,ink,18);
+   }
+   if(path){
+     arc(ox,oy,R,0,TAU,'#288ca4',3,[5,7]);
+     arc(ox,oy,R,-min(TAU,s.angle),0,teal,4);
+     for(let i=0;i<12;i++)ring(ox+R*cos(i*TAU/12),oy-R*sin(i*TAU/12),3.7,white,teal,1.8);
+   }
+   stroke([ox,oy,x,y],navy,3);
+   rivet(ox,oy,9);
+   ellipse(x+1,y+6,20,19,'#2e617739');
+   sphere(x,y,20);
+   if(vector){
+     const vl=74+7*p.omega;
+     arrow(x,y,x+uy*vl,y-ux*vl,teal,5);
+     const al=R*.67;
+     arrow(x,y,x-ux*al,y-uy*al,orange,5);
+     ring(x,y,4,ink,white,1.6);
+     label('v',x+uy*(vl+14)+ux*6,y-ux*(vl+14)+uy*6,teal,22,800,true);
+     label('a',x-ux*al-uy*22,y-uy*al+ux*22,orange,21,800,true);
+   }
+ };
+ const pendulum=()=>{
+   grass(403);
+   const ox=500,oy=70,L=221+26*p.length,a=s.theta,maxA=p.angle*rad;
+   const x=ox+L*sin(a),y=oy+L*cos(a),end=L*sin(maxA);
+   ellipse(500,423,331,14,'#2959643b');
+   // An A-braced steel frame and the adjustable pivot.
+   for(const dir of [-1,1]){
+     const q=ox+dir*244;
+     rect(q-42,398,84,22,6,vertical(398,420,steel),ink,2.7);
+     rect(q-12,50,24,355,4,horizontal(q-12,q+12,steel),ink,2.6);
+     stroke([q,122,q-dir*75,48],ink,17);
+     stroke([q,122,q-dir*75,48],'#84a9c3',12);
+     rect(q-15,365,30,43,4,vertical(365,407,['#95b7cd','#507893','#36617b']),ink,2);
+     rivet(q,120,5);rivet(q,390,5);
+   }
+   rect(230,29,540,32,6,vertical(29,61,steel),ink,2.8);
+   stroke([238,33,762,33],white,2);
+   for(const q of [256,744,331,669])rivet(q,45,5);
+   rect(474,25,52,48,8,vertical(25,73,['#ffc056','#f47821']),ink,2.2);
+   if(guide){
+    const A=Math.PI*.5;
+    arc(ox,oy,100,A-.64,A+.64,'#f1fbffde',25);
+    arc(ox,oy,113,A-.64,A+.64,'#759cae',1.5);
+    for(let i=-35;i<=35;i+=2.5){
+      const r=i%10===0?92:i%5===0?99:103;
+      stroke([ox+r*sin(i*rad),oy+r*cos(i*rad),ox+112*sin(i*rad),oy+112*cos(i*rad)],i%10===0?navy:'#7da1b3',i%10===0?2:1);
+    }
+    stroke([ox,oy,ox,oy+L+22],navy,1.7,[5,5]);
+    const mx=658;
+    stroke([ox+21,oy,mx,oy,mx,oy+L,ox+end+30,oy+L],navy,1.6,[5,6]);
+    stroke([mx,oy,mx,oy+L],navy,1.5);
+    for(let i=0;i<2;i++){
+      const q=oy+i*L,d=i?1:-1;
+      polygon([mx,q,mx-5,q-d*12,mx+5,q-d*12],navy);
+    }
+    tag('L = '+fmt(p.length,2)+' m',mx,oy+L*.54);
+    tag('θ = '+fmt(s.angle,2)+'°',365,oy+L*.54);
+    // Separate, magnified horizontal displacement scale; angles stay undistorted.
+    const y0=448;
+    rect(254,y0-23,492,46,12,'#e6fbffde',white,1.5);
+    stroke([350,y0,650,y0],navy,2.5);
+    for(let i=-5;i<=5;i++)stroke([500+30*i,y0-4,500+30*i,y0+4],navy,1.5);
+    label('−A',327,y0,ink,16);label('+A',675,y0,ink,16);
+    ring(500+150*sin(a)/sin(maxA),y0,7.5,'#ff7b36',white,2);
+    label('x',292,y0,ink,19);
+   }
+   if(path){
+     for(const d of [-1,1]){
+       stroke([ox,oy,ox+d*end,oy+L*cos(maxA)],'#537d95ae',1.9,[5,6]);
+       ring(ox+d*end,oy+L*cos(maxA),20,'#effcfe96','#658da9af',1.5);
+     }
+     arc(ox,oy,L,Math.PI/2-maxA,Math.PI/2+maxA,teal,4);
+   }
+   stroke([ox,oy,x,y],ink,3.3);rivet(ox,oy,11);
+   group(x,y,-a,()=>rect(-7,-27,14,15,3,vertical(-27,-12,steel),ink,2));
+   sphere(x,y,22);
+   if(vector){
+     const dl=s.v/(maxA*sqrt(p.g*p.length))*151;
+     if(abs(dl)>3){
+       arrow(x,y,x+dl*cos(a),y-dl*sin(a),teal,5);
+       label('v',x+dl*cos(a)+Math.sign(dl)*12,y-dl*sin(a)-17,teal,22,800,true);
+     }
+     const al=-a/maxA*105;
+     if(abs(al)>3){
+       const tx=x-42*sin(a),ty=y-42*cos(a);
+       arrow(tx,ty,tx+al*cos(a),ty-al*sin(a),orange,4);
+       label('a',tx+al*cos(a)+Math.sign(al)*16,ty-al*sin(a)-14,orange,20,800,true);
+       label('t',tx+al*cos(a)+Math.sign(al)*16+10,ty-al*sin(a)-8,orange,14,700,true);
+     }
+   }
+ };
+ const spring=()=>{
+   const ox=540,scale=331,x=ox+s.x*scale,y=303;
+   bench(ox,scale);
+   const A=p.amp*scale;
+   if(path)ticksPath(ox-A,ox+A,251,teal);
+   if(guide){
+     stroke([ox,243,ox,352],navy,2.2,[5,5]);
+     label('O',ox,226,ink,18,700,true);
+   }
+   field(x,s.v,s.force,p.amp*sqrt(p.k/p.mass),p.amp*p.k,true);
+   // Fixed support. The hook and the moving weight stay in contact.
+   rect(43,181,52,173,6,horizontal(43,95,steel),ink,2.8);
+   rect(33,340,76,13,4,'#6386a0',ink,2);
+   for(const h of [197,317])rivet(68,h,6);
+   for(let i=0;i<4;i++)stroke([52,225+17*i,84,211+17*i],'#426886',5);
+   rect(90,y-11,13,22,4,vertical(y-11,y+11,steel),ink,2);
+   const left=111,right=x-60,w=right-left,loops=11;
+   const points=[98,y,left,y];
+   for(let j=0;j<=loops*26;j++){
+     const u=j/(loops*26),a=TAU*loops*u;
+     points.push(left+w*u+min(10,w/13)*sin(a),y+25*cos(a));
+   }
+   points.push(right,y,x-44,y);
+   stroke(points,ink,6.6);stroke(points,vertical(y-25,y+25,['#e5f6fa','#83abc8','#beddec','#628ca8']),3.7);
+   // Reflective highlights on each visible half-turn.
+   for(let j=0;j<loops;j++){
+     const segment=points.slice(4+j*52,4+j*52+28);
+     stroke(segment,'#d9f6ffb5',2);
+   }
+   ellipse(x,354,60,6,'#183b604d');
+   for(const i of [-30,30])wheel(x+i,344,10,s.x*scale/10);
+   rect(x-48,269,96,69,8,vertical(269,338,['#ffbf54','#ff832a','#eb591d']),ink,2.6);
+   stroke([x-42,275,x+42,275],'#ffe8a1',3);
+   rect(x-42,283,84,37,6,'#fff2cf','#cf682b',1.4);
+   label(fmt(p.mass,2)+' kg',x,302,ink,19,700);
+   for(const a of [-36,36])rivet(x+a,329,3.8);
+   if(guide)polygon([x-7,349,x+7,349,x,366],orange,white,1.6);
+ };
+ const collision=()=>{
+   const k=72,zero=87,ax=zero+s.x1*k,bx=zero+s.x2*k,r=k/2,y=355-r;
+   const endA=4+3*(p.m1-p.e*p.m2)/(p.m1+p.m2),endB=5+3*(1+p.e)*p.m1/(p.m1+p.m2);
+   bench(zero,k);
+   if(path){
+     ticksPath(zero,zero+k*max(4,endA),y,orange);
+     ticksPath(zero+5*k,zero+k*endB,y,teal);
+   }
+   if(guide){
+     const hitX=zero+4.5*k;
+     stroke([hitX,262,hitX,355],navy,2,[6,6]);
+     polygon([hitX-7,266,hitX+7,266,hitX,276],navy);
+     tag('碰撞时刻  '+fmt(s.tc,2)+' s',500,58,ink,18);
+   }
+   if(vector){
+     const scale=min(134,(975-zero-k*endB)*3/(endB-5))/p.u1;
+     stroke([ax,140,ax,288],'#9b522599',1.8,[4,6]);
+     stroke([bx,224,bx,288],'#0c797d99',1.8,[4,6]);
+     hVector(ax,140,s.v1,scale,'v₁ = '+fmt(s.v1,2)+' m/s',orange);
+     hVector(bx,224,s.v2,scale,'v₂ = '+fmt(s.v2,2)+' m/s',teal);
+   }
+   for(const [x,col,n,m] of [[ax,amber,'甲',p.m1],[bx,aqua,'乙',p.m2]]){
+     ellipse(x,355,r+7,6,'#284c6442');sphere(x,y,r,col);
+     ring(x,y-4,15.5,'#ffffffdf',white,1.3);
+     label(n,x,y-3,ink,18,800);
+     if(guide)label(fmt(m,2)+' kg',x,y+20,white,14,700);
+   }
+   if(s.hit && t-s.tc<.19){
+     const h=(t-s.tc)/.19, x=zero+4.5*k;
+     c.save();c.globalAlpha=clamp(1-h,0,1);
+     for(let i=-1;i<=1;i++){
+       stroke([x+i*10,y-27-14*h,x+i*16,y-46-17*h],'#fff9ec',6.5);
+       stroke([x+i*10,y-27-14*h,x+i*16,y-46-17*h],'#f79c2c',3);
+     }
+     c.restore();
+   }
+ };
+ try { ({linear,incline,circle,pendulum,spring,collision}[id])(); } finally { c.restore(); }
+};
+})();
+
+
+;
+(()=>{
+// Draw the scenery once at display resolution. All experiments share the same view.
+let cache;
+window.sky=(c)=>{
+ if(!cache||cache.width!==c.canvas.width||cache.height!==c.canvas.height){
+  cache=document.createElement('canvas');cache.width=c.canvas.width;cache.height=c.canvas.height;
+  const ctx=cache.getContext('2d');ctx.scale(cache.width/1000,cache.height/480);draw(ctx)
+ }
+ c.drawImage(cache,0,0,1000,480)
+};
+function draw(c){
+ const grad=(y,t,a,b)=>{let g=c.createLinearGradient(0,y,0,t);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+ const path=(d,f,s,w=1)=>{let p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke(p)}};
+ const dot=(x,y,r,col,xr=1)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r*xr,r,0,0,Math.PI*2);c.fill()};
+ let seed=3242324;function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+ let g=c.createLinearGradient(0,0,0,399);g.addColorStop(0,'#90d3ff');g.addColorStop(.54,'#d0efff');g.addColorStop(1,'#fff9dd');c.fillStyle=g;c.fillRect(0,0,1000,480);
+ const haze=c.createRadialGradient(337,230,10,337,230,505);haze.addColorStop(0,'#ffffff47');haze.addColorStop(1,'#ffffff00');c.fillStyle=haze;c.fillRect(0,0,1000,410);
+ function cloud(x,y,r,a){
+  c.save();c.translate(x,y);c.scale(r,r);c.globalAlpha=a;
+  path('M-98 0 Q-93 -11 -75 -11 Q-74 -22 -57 -24 Q-49 -43 -26 -37 C-14 -77 42 -72 52 -34 Q77 -36 85 -14 Q102 -17 108 -5 Q138 -2 140 0 Q86 6 23 4 Q-49 3 -98 0',grad(-64,6,'#fff','#f6fcff'));
+  path('M-119 8 Q-82 2 -28 9 Q-74 12 -119 8M43 10 Q94 6 120 10 Q83 13 43 10','#ffffffc0');
+  c.restore()
+ }
+ cloud(75,144,.97,.87);cloud(225,82,.45,.72);cloud(832,120,.86,.93);cloud(1004,177,.65,.74);cloud(635,62,.33,.56);cloud(378,206,.54,.51);cloud(656,228,.69,.74);cloud(5,227,.63,.76);
+ for(const [x,y,r] of [[685,98,.7],[710,80,.85],[729,112,.52],[316,145,.54],[341,131,.75]]){
+  c.save();c.translate(x,y);c.scale(r,r);path('M-11 -4 Q-4 -4 0 1 Q4 -6 12 -6',null,'#5083a3',1.7);c.restore()
+ }
+ // Distant ridges, lake and meadows.
+ path('M0 253 Q35 247 80 269 C148 299 167 225 243 262 Q282 277 319 265 Q372 245 415 274 L475 302 Q505 296 530 280 Q595 246 630 271 C728 310 745 179 821 224 Q874 260 912 245 Q967 217 1000 228 L1000 410H0Z',grad(213,344,'#92c8e8','#cbecf1'));
+ path('M0 211 C94 235 108 265 179 273 Q233 280 267 300 Q307 317 412 313 L490 325 L550 330 C629 269 704 302 789 262 Q869 221 953 259 L1000 220V411H0Z',grad(223,356,'#6bb6db','#b6e3df'));
+ path('M0 278 Q176 263 304 322 Q430 360 559 325 Q610 313 701 307 L834 304 Q890 269 1000 260 V414H0Z','#87caca');
+ c.fillStyle=grad(321,400,'#a3dff2','#76c5de');c.fillRect(0,324,1000,80);
+ for(let i=0;i<120;i++)dot(rand()*1000,326+rand()*63,.35+rand()*.66,'#ffffff8c',2+rand()*32);
+ function turbine(x,y,s,a){
+  c.save();c.translate(x,y);c.scale(s,s);
+  path('M-5 3 L-1.6 -81 H1.6 L5 3Z','#fffeee');path('M-5 3 L-1.6 -81 L0 -80 L-1 3Z','#83b3c8');
+  c.translate(0,-78);c.rotate(a);
+  for(let i=0;i<3;i++){path('M-1 1 L-3 -12 Q0 -40 3 -57 Q4 -58 4 -54 L2 -13 L1 1Z','#fffffa','#a6cdd8',.5);c.rotate(Math.PI*2/3)}
+  dot(0,0,4,'#95b8cd');dot(1,-1,3,'white');c.restore()
+ }
+ turbine(851,306,.92,.20);turbine(762,315,.54,-.49);turbine(923,295,.66,-.3);
+ path('M0 259 C91 254 184 322 282 324 L390 350 H0Z',grad(266,345,'#66b5a4','#abd585'));
+ path('M435 372 C490 348 557 350 646 328 Q722 297 776 300 Q954 298 1000 272V418H435Z',grad(288,373,'#75b692','#b9dd8a'));
+ path('M498 372 Q752 338 813 313 Q850 304 917 303 Q839 324 760 341Z','#d8ed9d65');
+ path('M0 292 C84 283 147 320 240 338 Q298 351 343 352 Q406 356 479 380 L0 409Z',grad(290,379,'#68b583','#a5d777'));
+ path('M0 313 Q121 320 253 349 Q112 337 0 326Z','#d6f4aa70');
+ function tree(x,y,s,dark){
+  c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=dark?'#517869':'#629073';c.fillRect(-1.5,-23,3,26);
+  dot(0,-24,19,dark?'#318f77':'#62b182',.54);dot(-2,-28,15,dark?'#52ad78':'#8fcb83',.5);
+  path('M0 0 V-31 M0 -13 L-5 -19 M0 -21 L4 -25',null,'#4b886d',.95);c.restore()
+ }
+ for(let i=0;i<55;i++){let x=rand()*245;tree(x,292+Math.pow(x/245,1.6)*46+rand()*6,.24+rand()*.6,false)}
+ for(let i=0;i<40;i++){let x=703+rand()*310;tree(x,336-(x-703)*.11+rand()*6,.28+rand()*.38,false)}
+ path('M535 404 C696 375 742 343 859 336 Q926 327 1000 289 V459H490Z',grad(309,393,'#72b960','#afe075'));
+ path('M0 319 Q113 315 212 349 Q272 368 383 380 L472 403H0Z',grad(321,394,'#70bc66','#afdf71'));
+ for(let [x,y,s] of [[0,339,2.4],[27,337,1.53],[48,342,1.05],[179,355,.84],[244,360,.49],[255,360,.68],[700,366,.65],[718,363,.95],[948,333,1.1],[969,331,1.35],[996,336,1.86]]) tree(x,y,s,true);
+ path('M0 349 C120 337 203 386 490 371 Q815 367 1000 342 V480H0Z',grad(335,417,'#96d467','#d3ec8a'));
+ for(let i=0;i<350;i++){
+   let x=rand()*1000,y=357+Math.sin(Math.PI*x/1000)*19+rand()*26;
+   dot(x,y,.5+rand()*.55,['#faffbf','#79bd5b94','#58af5896','#f8fff99c'][i%4],2+rand()*3)
+ }
+ for(let [x,y,s] of [[-15,378,1.45],[25,377,.8],[989,367,1.05],[950,375,.64],[290,378,.43],[747,374,.45]]){
+  for(let j=0;j<9;j++) {let px=x+(rand()-.5)*65*s,py=y+(rand()-.5)*11*s,r=(7+rand()*12)*s;dot(px,py,r,'#68b762',1.23);dot(px+2,py-3,r*.85,'#89cf68',1.16)}
+ }
+}
+})();
+
+;
+(()=>{
+const rad=p=>p.theta*Math.PI/180;
+function params(p){let vx=p.speed*Math.cos(rad(p)),vy=p.speed*Math.sin(rad(p));if(p.theta===90)vx=0;
+const T=(vy+Math.sqrt(vy*vy+2*p.g*p.height))/p.g;return {vx,vy,T,Y:p.height+vy*vy/(2*p.g),X:T*vx}}
+const measure=(key,label,unit,digits=2)=>({key,label,unit,digits});
+window.shot={
+ id:'projectile', name:'抛体运动',subtitle:'将抛体运动分解为水平和竖直两个方向的运动',
+ params:[{key:'speed',label:'初速度',symbol:'v₀',min:1,max:50,step:1,value:20,unit:'m/s'},
+ {key:'theta',label:'发射角度',symbol:'θ',min:0,max:90,step:1,value:50,unit:'°'},
+ {key:'height',label:'初始高度',symbol:'h₀',min:0,max:40,step:1,value:0,unit:'m'},
+ {key:'g',label:'重力加速度',symbol:'g',min:1.6,max:25,step:.1,value:9.8,unit:'m/s²'}],
+ presets:[{name:'斜抛运动',values:{speed:20,theta:50,height:0,g:9.8}},{name:'平抛运动',values:{speed:15,theta:0,height:16,g:9.8}},{name:'竖直上抛',values:{speed:20,theta:90,height:0,g:9.8}}],
+ duration:p=>params(p).T,
+ sample(p,t){
+   let {vx,vy,T}=params(p),x=vx*t,y=t>=T?0:Math.max(0,p.height+vy*t-p.g*t*t/2);
+   vy-=p.g*t;
+   return {x,y,vx,vy,v:Math.hypot(vx,vy)}
+ },
+ metrics:[measure('x','水平位移','m'),measure('y','离地高度','m'),measure('vx','水平速度','m/s'),measure('vy','竖直速度','m/s')],
+ graphs:[measure('y','高度','m'),measure('x','水平位移','m'),measure('vx','水平速度','m/s'),measure('vy','竖直速度','m/s'),measure('v','速率','m/s')],
+ lesson:{goal:'初速度不变时，怎样才能让小球飞得更远？',steps:[
+ '选择斜抛运动，保持初始高度为 0 m，将发射角度调至 30°。发射小球，落地后记录数据。',
+ '把角度改为 60°，比较两次的水平射程与飞行时间。',
+ '改用 45° 再试一次。若抬高发射点，原来的结论还成立吗？'],
+ formulas:[{expr:'x = v₀ cos θ · t',desc:'水平方向不受力，速度保持不变。'},{expr:'y = h₀ + v₀ sin θ · t − ½gt²',desc:'取地面为零高度，竖直向上为正。令 y = 0 可解出落地时间。'},{expr:'vᵧ = v₀ sin θ − gt',desc:'斜抛到达最高点时，竖直速度为零，水平速度仍为 v₀ cos θ。'},{expr:'R = v₀² sin(2θ) / g',desc:'当起点与落点等高时，互余的发射角对应相同的水平射程。初速度一定时，45° 的射程最大。'}],
+ note:'忽略空气阻力，把球视为质点。弹道以球心为准，图中的发射器和球体为示意。每次调整参数，视野会自动缩放，请根据刻度和数据比较射程。',
+ question:'小球以 50° 角斜向上抛出，在最高点时哪项为零？',choices:['水平速度','竖直速度','重力加速度'],answer:1,explanation:'水平方向的速度始终不变。到达最高点时竖直速度瞬时为零，重力加速度仍竖直向下。'}
+};
+window.paintShot=(c,p,s,t,T,opt)=>{
+ const {vx,vy,X,Y}=params(p),floor=348;
+ const pin=opt.ref?params(opt.ref):null;
+ const ux=Math.max(X,pin?.X||0,.01),uy=Math.max(Y,pin?.Y||0,.01);
+ const unit=Math.min(802/ux,253/uy,Math.max(19.5,500/Math.max(ux,uy*2))),width=unit*X;
+ const x0=126+(802-unit*ux)*.48,y0=floor-unit*p.height;
+ const xx=u=>x0+u*unit,yy=u=>floor-u*unit;
+ const xe=xx(X),x=xx(s.x),y=yy(s.y),xm=xx(vx*vy/p.g),ym=yy(Y);
+ c.save();c.lineJoin='round';c.lineCap='round';
+ const pen=(d,f,stroke,w=1)=>{let P=new Path2D(d);if(f){c.fillStyle=f;c.fill(P)}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(P)}};
+ function circle(x,y,r,f,stroke,w=1){c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(f){c.fillStyle=f;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+ function rec(x,y,w,h,r,f,stroke,line=1){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill();if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke()}}
+ const line=(x,y,u,v,col,w=1,dash=[])=>{c.setLineDash(dash);pen('M'+x+' '+y+' L'+u+' '+v,null,col,w);c.setLineDash([])};
+ const grad=(x,y,u,v,colors)=>{let g=c.createLinearGradient(x,y,u,v);colors.forEach((co,i)=>g.addColorStop(i/(colors.length-1),co));return g};
+ const typ=(n,b=550)=>{c.font=b+' '+n+'px "Segoe UI","Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle'};
+ function tag(cx,cy,str,col='#244568',size=18){typ(size,600);let w=c.measureText(str).width+26;cx=Math.max(w/2+5,Math.min(995-w/2,cx));cy=Math.max(28,Math.min(448,cy));c.save();c.shadowColor='#20405c19';c.shadowBlur=8;c.shadowOffsetY=3;rec(cx-w/2,cy-17,w,34,10,'#ffffffef','#fff9');c.restore();c.fillStyle=col;c.fillText(str,cx,cy+.8)}
+ c.fillStyle=grad(0,379,0,421,['#a6d65d','#bbdf75','#97cf51']);c.fillRect(0,379,1000,42);
+ for(let i=0;i<175;i++){let k=(i*701.6)%1000;line(k,380,k+(i%6)-2,380-((i*439)%9),i%3?'#98ce50':'#83c95f',2)}
+ line(0,381,1000,381,'#88c453',3);
+ for(let i=0;i<120;i++){let n=i*67.31%1000;line(n,384+i*9.27%30,n+5+i%9,384+i*9.27%30,i%3?'#75b64582':'#ddf699ad',1.8)}
+ if(opt.guide)line(x0,floor,Math.max(xe,x0+65),floor,'#35638083',1.5,[5,6]);
+ // The ground ruler is locked to the world, not to the moving projectile.
+ rec(0,420,1000,60,0,grad(0,420,0,480,['#ebf5f6','#f6fbff']));line(0,419,1000,419,'#fafff7',2);
+ if(opt.guide){
+   let step=nice(86/unit),spacing=step*unit,minor=spacing/5;
+   for(let i=Math.ceil(-x0/minor);i<=(1000-x0)/minor;i++){
+     let xt=x0+i*minor,major=(i%5===0);
+     line(xt,421,xt,major?436:429,major?'#486880':'#98b2c0',major?1.9:1.2);
+     if(major&&xt>20&&xt<938){typ(17);c.fillStyle='#294d69';c.fillText((+(i*step/5).toFixed(3)).toString(),xt,455)}
+   }
+   typ(17,600);c.fillStyle='#334f68';c.fillText('m',970,455);
+   if(Y>.00001&&ym<floor-45&&p.theta>0){
+    line(xm,ym,xm,floor,'#45799aaa',1.8,[5,6]);
+    line(xm-8,floor,xm+8,floor,'#417c94aa',2)
+   }
+   if(p.height>0&&floor-y0>50){
+    line(x0-89,y0,x0-89,floor,'#436d86',1.7,[4,4]);line(x0-95,y0,x0-83,y0,'#436d86',2);line(x0-95,floor,x0-83,floor,'#436d86',2)
+   }
+ }
+ if(X>0&&width>85&&opt.guide&&opt.path){
+   c.save();c.translate(xe,floor);
+   c.fillStyle='#13404933';c.beginPath();c.ellipse(1,44,22,5,0,0,Math.PI*2);c.fill();
+   rec(-2.5,-61,5,107,2,'#385878');circle(0,-61,4.5,'#e5f2fd','#426480',2);
+   pen('M2 -57 Q14 -60 24 -55 Q34 -51 46 -55 L40 -43 L46 -31 Q36 -27 24 -31 Q12 -36 2 -33Z','#ff6738','#e95725',1);
+   pen('M3 -55 Q12 -58 24 -52 Q33 -48 43 -53 L41 -48 Q33 -45 23 -48 Q15 -52 3 -51Z','#ff9264');
+   c.restore()
+ }
+ if(p.height>0){
+   const b=78;rec(x0-74,y0+54,b+27,floor-y0+3,6,'#6e859e','#465e79',2);
+   rec(x0-64,y0+54,b+7,floor-y0+3,3,'#b0c4d4');
+   for(let i=y0+68;i<floor+48;i+=20) line(x0-64,i,x0-54,i,'#506580',2)
+ }
+ // Curved path made from the same world positions used by the graph.
+ function curve(end,stroke,lw,dash=[]){
+   if(end<=0)return;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x0+vx*end*unit/2,y0-vy*end*unit/2,xx(vx*end),yy(p.height+vy*end-.5*p.g*end*end));
+   c.setLineDash(dash);c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();c.setLineDash([])
+ }
+ if(pin&&opt.path&&pin.T>0){
+   c.beginPath();c.moveTo(x0,yy(opt.ref.height));c.quadraticCurveTo(x0+pin.X*unit/2,yy(opt.ref.height+pin.vy*pin.T/2),xx(pin.X),floor);
+   c.setLineDash([4,7]);c.lineWidth=3.5;c.strokeStyle='#8156cc';c.stroke();c.setLineDash([]);circle(xx(pin.X),floor,5,'#8156cc','#fff',1.8);
+   tag(500,22,'对照  '+opt.ref.speed+' m/s  ·  '+opt.ref.theta+'°  ·  射程 '+pin.X.toFixed(2)+' m','#7045ad',16)
+ }
+ if(opt.path){
+   curve(T,'#fff9',6,[6,10]);curve(T,'#fe792c',3.9,[6,10]);curve(t,'#fb6619',4);
+   if(opt.guide&&ym<floor-42&&p.theta>0){
+     circle(xm,ym,6,'#ff782b','#fff',2.4);
+     let shift=width<220?111:0;
+     tag(xm+shift,ym-(shift?5:29),'最高点 '+Y.toFixed(2)+' m','#26435d',17)
+   }
+ }
+ if(opt.guide&&width>200&&p.theta>0&&p.theta<86&&y0-ym>44){
+    line(x0+13,y0,x0+118,y0,'#2a5377',1.7,[6,6]);c.beginPath();c.moveTo(x0,y0);c.arc(x0,y0,62,-rad(p),0);c.closePath();c.fillStyle='#2d62ef1a';c.fill();c.beginPath();c.arc(x0,y0,62,-rad(p),0);c.lineWidth=2;c.strokeStyle='#285280';c.stroke();
+    typ(19,650);c.fillStyle='#17395c';c.fillText(p.theta+'°',x0+87*Math.cos(rad(p)/2)+6,y0-87*Math.sin(rad(p)/2));
+ }
+ // Launcher assembly with a steel cradle, two wheels and a copper muzzle.
+ c.save();c.translate(x0,y0);
+ let rot=-rad(p),cx=-Math.cos(rot)*42,cy=-Math.sin(rot)*42;
+ if(!p.height){c.fillStyle='#41633052';c.beginPath();c.ellipse(cx,57,60,6,0,0,2*Math.PI);c.fill()}
+ let by=56;
+ rec(cx-40,by-18,80,16,5,'#34465e','#203653',2);
+ pen('M'+(cx-32)+' 45 l21 '+(cy-46)+' h22 L'+(cx+32)+' 45Z','#315378','#1b3857',2);
+ c.save();c.rotate(rot);
+ rec(-64,-18,52,36,13,grad(0,-18,0,18,['#344c71','#648bb4','#3a608a','#1e395f','#152b49']),'#162e4f',2);
+ rec(-62,-13,5,25,2,'#203d66');rec(-55,-16,29,5,2,'#a0caff79');
+ rec(-27,-19,8,38,3,grad(0,-19,0,19,['#8faac2','#c8ddef','#637f9a','#314561']),'#172d49',2);
+ rec(-20,-21,11,42,3,grad(0,-20,0,20,['#f59929','#ffe591','#ff9c32','#d75c18']),'#813d16',1.4);
+ c.restore();
+ const wheel=(wx,wy,r)=>{circle(wx,wy,r,'#122f4b','#10273e',1.5);circle(wx,wy,r*.79,grad(0,wy-r,0,wy+r,['#afc4d2','#506780']));circle(wx,wy,r*.54,'#294765');circle(wx,wy,r*.29,'#ffc451','#ffd982',1.5)};
+ rec(cx-44,39,88,9,4,'#547794','#193654',2);
+ wheel(cx-24,44,15);wheel(cx+24,44,15);wheel(cx,cy,10);
+ c.restore();
+ if(opt.vector&&Math.hypot(s.vx,s.vy)>.00001){
+   let a=Math.atan2(-s.vy,s.vx);let len=106*s.v/Math.sqrt(p.speed*p.speed+2*p.height*p.g),dx=Math.cos(a),dy=Math.sin(a);
+   if(dx>.002)len=Math.min(len,(992-x)/dx);if(dy<-.002)len=Math.min(len,(y-12)/-dy);if(dy>.002)len=Math.min(len,(414-y)/dy);
+   if(len>21){
+    c.save();c.translate(x,y);c.rotate(a);line(0,0,len-9,0,'white',7);line(0,0,len-9,0,'#2361ed',4.8);pen('M'+len+' 0 l-18 -8 3 8 -3 8Z','#2361ed','white',1.3);c.restore();
+    if(opt.guide){
+       let tx=x+dx*len*.64+dy*25,ty=y+dy*len*.64-dx*25;
+       if(ty<35||tx>970||Math.abs(ty-ym)<58&&Math.abs(tx-xm)<90){tx=x+dx*len*.64-dy*27;ty=y+dy*len*.64+dx*27}
+       typ(22,700);c.fillStyle='#154ac7';c.lineWidth=4;c.strokeStyle='#ffffffc9';let str=t===0?'v₀':'v';c.strokeText(str,tx,ty);c.fillText(str,tx,ty)
+    }
+   }
+ }
+ let ball=c.createRadialGradient(x-6,y-7,1.5,x,y,16);ball.addColorStop(0,'#ffe592');ball.addColorStop(.35,'#ffad37');ball.addColorStop(.75,'#ff6817');ball.addColorStop(1,'#db3b0b');
+ circle(x,y,15,ball,'#fff',2.1);circle(x-5,y-6,3,'#fff5cdde');
+ if(!T)tag(500,170,'水平发射时，请升高发射点','#854c17');
+ c.restore()
+};
+function nice(n){let f=10**Math.floor(Math.log10(n));return [1,2,2.5,5,10].find(x=>x>=n/f-1e-8)*f}
+})();
+
+;
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)], byId=id=>document.getElementById(id);
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),round=n=>+n.toFixed(6),fmt=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d);
+const models=[shot,...otherModels],stage=$('#stage'),plot=$('#plot'),ctx=stage.getContext('2d'),graph=plot.getContext('2d'),modal=$('#modal');
+const svg=path=>'<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>',icon=name=>svg(icons[name]||icons['circle-dot']);
+$$('i[data-ic]').forEach(i=>i.outerHTML=icon(i.dataset.ic));
+const art=[
+ '<path d="M2 20h20M3 16Q6 3 12 4T21 16" stroke-dasharray="2 3"/><circle cx="4.7" cy="10.6" r="2.5" fill="currentColor"/><path d="M3 19l5-5"/>',
+ '<path d="M2 17h20M3 6h6M1 10h4M8 9h11l2 5H7z"/><circle cx="10" cy="16" r="1.8" fill="currentColor"/><circle cx="18" cy="16" r="1.8" fill="currentColor"/>',
+ '<path d="M2 20h20V9L2 20Z"/><rect x="6" y="6.5" width="9.5" height="7" rx="1" transform="rotate(-29 10 10)"/>',
+ '<circle cx="12" cy="12" r="8.9" stroke-dasharray="3 3"/><path d="m12 12 6-6"/><circle cx="18.3" cy="5.7" r="2.5" fill="currentColor"/><circle cx="12" cy="12" r="1"/>',
+ '<path d="M6 3h12M12 3l6 13M4 17q4 5 12 3" stroke-dasharray="36 3 2 3"/><circle cx="18" cy="16.4" r="3.3"/><path d="M12 7v10" stroke-dasharray="2 3"/>',
+ '<path d="M2 5v14m0-7h3l2-6 3 12 3-12 3 12 2-6h2"/><path d="M21 6v12"/>',
+ '<circle cx="6" cy="14" r="4.4"/><circle cx="18" cy="14" r="4.4"/><path d="M12 4v3m-5-2 2 2m8-2-2 2"/>'
+];
+$('#nav').innerHTML=models.map((m,i)=>'<button data-tab="'+i+'" title="'+m.subtitle+'">'+svg('<g stroke-width="1.65">'+art[i]+'</g>')+m.name+'</button>').join('');
+let model=shot,p={},t=0,T=0,play=false,frame=0,last=0,state='',samples=[],pointer=false,toastTimer=0,opts={},values=[];
+let lastSource=null;
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2700)}
+function openModal(title,html){pause();$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;modal.setAttribute('aria-labelledby','modalTitle');modal.showModal();$('#modalBody').scrollTop=0}
+function closeModal(){modal.close()}
+modal.addEventListener('click',e=>{if(e.target===modal){let b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal()}});
+const reader=makeReader({models,openModal,closeModal,toast,getCurrent:()=>({model,p:{...p},t}),restore:(id,config,tm)=>{select(models.findIndex(m=>m.id===id),config,tm);$('#sim').scrollIntoView({block:'center'});},icon});
+function defaults(){return Object.fromEntries(model.params.map(o=>[o.key,o.value]))}
+function range(el){let val=100*(+el.value-el.min)/(el.max-el.min);el.style.setProperty('--pct',val+'%')}
+function paramsUI(){
+ $('#presets').innerHTML=model.presets.map((q,i)=>'<button data-preset="'+i+'">'+q.name+'</button>').join('');
+ $('#inputs').innerHTML=model.params.map((o,i)=>'<div class="control"><div class="row"><label for="val'+i+'">'+o.label+' <span class="sym">'+o.symbol+'</span></label><label class="num"><input type="number" aria-label="'+o.label+'数值" step="'+o.step+'" min="'+o.min+'" max="'+o.max+'" id="val'+i+'"><span>'+o.unit+'</span></label></div><input type="range" id="param'+i+'" min="'+o.min+'" max="'+o.max+'" step="'+o.step+'" aria-label="'+o.label+'"></div>').join('');
+ model.params.forEach((o,i)=>{
+  const r=byId('param'+i),v=byId('val'+i);
+  const apply=n=>{let value=round(clamp(o.min+Math.round((n-o.min)/o.step)*o.step,o.min,o.max));if(value!==p[o.key]){p[o.key]=value;restart(0)}else updateParams()};
+  r.oninput=()=>apply(+r.value);v.onchange=()=>apply(Number.isFinite(v.valueAsNumber)?v.valueAsNumber:p[o.key]);
+  v.onkeydown=e=>{if(e.key==='Enter')v.blur();if(e.key==='Escape'){v.value=p[o.key];v.blur()}}
+ })
+}
+function updateParams(){
+ $$('#presets button').forEach((el,i)=>{const active=model.params.every(o=>p[o.key]===model.presets[i].values[o.key]);el.classList.toggle('on',active);el.setAttribute('aria-pressed',active)});
+ model.params.forEach((o,i)=>{let val=p[o.key],r=byId('param'+i),v=byId('val'+i);r.value=val;r.title=val+' '+o.unit;r.setAttribute('aria-valuetext',r.title);v.value=val;range(r)})
+}
+function lesson(){
+ const l=model.lesson;
+ $('#lesson').innerHTML='<p>'+l.goal+'</p><ol class="steps">'+l.steps.map((s,i)=>'<li><b>'+(i+1)+'</b><div>'+s+'</div></li>').join('')+'</ol><div class="quiz"><p>随堂练习</p><h3>'+l.question+'</h3>'+l.choices.map((s,i)=>'<button data-choice="'+i+'" class="choice"><b>'+'ABC'[i]+'</b> '+s+'</button>').join('')+'<div class="explain" aria-live="polite" hidden></div></div>'
+}
+function answer(i){let l=model.lesson;$$('.choice').forEach((b,k)=>{b.classList.toggle('right',k===l.answer);b.classList.toggle('wrong',i===k&&i!==l.answer)});let box=$('.explain');box.hidden=false;box.textContent=(l.answer===i?'回答正确！':'正确答案是 '+'ABC'[l.answer]+'。')+l.explanation}
+function setPin(ref){
+ opts.ref=ref;
+ $('#pin').setAttribute('aria-pressed',!!ref);$('#pin span').textContent=ref?'取消对比':'轨迹对比';
+ $('#pin').title=ref?'移除对照轨迹':'固定当前轨迹，再改变参数进行对比'
+}
+function pin(){
+ if(!opts.ref&&!T){toast('请先升高发射点或调整发射角度');return}
+ setPin(opts.ref?null:{...p});
+ if(opts.ref){$('#path').checked=true;display();toast('已固定紫色对照轨迹，改变角度或初速度试试')}
+ draw()
+}
+function select(i,config=null,time=0){
+ pause();setPin(null);model=models[i]||models[0];p=config?{...config}:defaults();
+ $$('#nav button').forEach((el,k)=>{el.classList.toggle('on',k===i);el.setAttribute('aria-pressed',k===i);if(k===i){let nav=$('#nav');nav.scrollLeft=el.offsetLeft-nav.offsetLeft-(nav.clientWidth-el.offsetWidth)/2}});
+ stage.setAttribute('aria-label',model.name+'仿真，'+model.subtitle);
+ document.title=model.name+' · 力学实验室';document.body.dataset.model=model.id;
+ paramsUI();lesson();
+ $('#variable').innerHTML=model.graphs.map((o,k)=>'<option value="'+k+'">'+o.label+' – 时间</option>').join('');
+ let hues=['#276cf5','#0baa89','#f28a31','#8760db'];
+ let names=model===shot?['move-horizontal','move-vertical','gauge','arrow-up-right']:['ruler','gauge','zap','activity'];
+ $('#metrics').innerHTML=model.metrics.map((o,j)=>'<div class="metric" style="--hue:'+hues[j]+'"><label>'+icon(names[j])+o.label+'</label><div class="number"><b></b><small>'+o.unit+'</small></div></div>').join('');
+ values=$$('.number b');restart(time)
+}
+function landmarks(){
+ let zero=-p.v0/p.a, end=model.sample(p,T),top=model.sample(p,0).vy/p.g;
+ let pts;
+ switch(model.id){
+ case 'projectile':pts=[['发射',0],...(top>0?[['最高点',top]]:[]),['落地',T]];break;
+ case 'linear':pts=[['起点',0],zero>0&&zero<T?['转向',zero]:['中间时刻',T/2],['末时刻',T]];break;
+ case 'incline':pts=[['释放',0],...(end.s>=p.length-1e-7?[['斜面中点',T/Math.SQRT2],['到达底端',T]]:[['中间时刻',T/2],['观察结束',T]])];break;
+ case 'circle':pts=[['四分之一周',T/8],['半周',T/4],['一周',T/2]];break;
+ case 'pendulum':pts=[['最低点',T/8],['左端',T/4],['一个周期',T/2]];break;
+ case 'spring':pts=[['平衡位置',T/8],['左端',T/4],['一个周期',T/2]];break;
+ case 'collision':pts=[['碰前',4/p.u1-.05],['接触时刻',4/p.u1],['碰后',4/p.u1+.05]];break;
+ }
+ $('#keys').innerHTML=T?'<strong>'+icon('timer')+'关键时刻</strong><div>'+pts.map(([label,a])=>'<button data-time="'+a+'">'+label+'<span>'+fmt(a)+' s</span></button>').join('')+'</div>':'<span>请先增大发射角度或初始高度。</span>'
+}
+function restart(time=0){
+ pause();T=model.duration(p);t=clamp(time,0,T);
+ updateParams();landmarks();$('#total').textContent=fmt(T);
+ samples=Array.from({length:351},(_,i)=>({t:T*i/350,s:model.sample(p,T*i/350)}));
+ if(model.id==='collision'){const tc=4/p.u1;samples.splice(200,1,{t:tc,s:model.sample(p,tc-1e-8)},{t:tc,s:model.sample(p,tc)})}
+ draw()
+}
+function updateStatus(){
+ let cur=play?'playing':!T?'invalid':t>=T?'finished':t>0?'paused':'ready';
+ if(cur===state&&lastSource===model)return;state=cur;lastSource=model;
+ $('.status').dataset.state=cur;$('#state').textContent=({ready:'准备就绪',playing:'运行中',paused:'已暂停',finished:'已结束',invalid:'等待调整'})[cur];
+ let button=$('#play');button.innerHTML=icon(play?'pause':cur==='finished'?'refresh-ccw':'play')+(play?'暂停':cur==='finished'?'重播':t>0?'继续':model===shot?'发射':'开始');button.title=play?'暂停 (空格)':'播放 (空格)';button.disabled=!T;$('#seek').disabled=!T;$('[data-act=step]').disabled=cur==='finished'||!T;
+}
+function resize(c,scale){let rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return false;
+ let ratio=Math.max(1,Math.min(2.75,window.devicePixelRatio||1));let w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
+ if(scale){w=Math.max(1200,w);h=Math.max(576,h)}
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ return true
+}
+function draw(){
+ let s=model.sample(p,t);
+ if(stage.width&&stage.height){
+ ctx.setTransform(stage.width/1000,0,0,stage.height/480,0,0);sky(ctx);
+ if(model===shot)paintShot(ctx,p,s,t,T,opts);else paintOther(ctx,model.id,p,s,t,T,opts)
+ }
+ values.forEach((v,i)=>{let o=model.metrics[i],str=fmt(s[o.key],o.digits);if(v.textContent!==str)v.textContent=str;v.style.fontSize=str.length>7?'1.22rem':''});
+ $('#elapsed').textContent=fmt(t);let el=$('#seek');el.value=T?t/T*10000:0;range(el);el.setAttribute('aria-valuetext',fmt(t)+' 秒');
+ updateStatus();plotGraph(s)
+}
+function refit(){if(!model||!samples.length)return;resize(stage,true);resize(plot);draw()}
+function display(){for(let name of ['path','vector','guide'])opts[name]=byId(name).checked}
+function plotGraph(s){
+ const o=model.graphs[+$('#variable').value||0],k=o.key,c=graph,w=plot.clientWidth,h=plot.clientHeight;
+ if(!w||!h)return;c.setTransform(plot.width/w,0,0,plot.height/h,0,0);c.clearRect(0,0,w,h);
+ let min=0,max=0;for(let a of samples){min=Math.min(min,a.s[k]);max=Math.max(max,a.s[k])}
+ if(min===max){max=1;min=-1}
+ const left=49,right=w-18,top=26,bot=h-27,x=a=>left+(right-left)*a/(T||1),y=v=>bot-(bot-top)*(v-min)/(max-min);
+ const line=(x0,y0,x1,y1,col,l=1)=>{c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.strokeStyle=col;c.lineWidth=l;c.stroke()};
+ c.font='12px "Segoe UI", "Microsoft YaHei", sans-serif';c.fillStyle='#687f99';c.textBaseline='middle';c.textAlign='left';c.fillText(o.label+' ('+o.unit+')',left,9);
+ c.textAlign='right';c.fillText('t (s)',right,9);let nx=w<450?4:6;
+ for(let i=0;i<=4;i++){let v=min+i*(max-min)/4,d=y(v);line(left,d,right,d,'#e6ecf4');c.fillText((+v.toPrecision(3)).toString(),left-7,d)}
+ c.textAlign='center';
+ for(let i=0;i<=nx;i++){let a=i*T/nx,d=x(a);line(d,top,d,bot,'#edf1f6');c.fillText((+a.toFixed(T<.2?3:2)).toString(),d,bot+15)}
+ line(left,y(0),right,y(0),'#b4c4d6');line(left,top,left,bot,'#b4c4d6');
+ const trace=(full)=>{c.beginPath();c.moveTo(left,y(samples[0].s[k]));for(let a of samples){if(!full&&a.t>t)break;c.lineTo(x(a.t),y(a.s[k]))}if(!full)c.lineTo(x(t),y(s[k]))};
+ c.save();c.lineCap='round';c.lineJoin='round';trace(true);c.setLineDash([5,5]);c.strokeStyle='#75a4ff';c.lineWidth=2;c.stroke();c.setLineDash([]);
+ trace(false);c.strokeStyle='#2263ef';c.lineWidth=2.6;c.stroke();c.lineTo(x(t),bot);c.lineTo(left,bot);c.closePath();c.fillStyle='#3174ff13';c.fill();
+ c.setLineDash([3,3]);line(x(t),top,x(t),bot,'#8aade8',1.2);c.setLineDash([]);c.beginPath();c.arc(x(t),y(s[k]),5.5,0,Math.PI*2);c.fillStyle='#2362ed';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.restore();
+}
+function pause(){cancelAnimationFrame(frame);play=false;if(samples.length)updateStatus()}
+function tick(now){if(!play)return;t=Math.min(T,t+Math.max(0,Math.min(.125,(now-last)/1000))*+$('#rate').value);last=now;if(t>=T)play=false;draw();if(play)frame=requestAnimationFrame(tick)}
+function toggle(){if(!T)return;if(play){pause();return}if(t>=T)t=0;play=true;last=performance.now();draw();frame=requestAnimationFrame(tick)}
+function jump(tm){pause();t=clamp(tm,0,T);draw()}
+function seekPlot(e){let r=plot.getBoundingClientRect();jump(T*(e.clientX-r.left-49)/Math.max(r.width-67,1))}
+plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);pointer=true;seekPlot(e)};plot.onpointermove=e=>{if(pointer)seekPlot(e)};plot.onlostpointercapture=()=>pointer=false;
+$('#seek').oninput=e=>jump(+e.target.value/10000*T);$('#variable').onchange=draw;$('#opts').onchange=()=>{display();draw()};
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='力学实验室-'+model.name+'-'+name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function series(){let fields=[...model.graphs];for(let m of model.metrics)if(!fields.some(q=>q.key===m.key))fields.push(m);
+ let data=['时间(s),'+fields.map(m=>m.label+'('+m.unit+')').join(',')];for(let a of samples)data.push([round(a.t),...fields.map(m=>round(a.s[m.key]))].join(','));download(new Blob(['\uFEFF'+data.join('\r\n')],{type:'text/csv;charset=utf-8'}),'运动数据.csv')}
+function photo(){
+ let copy=document.createElement('canvas');copy.width=1800;copy.height=1066;let c=copy.getContext('2d');c.fillStyle='white';c.fillRect(0,0,1800,1066);c.drawImage(stage,0,0,1800,864);c.fillStyle='#18314e';c.font='bold 36px "Microsoft YaHei",sans-serif';c.fillText('力学实验室   /   '+model.name+'     t = '+fmt(t)+' s',48,920);c.font='28px "Microsoft YaHei",sans-serif';c.fillStyle='#425674';c.fillText(model.params.map(o=>o.label+' '+p[o.key]+' '+o.unit).join('      '),48,978);let s=model.sample(p,t);c.fillText(model.metrics.map(o=>o.label+' '+fmt(s[o.key],o.digits)+' '+o.unit).join('      '),48,1030);let title=fmt(t)+'s.png';copy.toBlob(b=>b&&download(b,title))
+}
+function zoom(){let on=document.body.classList.toggle('focus');$('#expand').innerHTML=icon(on?'minimize':'maximize');$('#expand').title=on?'退出放大 (Esc)':'放大实验';$('#expand').setAttribute('aria-label',$('#expand').title);for(const el of $$('header,nav,.settings,.results,.teaching'))el.inert=on;refit()}
+function teach(){const on=document.body.classList.toggle('classroom');$('#teach').setAttribute('aria-pressed',on);$('#teach').innerHTML=icon(on?'shrink':'presentation')+'<span>'+(on?'退出课堂':'课堂模式')+'</span>';if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});refit()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('classroom'))teach()});
+function help(){openModal('使用帮助','<div class="help"><p><b>从一个实验开始</b>选择上方实验和一组预设。拖动滑杆，或点数值直接输入。更改物理参数会回到起点。抛体运动可用“轨迹对比”固定一条紫色参考线，改变条件后两条轨迹使用相同的比例尺。小屏上可左右滑动实验栏。</p><p><b>观察运动</b>空格键播放或暂停，R 回到起点，左右方向键每次移动 0.05 秒。拖动时间轴或图像可以跳到任意时刻。曲线的虚线段表示预测结果。</p><p><b>控制变量</b>在实时数据旁点击“记录数据”，改变一个参数再做一次。打开实验记录，比较读数、恢复现场或导出表格。记录仅保存在当前浏览器中。</p><p><b>投屏与讲解</b>课堂模式会放大文字并尝试全屏，场景右上角可单独放大画面或保存截图。按 Esc 退出放大。图中物体大小及矢量长度仅供示意，请以实时数据为准。</p></div>')}
+const actions={pin,book:reader.book,records:reader.records,save:reader.save,play:toggle,reset:()=>jump(0),step:()=>jump(t+.05),defaults:()=>{setPin(null);p=defaults();restart()},series,photo,teach,expand:zoom,close:closeModal,help};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;let d=b.dataset;if(d.act)actions[d.act]?.();if(d.time!=null){jump(+d.time);if($("#sim").getBoundingClientRect().top < -50)$("#sim").scrollIntoView({block:"start"})}if(d.tab!=null)select(+d.tab);if(d.preset!=null){p={...model.presets[+d.preset].values};restart()}if(d.choice!=null)answer(+d.choice)});
+document.addEventListener('keydown',e=>{if(modal.open||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='Escape'){if(document.body.classList.contains('focus'))zoom();else if(document.body.classList.contains('classroom'))teach();return}
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(e.code==='Space'){if(e.target.tagName==='BUTTON'&&e.target!==$('#play')&&e.target.matches(':focus-visible'))return;e.preventDefault();if(!e.repeat)toggle()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(t+(e.key==='ArrowRight'?.05:-.05))}
+ if(e.key.toLowerCase()==='r')jump(0)
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+display();select(0);refit();let ro=new ResizeObserver(refit);ro.observe(stage);ro.observe(plot)
+})();
+</script>
+</body></html>
